@@ -7,8 +7,8 @@
 # 如果是「本地 HTTP 代理」，请把下面端口改成你的实际端口（如 7890/10809）：
 $httpProxyPort = ""   # 例："7890"
 
-# 下载到哪个文件夹（默认放到 04_参考资料\学习资源\）
-$dest = "F:\GitMUMU\04_参考资料\学习资源"
+# 下载到哪个文件夹（默认放到 04_参考资料\04_学习资源\下载\）
+$dest = "F:\GitMUMU\04_参考资料\04_学习资源\下载"
 New-Item -ItemType Directory -Force -Path $dest | Out-Null
 
 # 构建 Invoke-WebRequest 参数

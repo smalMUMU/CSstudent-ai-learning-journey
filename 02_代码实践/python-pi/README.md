@@ -1,7 +1,7 @@
 # python-pi
 
 > 一个**从零开始、用 Python 实现**的自用 AI Agent 项目。
-> 参考：`F:\GitMUMU\04_参考资料\project01`（`earendil-works/pi`，TypeScript 实现的 agent），
+> 参考：`F:\GitMUMU\04_参考资料\07_开源项目源码\project01`（`earendil-works/pi`，TypeScript 实现的 agent），
 > 目标是把它的思路用 Python 自己写一遍，**边写边懂**。
 
 ## 定位

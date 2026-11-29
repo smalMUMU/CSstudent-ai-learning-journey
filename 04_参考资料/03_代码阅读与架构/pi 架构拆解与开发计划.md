@@ -1,7 +1,7 @@
 # pi 架构拆解与 python-pi 开发计划
 
 > 用《项目开发提示词》流程拆解 pi，指导"用 Python 从零实现一个自己的 agent"。
-> 参考源码：`04_参考资料\project01`（pi 单仓库，TypeScript）。
+> 参考源码：`04_参考资料\07_开源项目源码\project01`（pi 单仓库，TypeScript）。
 
 ---
 

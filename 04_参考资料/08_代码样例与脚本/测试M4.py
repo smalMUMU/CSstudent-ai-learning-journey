@@ -11,8 +11,8 @@ print("run_code        :", tools.run_code("print(1+2)"))
 print("read_file       :", tools.read_file(r"F:\GitMUMU\04_参考资料\README.md").strip()[:30], "...")
 
 # write_file 测到临时文件
-print("write_file      :", tools.write_file(r"F:\GitMUMU\04_参考资料\_test_write.txt", "hello M4"))
-print("读回刚才写的    :", tools.read_file(r"F:\GitMUMU\04_参考资料\_test_write.txt"))
+print("write_file      :", tools.write_file(r"F:\GitMUMU\04_参考资料\08_代码样例与脚本\_test_write.txt", "hello M4"))
+print("读回刚才写的    :", tools.read_file(r"F:\GitMUMU\04_参考资料\08_代码样例与脚本\_test_write.txt"))
 
 print()
 print("=== 2) run_tool 分发测试 ===")
