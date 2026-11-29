@@ -1,10 +1,10 @@
 import ast
 
 files = [
-    r"F:\GitMUMU\02_代码实践\python-pi\cli.py",
-    r"F:\GitMUMU\02_代码实践\python-pi\agent.py",
-    r"F:\GitMUMU\02_代码实践\python-pi\tools.py",
-    r"F:\GitMUMU\02_代码实践\python-pi\pi_ai.py",
+    r"F:\GitMUMU\02_代码实践\03_Agent练习\python-pi\cli.py",
+    r"F:\GitMUMU\02_代码实践\03_Agent练习\python-pi\agent.py",
+    r"F:\GitMUMU\02_代码实践\03_Agent练习\python-pi\tools.py",
+    r"F:\GitMUMU\02_代码实践\03_Agent练习\python-pi\pi_ai.py",
 ]
 for f in files:
     try:

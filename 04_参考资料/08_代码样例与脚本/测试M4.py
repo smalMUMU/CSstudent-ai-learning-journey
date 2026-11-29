@@ -1,7 +1,7 @@
 """测试 M4 的 5 个工具 + agent 循环逻辑（不联网、不用 key）"""
 import sys
 
-sys.path.insert(0, r"F:\GitMUMU\02_代码实践\python-pi")
+sys.path.insert(0, r"F:\GitMUMU\02_代码实践\03_Agent练习\python-pi")
 import tools
 
 print("=== 1) 工具函数测试 ===")
