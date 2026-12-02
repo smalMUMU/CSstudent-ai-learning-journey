@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeetCode 53 · 最大子数组和 交互式可视化</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-light: #64748b;
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --primary-soft: #eef2ff;
+    --pos-color: #059669;
+    --pos-soft: #d1fae5;
+    --pos-border: #6ee7b7;
+    --neg-color: #e11d48;
+    --neg-soft: #ffe4e6;
+    --neg-border: #fda4af;
+    --best-color: #d97706;
+    --best-soft: #fef3c7;
+    --best-border: #fcd34d;
+    --extend-color: #2563eb;
+    --extend-soft: #dbeafe;
+    --code-bg: #0f172a;
+    --code-text: #e2e8f0;
+    --code-hl: rgba(56, 189, 248, 0.22);
+    --code-hl-border: #38bdf8;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 16px 16px 32px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .badge-lc {
+    background: var(--primary);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  .header h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .badge-tag {
+    background: var(--surface-2);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  /* Motivation Banner */
+  .motivation-card {
+    background: linear-gradient(135deg, #eef2ff 0%, #fffbeb 100%);
+    border: 1px solid #c7d2fe;
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 14px;
+  }
+
+  .motivation-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .motivation-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #312e81;
+  }
+
+  .motivation-toggle {
+    background: transparent;
+    border: none;
+    color: #4338ca;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+
+  .motivation-toggle:hover {
+    background: rgba(79, 70, 229, 0.08);
+  }
+
+  .motivation-body {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #1e293b;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 10px;
+  }
+
+  .motivation-body.hidden {
+    display: none;
+  }
+
+  .m-item {
+    background: rgba(255, 255, 255, 0.84);
+    border: 1px solid rgba(199, 210, 254, 0.8);
+    border-radius: var(--radius-sm);
+    padding: 8px 11px;
+  }
+
+  .m-item strong {
+    color: #3730a3;
+    display: block;
+    margin-bottom: 2px;
+    font-size: 12.5px;
+  }
+
+  /* Mode Tabs */
+  .tabs-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .tab-btn {
+    flex: 1 1 200px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .tab-btn:hover {
+    border-color: var(--primary);
+    background: #fafaff;
+  }
+
+  .tab-btn.active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.12);
+  }
+
+  .tab-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+    display: block;
+  }
+
+  .tab-desc {
+    font-size: 11.5px;
+    color: var(--text-light);
+    display: block;
+  }
+
+  .tab-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+    background: var(--surface-2);
+    color: var(--text-muted);
+  }
+
+  .tab-btn.active .tab-pill {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  /* Cards & Controls */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .input-bar {
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .input-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .input-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .array-input {
+    flex: 1 1 220px;
+    min-width: 0;
+    padding: 7px 11px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    background: #fff;
+    outline: none;
+  }
+
+  .array-input:focus {
+    border-color: var(--primary);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--surface-2);
+    border-color: #94a3b8;
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+  }
+
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .preset-chip {
+    font-size: 12px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .preset-chip:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  .preset-chip.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  .input-error {
+    font-size: 12px;
+    color: #dc2626;
+    display: none;
+  }
+
+  .input-error.show {
+    display: block;
+  }
+
+  /* Main Grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.05fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  @media (max-width: 960px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .col-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .viz-card {
+    padding: 14px 16px;
+  }
+
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .card-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  /* SVG Stage */
+  .stage-wrap {
+    width: 100%;
+    height: 245px;
+    background: #fcfdff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    padding: 4px;
+  }
+
+  #chartSvg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Decision Comparison */
+  .decision-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  @media (max-width: 560px) {
+    .decision-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .decision-box {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    background: var(--surface-2);
+    transition: all 0.16s ease;
+  }
+
+  .decision-box.winner-extend {
+    background: var(--extend-soft);
+    border-color: var(--extend-color);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.13);
+  }
+
+  .decision-box.winner-restart {
+    background: var(--pos-soft);
+    border-color: var(--pos-color);
+    box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.14);
+  }
+
+  .decision-box.winner-best {
+    background: var(--best-soft);
+    border-color: var(--best-color);
+    box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.14);
+  }
+
+  .decision-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+  }
+
+  .decision-tag {
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.08);
+    color: var(--text);
+  }
+
+  .winner-extend .decision-tag { background: var(--extend-color); color: #fff; }
+  .winner-restart .decision-tag { background: var(--pos-color); color: #fff; }
+  .winner-best .decision-tag { background: var(--best-color); color: #fff; }
+
+  .decision-formula {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  /* Summary Bar */
+  .plan-summary {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--best-soft);
+    border: 1px solid var(--best-border);
+    font-size: 12.5px;
+    color: #92400e;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  /* Narration */
+  .narration-box {
+    margin-top: 12px;
+    padding: 10px 13px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border-left: 4px solid var(--primary);
+    font-size: 13.5px;
+    color: var(--text);
+    min-height: 54px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .narration-box.is-restart {
+    background: var(--pos-soft);
+    border-left-color: var(--pos-color);
+  }
+
+  .narration-box.is-extend {
+    background: var(--extend-soft);
+    border-left-color: var(--extend-color);
+  }
+
+  .narration-box.is-best {
+    background: var(--best-soft);
+    border-left-color: var(--best-color);
+  }
+
+  .narration-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .narration-box.is-restart .narration-badge { color: #047857; }
+  .narration-box.is-extend .narration-badge { color: #1d4ed8; }
+  .narration-box.is-best .narration-badge { color: #b45309; }
+
+  /* Playback Controls */
+  .playback-bar {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .play-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .speed-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .speed-wrap input[type="range"] {
+    width: 82px;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  .scrubber-row {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .scrubber-row input[type="range"] {
+    flex: 1;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  .kbd-hint {
+    font-size: 11.5px;
+    color: var(--text-light);
+    margin-top: 6px;
+  }
+
+  kbd {
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+  }
+
+  /* State Strip Card */
+  .dp-strip-card {
+    padding: 14px 16px;
+  }
+
+  .dp-strip-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 8px;
+  }
+
+  .dp-cell {
+    min-width: 58px;
+    flex: 1 1 58px;
+    max-width: 92px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px 6px;
+    text-align: center;
+    background: var(--surface-2);
+    transition: all 0.16s;
+  }
+
+  .dp-cell.is-current {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.14);
+  }
+
+  .dp-cell.is-prev {
+    background: var(--extend-soft);
+    border-color: #93c5fd;
+  }
+
+  .dp-cell.is-best {
+    background: var(--best-soft);
+    border-color: var(--best-color);
+  }
+
+  .dp-cell.is-minpre {
+    background: var(--neg-soft);
+    border-color: var(--neg-border);
+  }
+
+  .dp-cell.is-freed {
+    background: #f8fafc;
+    border: 1.5px dashed #cbd5e1;
+    opacity: 0.58;
+  }
+
+  .dp-idx {
+    font-size: 10.5px;
+    color: var(--text-light);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  .dp-val {
+    font-size: 15.5px;
+    font-weight: 800;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--text);
+    margin: 2px 0;
+  }
+
+  .dp-role {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-muted);
+    min-height: 15px;
+  }
+
+  .dp-cell.is-current .dp-role { color: var(--primary); }
+  .dp-cell.is-prev .dp-role { color: #1d4ed8; }
+  .dp-cell.is-best .dp-role { color: #b45309; }
+  .dp-cell.is-minpre .dp-role { color: #be123c; }
+
+  /* Code Panel */
+  .code-card {
+    overflow: hidden;
+  }
+
+  .code-header {
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .code-title {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .copy-btn {
+    background: rgba(255, 255, 255, 0.1);
+    color: #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .copy-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .code-body {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 10px 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.8px;
+    line-height: 1.6;
+    overflow-x: auto;
+  }
+
+  .code-line {
+    display: flex;
+    padding: 1px 12px 1px 8px;
+    border-left: 3px solid transparent;
+    white-space: pre-wrap;
+    word-break: break-word;
+    transition: background 0.15s;
+  }
+
+  .code-line.active {
+    background: var(--code-hl);
+    border-left-color: var(--code-hl-border);
+  }
+
+  .line-no {
+    width: 24px;
+    color: #64748b;
+    user-select: none;
+    text-align: right;
+    margin-right: 12px;
+    flex-shrink: 0;
+  }
+
+  .code-note {
+    padding: 10px 14px;
+    background: #fffbeb;
+    border-top: 1px solid #fde68a;
+    font-size: 12.5px;
+    color: #78350f;
+  }
+
+  /* Comparison Table */
+  .compare-card {
+    padding: 14px 16px;
+  }
+
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin-top: 8px;
+  }
+
+  .compare-table th,
+  .compare-table td {
+    padding: 8px 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .compare-table th {
+    color: var(--text-light);
+    font-weight: 600;
+    font-size: 11.5px;
+    background: var(--surface-2);
+  }
+
+  .compare-table tr.active-row {
+    background: var(--primary-soft);
+    font-weight: 600;
+  }
+
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #0f172a;
+    color: #fff;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 100;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Header -->
+  <header class="header">
+    <div class="title-group">
+      <span class="badge-lc">LeetCode 53</span>
+      <h1>最大子数组和 · 交互式算法可视化</h1>
+      <span class="badge-tag">动态规划 / Kadane / 前缀和</span>
+    </div>
+    <div class="badge-tag">支持单文件离线本地运行</div>
+  </header>
+
+  <!-- Core Motivation -->
+  <section class="motivation-card">
+    <div class="motivation-top" id="motivationToggleRow">
+      <div class="motivation-title">💡 核心动机：为什么「前面累赘就直接丢掉」一定是对的？</div>
+      <button type="button" class="motivation-toggle" id="motivationToggleBtn">收起</button>
+    </div>
+    <div class="motivation-body" id="motivationBody">
+      <div class="m-item">
+        <strong>1. 核心直觉：拒绝负资产</strong>
+        定义 <code>cur[i]</code> 为「以 <code>nums[i]</code> 结尾」的最大子数组和。如果前一段最优和 <code>cur[i-1] &lt; 0</code>，带上它只会拉低当前值，果断<b>另起炉灶</b>从 <code>nums[i]</code> 重新开始；否则就<b>顺势延续</b>！
+      </div>
+      <div class="m-item">
+        <strong>2. 空间降维：Kadane 算法 O(1)</strong>
+        计算 <code>cur[i]</code> 只用到上一个值 <code>cur[i-1]</code>，根本不需要整个数组！用 <code>cur_sum</code> 滚动更新并顺手维护全局最大值 <code>best</code>，代码更短且无需特判长度 1。
+      </div>
+      <div class="m-item">
+        <strong>3. 另一种绝妙视角：前缀和（买股票思维）</strong>
+        任意子数组和 <code>sum(l..r) = pre[r] - pre[l-1]</code>。固定右端点 <code>r</code>，只要减去它左边出现过的<b>最小前缀和</b> <code>min_pre</code>，就能 O(1) 算出以 <code>r</code> 结尾的最大子数组和！
+      </div>
+    </div>
+  </section>
+
+  <!-- Mode Tabs -->
+  <nav class="tabs-bar" aria-label="算法模式切换">
+    <button type="button" class="tab-btn active" data-mode="dp">
+      <div>
+        <span class="tab-name">解法一：你的 DP 数组（自底向上）</span>
+        <span class="tab-desc">保留完整 cur 数组，最后取 max(cur)</span>
+      </div>
+      <span class="tab-pill">O(n) 空间</span>
+    </button>
+    <button type="button" class="tab-btn" data-mode="kadane">
+      <div>
+        <span class="tab-name">解法二：Kadane 滚动优化（最优解）</span>
+        <span class="tab-desc">单变量 cur_sum + 全局 best，无需特判 n=1</span>
+      </div>
+      <span class="tab-pill">O(1) 空间</span>
+    </button>
+    <button type="button" class="tab-btn" data-mode="prefix">
+      <div>
+        <span class="tab-name">解法三：前缀和 + 最小前缀和</span>
+        <span class="tab-desc">折线图视角：最大落差 pre[i] - min_pre</span>
+      </div>
+      <span class="tab-pill">几何直觉</span>
+    </button>
+  </nav>
+
+  <!-- Input & Presets -->
+  <section class="card input-bar">
+    <div class="input-row">
+      <label class="input-label" for="arrayInput">整数数组 nums =</label>
+      <input type="text" id="arrayInput" class="array-input" value="-2, 1, -3, 4, -1, 2, 1, -5, 4" aria-label="整数数组">
+      <button type="button" class="btn btn-primary" id="applyBtn">应用输入</button>
+      <button type="button" class="btn" id="randomBtn">随机生成</button>
+    </div>
+    <div class="input-error" id="inputError"></div>
+    <div class="preset-row">
+      <span class="input-label">预设用例：</span>
+      <button type="button" class="preset-chip active" data-preset="-2,1,-3,4,-1,2,1,-5,4">经典示例 (6)</button>
+      <button type="button" class="preset-chip" data-preset="5,-9,6,-2,3">断舍离特效 (7)</button>
+      <button type="button" class="preset-chip" data-preset="4,-1,-2,1,5">忍痛扛过负值 (7)</button>
+      <button type="button" class="preset-chip" data-preset="-3,-5,-1,-4">全负数边界 (-1)</button>
+      <button type="button" class="preset-chip" data-preset="1,2,3,4,5">全正数 (15)</button>
+      <button type="button" class="preset-chip" data-preset="-2">单元素 (-2)</button>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <div class="main-grid">
+    <!-- Left Column: Visual Stage + Decision + State Strip -->
+    <div class="col-stack">
+      <section class="card viz-card">
+        <div class="card-head">
+          <div class="card-title" id="vizTitle">子数组窗口与正负贡献演示</div>
+          <div class="legend" id="vizLegend">
+            <span class="legend-item"><span class="dot" style="background:var(--primary)"></span>当前考察 i</span>
+            <span class="legend-item"><span class="dot" style="background:var(--extend-color)"></span>当前活跃子数组</span>
+            <span class="legend-item"><span class="dot" style="background:var(--best-color)"></span>历史最优子数组</span>
+            <span class="legend-item"><span class="dot" style="background:var(--neg-color)"></span>负数元素</span>
+          </div>
+        </div>
+
+        <div class="stage-wrap">
+          <svg id="chartSvg" viewBox="0 0 720 240" preserveAspectRatio="xMidYMid meet" role="img" aria-label="最大子数组和可视化图表"></svg>
+        </div>
+
+        <!-- Decision Comparison -->
+        <div class="decision-grid">
+          <div class="decision-box" id="boxA">
+            <div class="decision-head">
+              <span id="titleA">分支 A：延续前一段</span>
+              <span class="decision-tag" id="tagA">对比项</span>
+            </div>
+            <div class="decision-formula" id="formulaA">cur[i-1] + nums[i] = -</div>
+          </div>
+          <div class="decision-box" id="boxB">
+            <div class="decision-head">
+              <span id="titleB">分支 B：另起炉灶</span>
+              <span class="decision-tag" id="tagB">对比项</span>
+            </div>
+            <div class="decision-formula" id="formulaB">nums[i] = -</div>
+          </div>
+        </div>
+
+        <!-- Best Subarray Summary -->
+        <div class="plan-summary">
+          <span>全局最优最大和 best：<strong class="mono" id="summaryBest">-</strong></span>
+          <span>最优子数组区间：<strong class="mono" id="summarySpan">-</strong></span>
+        </div>
+
+        <!-- Step Narration -->
+        <div class="narration-box" id="narrationBox">
+          <span class="narration-badge" id="narrationBadge">初始化</span>
+          <span id="narrationText">准备开始执行。</span>
+        </div>
+
+        <!-- Playback Controls -->
+        <div class="playback-bar">
+          <div class="play-btns">
+            <button type="button" class="btn" id="resetBtn">⏮ 重置</button>
+            <button type="button" class="btn" id="prevBtn">◀ 上一步</button>
+            <button type="button" class="btn btn-primary" id="playBtn">▶ 播放</button>
+            <button type="button" class="btn" id="nextBtn">下一步 ▶</button>
+            <button type="button" class="btn" id="endBtn">跳到末尾 ⏭</button>
+          </div>
+          <div class="speed-wrap">
+            <span>速度</span>
+            <input type="range" id="speedRange" min="1" max="5" step="1" value="3" aria-label="播放速度">
+            <span id="speedLabel" class="mono">1.0x</span>
+          </div>
+        </div>
+        <div class="scrubber-row">
+          <span class="mono" id="stepCounter">步骤 1 / 1</span>
+          <input type="range" id="stepSlider" min="0" max="0" value="0" aria-label="步骤进度条">
+        </div>
+        <div class="kbd-hint">快捷键：<kbd>Space</kbd> 播放/暂停 · <kbd>←</kbd> <kbd>→</kbd> 单步切换 · <kbd>R</kbd> 重置</div>
+      </section>
+
+      <!-- State Strip -->
+      <section class="card dp-strip-card">
+        <div class="card-head">
+          <div class="card-title" id="stripTitle">DP 状态数组 cur[0..n-1]（以 i 结尾的最大子数组和）</div>
+          <div class="badge-tag" id="stripMeta">O(n) 空间</div>
+        </div>
+        <div class="dp-strip-wrap" id="dpStrip"></div>
+      </section>
+    </div>
+
+    <!-- Right Column: Python Code + Comparison Table -->
+    <div class="col-stack">
+      <section class="card code-card">
+        <div class="code-header">
+          <div class="code-title" id="codeTitle">Python · 你的 DP 数组解法</div>
+          <button type="button" class="copy-btn" id="copyCodeBtn">复制代码</button>
+        </div>
+        <div class="code-body" id="codeBody"></div>
+        <div class="code-note" id="codeNote"></div>
+      </section>
+
+      <section class="card compare-card">
+        <div class="card-head">
+          <div class="card-title">各解法在当前输入下的复杂度与实测对比</div>
+        </div>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>解法</th>
+              <th>时间 / 空间</th>
+              <th>核心操作次数</th>
+              <th>额外存储</th>
+            </tr>
+          </thead>
+          <tbody id="compareTbody"></tbody>
+        </table>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">已复制到剪贴板</div>
+
+<script>
+(function() {
+  const CODE_TEMPLATES = {
+    dp: {
+      title: 'Python · 你的 DP 数组解法（O(n) 空间）',
+      note: '💡 点评：状态定义 cur[i] 完全正确！一个小精简点：cur[1] 的递推式和循环体完全一样，所以可以去掉 if len(nums) == 1 和 cur[1] 的单独赋值，直接 for i in range(1, len(nums))。进一步把数组压成单变量就是解法二！',
+      lines: [
+        'class Solution:',
+        '    def maxSubArray(self, nums: list[int]) -> int:',
+        '        if len(nums) == 1:',
+        '            return nums[0]',
+        '        cur = [0] * len(nums)',
+        '        cur[0] = nums[0]',
+        '        cur[1] = max(nums[1], cur[0] + nums[1])',
+        '        for i in range(2, len(nums)):',
+        '            cur[i] = max(nums[i], cur[i - 1] + nums[i])',
+        '        return max(cur)'
+      ]
+    },
+    kadane: {
+      title: 'Python · Kadane 算法（最优 O(1) 空间）',
+      note: '🚀 优化亮点：只维护 cur_sum（以当前元素结尾的最大和）与 best（全局最大和）两个变量，空间复杂度从 O(n) 降为 O(1)，天然处理 len(nums)==1 和全负数数组，仅需 6 行核心代码！',
+      lines: [
+        'class Solution:',
+        '    def maxSubArray(self, nums: list[int]) -> int:',
+        '        cur_sum = best = nums[0]',
+        '        for x in nums[1:]:',
+        '            cur_sum = max(x, cur_sum + x)',
+        '            best = max(best, cur_sum)',
+        '        return best'
+      ]
+    },
+    prefix: {
+      title: 'Python · 前缀和 + 最小前缀和（O(1) 空间）',
+      note: '📈 几何直觉：把子数组和看作「当前前缀和 pre」减去「此前出现过的最低谷 min_pre」（和 LeetCode 121 买卖股票最佳时机一模一样！）。注意必须先更新 best，再用 pre 更新 min_pre，保证子数组非空。',
+      lines: [
+        'class Solution:',
+        '    def maxSubArray(self, nums: list[int]) -> int:',
+        '        pre = 0',
+        '        min_pre = 0',
+        '        best = float("-inf")',
+        '        for x in nums:',
+        '            pre += x',
+        '            best = max(best, pre - min_pre)',
+        '            min_pre = min(min_pre, pre)',
+        '        return best'
+      ]
+    }
+  };
+
+  let nums = [-2, 1, -3, 4, -1, 2, 1, -5, 4];
+  let mode = 'dp'; // 'dp' | 'kadane' | 'prefix'
+  let steps = [];
+  let currentStep = 0;
+  let timerId = null;
+  let speedLevel = 3;
+  const SPEED_MS = { 1: 1500, 2: 1050, 3: 780, 4: 460, 5: 240 };
+  const SPEED_TEXT = { 1: '0.5x', 2: '0.75x', 3: '1.0x', 4: '1.7x', 5: '3.0x' };
+
+  // ===== Step Generators =====
+  function generateDpSteps(arr) {
+    const n = arr.length;
+    const out = [];
+    const cur = new Array(n).fill(null);
+
+    cur[0] = arr[0];
+    let curStart = 0;
+    let best = cur[0], bestL = 0, bestR = 0;
+
+    out.push({
+      i: 0,
+      curStart: 0,
+      curEnd: 0,
+      curSum: cur[0],
+      best, bestL, bestR,
+      arrState: [...cur],
+      decision: 'restart',
+      formulaA: '无前一段',
+      formulaB: `nums[0] = ${arr[0]}`,
+      activeLines: n === 1 ? [3, 4] : [5, 6],
+      badge: n === 1 ? '边界：仅 1 个元素' : '初始化 cur[0]',
+      tone: 'best',
+      text: n === 1
+        ? `数组长度为 1，直接返回 nums[0] = ${arr[0]}。`
+        : `初始化 cur[0] = nums[0] = ${arr[0]}，当前活跃子数组为 [0..0]，全局 best = ${best}。`
+    });
+
+    if (n === 1) return out;
+
+    for (let i = 1; i < n; i++) {
+      const extendVal = cur[i - 1] + arr[i];
+      const restartVal = arr[i];
+      const doRestart = restartVal > extendVal;
+      cur[i] = Math.max(restartVal, extendVal);
+      if (doRestart) curStart = i;
+
+      const improved = cur[i] > best;
+      if (improved) {
+        best = cur[i];
+        bestL = curStart;
+        bestR = i;
+      }
+
+      const lines = i === 1 ? [7] : (i === n - 1 ? [8, 9, 10] : [8, 9]);
+      out.push({
+        i,
+        curStart,
+        curEnd: i,
+        curSum: cur[i],
+        best, bestL, bestR,
+        arrState: [...cur],
+        decision: doRestart ? 'restart' : 'extend',
+        formulaA: `cur[${i - 1}](${cur[i - 1]}) + nums[${i}](${arr[i]}) = ${extendVal}`,
+        formulaB: `nums[${i}] = ${restartVal}`,
+        activeLines: lines,
+        badge: improved
+          ? `✨ ${doRestart ? '另起炉灶' : '延续子数组'} · 刷新 best=${best}`
+          : (doRestart ? `🔄 抛弃负累赘 · 另起炉灶` : `➕ 顺势延续前一段`),
+        tone: improved ? 'best' : (doRestart ? 'restart' : 'extend'),
+        text: doRestart
+          ? `前一段 cur[${i - 1}] = ${cur[i - 1]} < 0 是负资产！直接从下标 ${i} (值 ${arr[i]}) 另起炉灶，cur[${i}] = ${cur[i]}${improved ? `，同时刷新全局最优 best = ${best}！` : `。`}`
+          : `前一段 cur[${i - 1}] = ${cur[i - 1]} ≥ 0 有正贡献，顺势延续！cur[${i}] = ${cur[i - 1]} + (${arr[i]}) = ${cur[i]}${improved ? `，刷新全局最优 best = ${best}！` : `。`}`
+      });
+    }
+
+    return out;
+  }
+
+  function generateKadaneSteps(arr) {
+    const n = arr.length;
+    const out = [];
+    const history = new Array(n).fill(null);
+
+    let curSum = arr[0];
+    let best = arr[0];
+    let curStart = 0, bestL = 0, bestR = 0;
+    history[0] = curSum;
+
+    out.push({
+      i: 0,
+      curStart: 0,
+      curEnd: 0,
+      curSum, best, bestL, bestR,
+      arrState: [...history],
+      decision: 'restart',
+      formulaA: '初始值',
+      formulaB: `cur_sum = best = ${arr[0]}`,
+      activeLines: n === 1 ? [3, 7] : [3],
+      badge: '初始化滚动变量',
+      tone: 'best',
+      text: `只需两个标量：cur_sum = best = nums[0] = ${arr[0]}，无需申请长度为 ${n} 的 DP 数组。`
+    });
+
+    for (let i = 1; i < n; i++) {
+      const prevSum = curSum;
+      const extendVal = prevSum + arr[i];
+      const restartVal = arr[i];
+      const doRestart = restartVal > extendVal;
+      curSum = Math.max(restartVal, extendVal);
+      if (doRestart) curStart = i;
+
+      const improved = curSum > best;
+      if (improved) {
+        best = curSum;
+        bestL = curStart;
+        bestR = i;
+      }
+      history[i] = curSum;
+
+      out.push({
+        i,
+        curStart,
+        curEnd: i,
+        curSum, best, bestL, bestR,
+        arrState: [...history],
+        decision: doRestart ? 'restart' : 'extend',
+        formulaA: `cur_sum(${prevSum}) + (${arr[i]}) = ${extendVal}`,
+        formulaB: `新起点 x = ${restartVal}`,
+        activeLines: i === n - 1 ? [4, 5, 6, 7] : [4, 5, 6],
+        badge: improved
+          ? `✨ 滚动更新 · 新最优 best=${best}`
+          : (doRestart ? `🔄 cur_sum 重置为 ${curSum}` : `➕ cur_sum 滚动累加为 ${curSum}`),
+        tone: improved ? 'best' : (doRestart ? 'restart' : 'extend'),
+        text: `遍历 x = nums[${i}] = ${arr[i]}：${doRestart ? `旧 cur_sum(${prevSum}) < 0，直接丢弃并重置为 ${curSum}` : `延续旧 cur_sum(${prevSum}) 得 ${curSum}`}；best 更新为 ${best}（历史旧值直接覆盖，O(1) 空间）。`
+      });
+    }
+
+    return out;
+  }
+
+  function generatePrefixSteps(arr) {
+    const n = arr.length;
+    const out = [];
+    // prePoints[0] = 0 (before index 0), prePoints[k] = sum(arr[0..k-1])
+    const prePoints = [0];
+    let pre = 0;
+    let minPre = 0;
+    let minPrePos = 0; // in prePoints coordinates: 0 means before index 0
+    let best = -Infinity;
+    let bestL = 0, bestR = 0;
+
+    for (let i = 0; i < n; i++) {
+      pre += arr[i];
+      prePoints.push(pre);
+      const cand = pre - minPre;
+      const candL = minPrePos; // subarray is [minPrePos .. i]
+      const improved = cand > best;
+      if (improved) {
+        best = cand;
+        bestL = candL;
+        bestR = i;
+      }
+
+      const oldMinPre = minPre;
+      const oldMinPos = minPrePos;
+      let updatedMin = false;
+      if (pre < minPre) {
+        minPre = pre;
+        minPrePos = i + 1;
+        updatedMin = true;
+      }
+
+      out.push({
+        i,
+        curStart: candL,
+        curEnd: i,
+        curSum: cand,
+        best, bestL, bestR,
+        pre,
+        minPreUsed: oldMinPre,
+        minPreUsedPos: oldMinPos,
+        minPreAfter: minPre,
+        minPreAfterPos: minPrePos,
+        prePoints: [...prePoints],
+        decision: improved ? 'best' : 'extend',
+        formulaA: `pre[${i + 1}](${pre}) - min_pre(${oldMinPre}) = ${cand}`,
+        formulaB: updatedMin ? `新低谷！min_pre 更新为 ${minPre}` : `min_pre 保持 ${minPre}`,
+        activeLines: i === n - 1 ? [6, 7, 8, 9, 10] : [6, 7, 8, 9],
+        badge: improved ? `📈 最大落差刷新 best = ${best}` : (updatedMin ? `📉 刷新历史最低前缀和 ${minPre}` : `计算区间落差 = ${cand}`),
+        tone: improved ? 'best' : (updatedMin ? 'restart' : 'extend'),
+        text: `加入 nums[${i}]=${arr[i]}，前缀和 pre=${pre}。减去此前最低谷 min_pre=${oldMinPre}（位于下标 ${oldMinPos} 之前），得区间 [${candL}..${i}] 和 = ${cand}${improved ? '，刷新全局 best！' : '。'}${updatedMin ? ` 随后发现 pre=${pre} 更低，更新 min_pre=${minPre} 供后续使用。` : ''}`
+      });
+    }
+
+    return out;
+  }
+
+  function buildSteps() {
+    if (mode === 'dp') return generateDpSteps(nums);
+    if (mode === 'kadane') return generateKadaneSteps(nums);
+    return generatePrefixSteps(nums);
+  }
+
+  // ===== Rendering =====
+  function renderBarChart(step) {
+    const svg = document.getElementById('chartSvg');
+    const n = nums.length;
+    const W = 720, H = 240;
+    const padL = 42, padR = 20, padT = 32, padB = 46;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    const maxVal = Math.max(1, ...nums.map(v => Math.max(0, v)));
+    const minVal = Math.min(-1, ...nums.map(v => Math.min(0, v)));
+    const span = maxVal - minVal || 1;
+    const zeroY = padT + (maxVal / span) * plotH;
+    const yOf = (v) => padT + ((maxVal - v) / span) * plotH;
+
+    const slotW = plotW / n;
+    const barW = Math.min(38, Math.max(12, slotW * 0.52));
+    const cx = (idx) => padL + slotW * (idx + 0.5);
+
+    let html = '';
+
+    // Best subarray background highlight
+    const bx1 = cx(step.bestL) - slotW * 0.44;
+    const bx2 = cx(step.bestR) + slotW * 0.44;
+    html += `<rect x="${bx1}" y="${padT - 6}" width="${Math.max(8, bx2 - bx1)}" height="${plotH + 12}" rx="6" fill="rgba(245, 158, 11, 0.1)" stroke="#d97706" stroke-width="1.6" stroke-dasharray="5 3"/>`;
+    const bLabelX = (bx1 + bx2) / 2;
+    html += `<rect x="${bLabelX - 48}" y="6" width="96" height="17" rx="8.5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>`;
+    html += `<text x="${bLabelX}" y="18" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">最优 [${step.bestL}..${step.bestR}]=${step.best}</text>`;
+
+    // Current active subarray bracket
+    const ax1 = cx(step.curStart) - slotW * 0.38;
+    const ax2 = cx(step.curEnd) + slotW * 0.38;
+    html += `<rect x="${ax1}" y="${padT + 2}" width="${Math.max(6, ax2 - ax1)}" height="${plotH - 4}" rx="5" fill="rgba(37, 99, 235, 0.08)" stroke="#2563eb" stroke-width="1.4"/>`;
+
+    // Zero baseline
+    html += `<line x1="${padL}" y1="${zeroY}" x2="${W - padR}" y2="${zeroY}" stroke="#94a3b8" stroke-width="1.5"/>`;
+    html += `<text x="${padL - 8}" y="${zeroY + 4}" text-anchor="end" font-size="11" fill="#64748b" font-family="ui-monospace, monospace">0</text>`;
+
+    // Bars
+    for (let idx = 0; idx < n; idx++) {
+      const val = nums[idx];
+      const x = cx(idx) - barW / 2;
+      const yTop = val >= 0 ? yOf(val) : zeroY;
+      const bh = Math.max(3, Math.abs(yOf(val) - zeroY));
+      const isCur = idx === step.i;
+      const inActive = idx >= step.curStart && idx <= step.curEnd;
+      const isFuture = idx > step.i;
+
+      let fill = val >= 0 ? '#10b981' : '#f43f5e';
+      let opacity = 0.88;
+      if (isCur) {
+        fill = '#4f46e5';
+        opacity = 1;
+      } else if (isFuture) {
+        fill = '#cbd5e1';
+        opacity = 0.65;
+      } else if (!inActive) {
+        opacity = 0.32;
+      }
+
+      html += `<rect x="${x}" y="${yTop}" width="${barW}" height="${bh}" rx="3" fill="${fill}" opacity="${opacity}"/>`;
+
+      // Value label
+      const valY = val >= 0 ? Math.max(padT + 10, yTop - 5) : Math.min(H - padB + 10, yTop + bh + 12);
+      html += `<text x="${cx(idx)}" y="${valY}" text-anchor="middle" font-size="11.5" font-weight="${isCur ? '800' : '600'}" fill="${isCur ? '#4338ca' : isFuture ? '#94a3b8' : '#1e293b'}" font-family="ui-monospace, monospace">${val > 0 ? '+' + val : val}</text>`;
+
+      // Index
+      html += `<text x="${cx(idx)}" y="${H - 22}" text-anchor="middle" font-size="11" font-weight="${isCur ? '800' : '600'}" fill="${isCur ? '#4f46e5' : '#64748b'}" font-family="ui-monospace, monospace">${idx}</text>`;
+
+      if (isCur) {
+        html += `<rect x="${cx(idx) - 18}" y="${H - 17}" width="36" height="15" rx="7.5" fill="#4f46e5"/>`;
+        html += `<text x="${cx(idx)}" y="${H - 6.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">i=${idx}</text>`;
+      }
+    }
+
+    svg.innerHTML = html;
+  }
+
+  function renderPrefixChart(step) {
+    const svg = document.getElementById('chartSvg');
+    const n = nums.length;
+    const W = 720, H = 240;
+    const padL = 46, padR = 26, padT = 30, padB = 42;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    // Full prefix sum array for stable Y scale
+    const fullPre = [0];
+    for (let k = 0; k < n; k++) fullPre.push(fullPre[k] + nums[k]);
+    const minY = Math.min(0, ...fullPre) - 1;
+    const maxY = Math.max(1, ...fullPre) + 1;
+    const span = maxY - minY || 1;
+
+    const px = (k) => padL + (plotW * k) / n;
+    const py = (v) => padT + ((maxY - v) / span) * plotH;
+
+    let html = '';
+
+    // Zero line
+    const zy = py(0);
+    html += `<line x1="${padL}" y1="${zy}" x2="${W - padR}" y2="${zy}" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+    html += `<text x="${padL - 8}" y="${zy + 4}" text-anchor="end" font-size="11" fill="#64748b" font-family="ui-monospace, monospace">0</text>`;
+
+    // Horizontal line for min_pre used in current step
+    const minYLine = py(step.minPreUsed);
+    html += `<line x1="${padL}" y1="${minYLine}" x2="${W - padR}" y2="${minYLine}" stroke="#e11d48" stroke-width="1.4" stroke-dasharray="5 3"/>`;
+    html += `<text x="${W - padR - 4}" y="${Math.max(padT + 10, minYLine - 5)}" text-anchor="end" font-size="10.5" font-weight="700" fill="#be123c">min_pre = ${step.minPreUsed}</text>`;
+
+    // Full future ghost path
+    const fullPts = fullPre.map((v, k) => `${px(k)},${py(v)}`).join(' ');
+    html += `<polyline points="${fullPts}" fill="none" stroke="#e2e8f0" stroke-width="2"/>`;
+
+    // Active path up to step.i + 1
+    const activePts = step.prePoints.map((v, k) => `${px(k)},${py(v)}`).join(' ');
+    html += `<polyline points="${activePts}" fill="none" stroke="#4f46e5" stroke-width="2.8" stroke-linejoin="round"/>`;
+
+    // Vertical drop arrow showing pre[i+1] - min_pre
+    const curX = px(step.i + 1);
+    const curY = py(step.pre);
+    html += `<line x1="${curX}" y1="${minYLine}" x2="${curX}" y2="${curY}" stroke="#059669" stroke-width="3" stroke-linecap="round"/>`;
+    const midY = (minYLine + curY) / 2;
+    html += `<rect x="${curX - 24}" y="${midY - 10}" width="48" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>`;
+    html += `<text x="${curX}" y="${midY + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#047857">${step.curSum}</text>`;
+
+    // Points
+    for (let k = 0; k <= n; k++) {
+      const x = px(k);
+      const y = py(fullPre[k]);
+      const reached = k < step.prePoints.length;
+      const isCur = k === step.i + 1;
+      const isMinUsed = k === step.minPreUsedPos;
+
+      let r = 4.5;
+      let fill = reached ? '#4f46e5' : '#cbd5e1';
+      if (isMinUsed) { fill = '#e11d48'; r = 6; }
+      if (isCur) { fill = '#059669'; r = 6.5; }
+
+      html += `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="#fff" stroke-width="1.6"/>`;
+      if (reached) {
+        html += `<text x="${x}" y="${y - 10}" text-anchor="middle" font-size="10.5" font-weight="${isCur || isMinUsed ? '800' : '600'}" fill="${isMinUsed ? '#be123c' : isCur ? '#047857' : '#334155'}" font-family="ui-monospace, monospace">${fullPre[k]}</text>`;
+      }
+      html += `<text x="${x}" y="${H - 18}" text-anchor="middle" font-size="10.5" fill="#64748b" font-family="ui-monospace, monospace">P${k}</text>`;
+    }
+
+    svg.innerHTML = html;
+  }
+
+  function renderStrip(step) {
+    const strip = document.getElementById('dpStrip');
+    const title = document.getElementById('stripTitle');
+    const meta = document.getElementById('stripMeta');
+    const n = nums.length;
+
+    if (mode === 'dp') {
+      title.textContent = 'DP 状态数组 cur[0..n-1]（以 i 结尾的最大子数组和）';
+      meta.textContent = `数组长度：${n}（O(n) 空间）`;
+      strip.innerHTML = step.arrState.map((v, idx) => {
+        let cls = '';
+        let role = '';
+        if (idx === step.i) { cls = 'is-current'; role = '当前 cur[i]'; }
+        else if (idx === step.i - 1) { cls = 'is-prev'; role = 'cur[i-1]'; }
+        else if (idx === step.bestR && v !== null) { cls = 'is-best'; role = '全局最大'; }
+        else if (v !== null) { role = '已算出'; }
+        return `<div class="dp-cell ${cls}">
+          <div class="dp-idx">cur[${idx}]</div>
+          <div class="dp-val">${v === null ? '—' : v}</div>
+          <div class="dp-role">${role}</div>
+        </div>`;
+      }).join('');
+    } else if (mode === 'kadane') {
+      title.textContent = 'Kadane 滚动变量（仅保留 cur_sum 与 best）';
+      meta.textContent = '仅 2 个变量（O(1) 空间）';
+      let html = `
+        <div class="dp-cell is-current" style="max-width:125px;">
+          <div class="dp-idx">cur_sum</div>
+          <div class="dp-val">${step.curSum}</div>
+          <div class="dp-role">当前结尾最大</div>
+        </div>
+        <div class="dp-cell is-best" style="max-width:125px;">
+          <div class="dp-idx">best</div>
+          <div class="dp-val">${step.best}</div>
+          <div class="dp-role">全局最优</div>
+        </div>
+      `;
+      for (let idx = 0; idx < n; idx++) {
+        const v = step.arrState[idx];
+        const isCur = idx === step.i;
+        const isFreed = idx < step.i;
+        html += `<div class="dp-cell ${isCur ? 'is-prev' : isFreed ? 'is-freed' : ''}">
+          <div class="dp-idx">i=${idx}</div>
+          <div class="dp-val">${v === null ? '—' : v}</div>
+          <div class="dp-role">${isCur ? '写入 cur_sum' : isFreed ? '已覆写' : ''}</div>
+        </div>`;
+      }
+      strip.innerHTML = html;
+    } else {
+      title.textContent = '前缀和轨迹 pre[0..n]（实时追踪最低谷 min_pre）';
+      meta.textContent = `当前 pre = ${step.pre} · min_pre = ${step.minPreAfter}`;
+      let html = `
+        <div class="dp-cell is-minpre" style="max-width:125px;">
+          <div class="dp-idx">min_pre</div>
+          <div class="dp-val">${step.minPreAfter}</div>
+          <div class="dp-role">历史最低谷</div>
+        </div>
+        <div class="dp-cell is-best" style="max-width:125px;">
+          <div class="dp-idx">best</div>
+          <div class="dp-val">${step.best}</div>
+          <div class="dp-role">最大落差</div>
+        </div>
+      `;
+      for (let k = 0; k <= n; k++) {
+        const v = k < step.prePoints.length ? step.prePoints[k] : null;
+        const isCur = k === step.i + 1;
+        const isMin = k === step.minPreAfterPos && v !== null;
+        html += `<div class="dp-cell ${isCur ? 'is-current' : isMin ? 'is-minpre' : ''}">
+          <div class="dp-idx">P${k}</div>
+          <div class="dp-val">${v === null ? '—' : v}</div>
+          <div class="dp-role">${isCur ? '当前 pre' : isMin ? '最低谷' : ''}</div>
+        </div>`;
+      }
+      strip.innerHTML = html;
+    }
+  }
+
+  function renderCode(step) {
+    const tpl = CODE_TEMPLATES[mode];
+    document.getElementById('codeTitle').textContent = tpl.title;
+    document.getElementById('codeNote').textContent = tpl.note;
+    const activeSet = new Set(step.activeLines || []);
+    document.getElementById('codeBody').innerHTML = tpl.lines.map((line, idx) => {
+      const ln = idx + 1;
+      const escaped = line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return `<div class="code-line ${activeSet.has(ln) ? 'active' : ''}"><span class="line-no">${ln}</span><span>${escaped}</span></div>`;
+    }).join('');
+  }
+
+  function renderComparison() {
+    const n = nums.length;
+    const bfOps = (n * (n + 1)) / 2;
+    const rows = [
+      { id: 'dp', name: '你的 DP 数组', comp: 'O(n) / O(n)', ops: `${n} 次递推 + 1 次 max`, mem: `长度 ${n} 数组` },
+      { id: 'kadane', name: 'Kadane 滚动优化', comp: 'O(n) / O(1)', ops: `${n} 次遍历`, mem: '2 个变量' },
+      { id: 'prefix', name: '前缀和 + 最小前缀', comp: 'O(n) / O(1)', ops: `${n} 次遍历`, mem: '3 个变量' },
+      { id: 'dc', name: '分治法（进阶扩展）', comp: 'O(n log n) / O(log n)', ops: `约 ${Math.max(1, Math.round(n * Math.log2(Math.max(2, n))))} 次合并`, mem: '递归栈' },
+      { id: 'bf', name: '暴力枚举（对照）', comp: 'O(n²) / O(1)', ops: `${bfOps} 个子数组`, mem: '常数变量' }
+    ];
+    document.getElementById('compareTbody').innerHTML = rows.map(r => `
+      <tr class="${r.id === mode ? 'active-row' : ''}">
+        <td>${r.name}</td>
+        <td class="mono">${r.comp}</td>
+        <td class="mono">${r.ops}</td>
+        <td>${r.mem}</td>
+      </tr>
+    `).join('');
+  }
+
+  function renderCurrent() {
+    if (!steps.length) return;
+    const step = steps[currentStep];
+
+    // Legend & chart
+    if (mode === 'prefix') {
+      document.getElementById('vizTitle').textContent = '前缀和折线图与最大落差演示';
+      document.getElementById('vizLegend').innerHTML = `
+        <span class="legend-item"><span class="dot" style="background:var(--pos-color)"></span>当前 pre & 落差</span>
+        <span class="legend-item"><span class="dot" style="background:var(--neg-color)"></span>历史最低谷 min_pre</span>
+        <span class="legend-item"><span class="dot" style="background:var(--primary)"></span>前缀和曲线</span>
+      `;
+      renderPrefixChart(step);
+    } else {
+      document.getElementById('vizTitle').textContent = '子数组窗口与正负贡献演示';
+      document.getElementById('vizLegend').innerHTML = `
+        <span class="legend-item"><span class="dot" style="background:var(--primary)"></span>当前考察 i</span>
+        <span class="legend-item"><span class="dot" style="background:var(--extend-color)"></span>当前活跃子数组</span>
+        <span class="legend-item"><span class="dot" style="background:var(--best-color)"></span>历史最优子数组</span>
+        <span class="legend-item"><span class="dot" style="background:var(--neg-color)"></span>负数元素</span>
+      `;
+      renderBarChart(step);
+    }
+
+    renderStrip(step);
+    renderCode(step);
+
+    // Decision boxes
+    const boxA = document.getElementById('boxA');
+    const boxB = document.getElementById('boxB');
+    if (mode === 'prefix') {
+      boxA.className = 'decision-box ' + (step.decision === 'best' ? 'winner-best' : 'winner-extend');
+      boxB.className = 'decision-box';
+      document.getElementById('titleA').textContent = '当前区间和（最大落差）';
+      document.getElementById('titleB').textContent = '历史最低谷维护';
+      document.getElementById('tagA').textContent = step.decision === 'best' ? '刷新最优 ✓' : '候选值';
+      document.getElementById('tagB').textContent = '状态更新';
+    } else {
+      boxA.className = 'decision-box ' + (step.decision === 'extend' ? 'winner-extend' : '');
+      boxB.className = 'decision-box ' + (step.decision === 'restart' ? 'winner-restart' : '');
+      document.getElementById('titleA').textContent = '分支 A：延续前一段';
+      document.getElementById('titleB').textContent = '分支 B：另起炉灶';
+      document.getElementById('tagA').textContent = step.decision === 'extend' ? '胜出 ✓' : '对比项';
+      document.getElementById('tagB').textContent = step.decision === 'restart' ? '胜出 ✓' : '对比项';
+    }
+    document.getElementById('formulaA').textContent = step.formulaA;
+    document.getElementById('formulaB').textContent = step.formulaB;
+
+    // Summary
+    const subSlice = nums.slice(step.bestL, step.bestR + 1);
+    document.getElementById('summaryBest').textContent = step.best;
+    document.getElementById('summarySpan').textContent = `[${step.bestL}..${step.bestR}] = [${subSlice.join(', ')}]`;
+
+    // Narration
+    const box = document.getElementById('narrationBox');
+    box.className = 'narration-box' + (step.tone === 'restart' ? ' is-restart' : step.tone === 'extend' ? ' is-extend' : step.tone === 'best' ? ' is-best' : '');
+    document.getElementById('narrationBadge').textContent = step.badge;
+    document.getElementById('narrationText').textContent = step.text;
+
+    // Playback state
+    const slider = document.getElementById('stepSlider');
+    slider.max = Math.max(0, steps.length - 1);
+    slider.value = currentStep;
+    document.getElementById('stepCounter').textContent = `步骤 ${currentStep + 1} / ${steps.length}`;
+    document.getElementById('prevBtn').disabled = currentStep === 0;
+    document.getElementById('nextBtn').disabled = currentStep >= steps.length - 1;
+    document.getElementById('playBtn').textContent = timerId ? '⏸ 暂停' : '▶ 播放';
+  }
+
+  // ===== Playback =====
+  function stopPlay() {
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+    document.getElementById('playBtn').textContent = '▶ 播放';
+  }
+
+  function startPlay() {
+    stopPlay();
+    if (currentStep >= steps.length - 1) currentStep = 0;
+    timerId = setInterval(() => {
+      if (currentStep < steps.length - 1) {
+        currentStep++;
+        renderCurrent();
+      } else {
+        stopPlay();
+      }
+    }, SPEED_MS[speedLevel]);
+    renderCurrent();
+  }
+
+  function rebuildAndReset() {
+    stopPlay();
+    steps = buildSteps();
+    currentStep = 0;
+    renderComparison();
+    renderCurrent();
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+  }
+
+  // ===== Events =====
+  document.getElementById('motivationToggleRow').addEventListener('click', () => {
+    const body = document.getElementById('motivationBody');
+    const btn = document.getElementById('motivationToggleBtn');
+    const hidden = body.classList.toggle('hidden');
+    btn.textContent = hidden ? '展开' : '收起';
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      mode = btn.dataset.mode;
+      rebuildAndReset();
+    });
+  });
+
+  function applyInput(raw) {
+    const err = document.getElementById('inputError');
+    const parts = raw.trim().replace(/[\[\]]/g, '').split(/[\s,，]+/).filter(Boolean);
+    const parsed = parts.map(Number);
+    if (parsed.length < 1 || parsed.length > 14 || parsed.some(x => !Number.isInteger(x) || x < -99 || x > 99)) {
+      err.textContent = '请输入 1 到 14 个 -99~99 之间的整数（用逗号或空格分隔）。';
+      err.classList.add('show');
+      return false;
+    }
+    err.classList.remove('show');
+    nums = parsed;
+    rebuildAndReset();
+    return true;
+  }
+
+  document.getElementById('applyBtn').addEventListener('click', () => {
+    if (applyInput(document.getElementById('arrayInput').value)) {
+      document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+    }
+  });
+
+  document.getElementById('arrayInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('applyBtn').click();
+  });
+
+  document.getElementById('randomBtn').addEventListener('click', () => {
+    const len = Math.floor(Math.random() * 5) + 6; // 6..10
+    const arr = Array.from({ length: len }, () => Math.floor(Math.random() * 17) - 7); // -7..9
+    document.getElementById('arrayInput').value = arr.join(', ');
+    document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+    applyInput(arr.join(','));
+  });
+
+  document.querySelectorAll('.preset-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      const preset = chip.dataset.preset;
+      document.getElementById('arrayInput').value = preset.split(',').join(', ');
+      applyInput(preset);
+    });
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    stopPlay();
+    currentStep = 0;
+    renderCurrent();
+  });
+
+  document.getElementById('prevBtn').addEventListener('click', () => {
+    stopPlay();
+    if (currentStep > 0) {
+      currentStep--;
+      renderCurrent();
+    }
+  });
+
+  document.getElementById('nextBtn').addEventListener('click', () => {
+    stopPlay();
+    if (currentStep < steps.length - 1) {
+      currentStep++;
+      renderCurrent();
+    }
+  });
+
+  document.getElementById('endBtn').addEventListener('click', () => {
+    stopPlay();
+    currentStep = Math.max(0, steps.length - 1);
+    renderCurrent();
+  });
+
+  document.getElementById('playBtn').addEventListener('click', () => {
+    if (timerId) stopPlay();
+    else startPlay();
+  });
+
+  document.getElementById('speedRange').addEventListener('input', (e) => {
+    speedLevel = Number(e.target.value);
+    document.getElementById('speedLabel').textContent = SPEED_TEXT[speedLevel];
+    if (timerId) startPlay();
+  });
+
+  document.getElementById('stepSlider').addEventListener('input', (e) => {
+    stopPlay();
+    currentStep = Number(e.target.value);
+    renderCurrent();
+  });
+
+  document.getElementById('copyCodeBtn').addEventListener('click', () => {
+    const code = CODE_TEMPLATES[mode].lines.join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(() => showToast('代码已复制到剪贴板')).catch(() => fallbackCopy(code));
+    } else {
+      fallbackCopy(code);
+    }
+  });
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('代码已复制到剪贴板');
+    } catch (e) {
+      showToast('复制失败，请手动选中复制');
+    }
+    document.body.removeChild(ta);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      document.getElementById('playBtn').click();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      document.getElementById('nextBtn').click();
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      document.getElementById('prevBtn').click();
+    } else if (e.key === 'r' || e.key === 'R') {
+      document.getElementById('resetBtn').click();
+    }
+  });
+
+  rebuildAndReset();
+})();
+</script>
+</body>
+</html>

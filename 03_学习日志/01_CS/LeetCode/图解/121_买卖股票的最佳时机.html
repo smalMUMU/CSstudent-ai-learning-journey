@@ -1,0 +1,1875 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeetCode 121 · 买卖股票的最佳时机 交互式可视化</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-light: #64748b;
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --primary-soft: #eef2ff;
+    --profit-color: #059669;
+    --profit-soft: #d1fae5;
+    --profit-border: #6ee7b7;
+    --buy-color: #e11d48;
+    --buy-soft: #ffe4e6;
+    --buy-border: #fda4af;
+    --best-color: #d97706;
+    --best-soft: #fef3c7;
+    --best-border: #fcd34d;
+    --hold-color: #2563eb;
+    --hold-soft: #dbeafe;
+    --code-bg: #0f172a;
+    --code-text: #e2e8f0;
+    --code-hl: rgba(56, 189, 248, 0.22);
+    --code-hl-border: #38bdf8;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 16px 16px 32px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .badge-lc {
+    background: var(--primary);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  .header h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .badge-tag {
+    background: var(--surface-2);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  /* Motivation Banner */
+  .motivation-card {
+    background: linear-gradient(135deg, #eef2ff 0%, #ecfdf5 100%);
+    border: 1px solid #c7d2fe;
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 14px;
+  }
+
+  .motivation-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .motivation-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #312e81;
+  }
+
+  .motivation-toggle {
+    background: transparent;
+    border: none;
+    color: #4338ca;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+
+  .motivation-toggle:hover {
+    background: rgba(79, 70, 229, 0.08);
+  }
+
+  .motivation-body {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #1e293b;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 10px;
+  }
+
+  .motivation-body.hidden {
+    display: none;
+  }
+
+  .m-item {
+    background: rgba(255, 255, 255, 0.84);
+    border: 1px solid rgba(199, 210, 254, 0.8);
+    border-radius: var(--radius-sm);
+    padding: 8px 11px;
+  }
+
+  .m-item strong {
+    color: #3730a3;
+    display: block;
+    margin-bottom: 2px;
+    font-size: 12.5px;
+  }
+
+  /* Mode Tabs */
+  .tabs-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .tab-btn {
+    flex: 1 1 200px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .tab-btn:hover {
+    border-color: var(--primary);
+    background: #fafaff;
+  }
+
+  .tab-btn.active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.12);
+  }
+
+  .tab-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+    display: block;
+  }
+
+  .tab-desc {
+    font-size: 11.5px;
+    color: var(--text-light);
+    display: block;
+  }
+
+  .tab-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+    background: var(--surface-2);
+    color: var(--text-muted);
+  }
+
+  .tab-btn.active .tab-pill {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  /* Cards & Controls */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .input-bar {
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .input-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .input-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .array-input {
+    flex: 1 1 220px;
+    min-width: 0;
+    padding: 7px 11px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    background: #fff;
+    outline: none;
+  }
+
+  .array-input:focus {
+    border-color: var(--primary);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--surface-2);
+    border-color: #94a3b8;
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+  }
+
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .preset-chip {
+    font-size: 12px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .preset-chip:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  .preset-chip.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  .input-error {
+    font-size: 12px;
+    color: #dc2626;
+    display: none;
+  }
+
+  .input-error.show {
+    display: block;
+  }
+
+  /* Main Grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.05fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  @media (max-width: 960px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .col-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .viz-card {
+    padding: 14px 16px;
+  }
+
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .card-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  /* SVG Stage */
+  .stage-wrap {
+    width: 100%;
+    height: 250px;
+    background: #fcfdff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    padding: 4px;
+  }
+
+  #chartSvg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Decision Comparison */
+  .decision-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  @media (max-width: 560px) {
+    .decision-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .decision-box {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    background: var(--surface-2);
+    transition: all 0.16s ease;
+  }
+
+  .decision-box.winner-buy {
+    background: var(--buy-soft);
+    border-color: var(--buy-color);
+    box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.12);
+  }
+
+  .decision-box.winner-profit {
+    background: var(--profit-soft);
+    border-color: var(--profit-color);
+    box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.14);
+  }
+
+  .decision-box.winner-best {
+    background: var(--best-soft);
+    border-color: var(--best-color);
+    box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.14);
+  }
+
+  .decision-box.winner-hold {
+    background: var(--hold-soft);
+    border-color: var(--hold-color);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+  }
+
+  .decision-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+  }
+
+  .decision-tag {
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.08);
+    color: var(--text);
+  }
+
+  .winner-buy .decision-tag { background: var(--buy-color); color: #fff; }
+  .winner-profit .decision-tag { background: var(--profit-color); color: #fff; }
+  .winner-best .decision-tag { background: var(--best-color); color: #fff; }
+  .winner-hold .decision-tag { background: var(--hold-color); color: #fff; }
+
+  .decision-formula {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  /* Summary Bar */
+  .plan-summary {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--best-soft);
+    border: 1px solid var(--best-border);
+    font-size: 12.5px;
+    color: #92400e;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  /* Narration */
+  .narration-box {
+    margin-top: 12px;
+    padding: 10px 13px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border-left: 4px solid var(--primary);
+    font-size: 13.5px;
+    color: var(--text);
+    min-height: 54px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .narration-box.is-buy {
+    background: var(--buy-soft);
+    border-left-color: var(--buy-color);
+  }
+
+  .narration-box.is-profit {
+    background: var(--profit-soft);
+    border-left-color: var(--profit-color);
+  }
+
+  .narration-box.is-best {
+    background: var(--best-soft);
+    border-left-color: var(--best-color);
+  }
+
+  .narration-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .narration-box.is-buy .narration-badge { color: #be123c; }
+  .narration-box.is-profit .narration-badge { color: #047857; }
+  .narration-box.is-best .narration-badge { color: #b45309; }
+
+  /* Playback Controls */
+  .playback-bar {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .play-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .speed-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .speed-wrap input[type="range"] {
+    width: 82px;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  .scrubber-row {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .scrubber-row input[type="range"] {
+    flex: 1;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  .kbd-hint {
+    font-size: 11.5px;
+    color: var(--text-light);
+    margin-top: 6px;
+  }
+
+  kbd {
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+  }
+
+  /* State Strip Card */
+  .dp-strip-card {
+    padding: 14px 16px;
+  }
+
+  .dp-strip-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 8px;
+  }
+
+  .dp-cell {
+    min-width: 62px;
+    flex: 1 1 62px;
+    max-width: 100px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px 6px;
+    text-align: center;
+    background: var(--surface-2);
+    transition: all 0.16s;
+  }
+
+  .dp-cell.is-current {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.14);
+  }
+
+  .dp-cell.is-buy {
+    background: var(--buy-soft);
+    border-color: var(--buy-border);
+  }
+
+  .dp-cell.is-best {
+    background: var(--best-soft);
+    border-color: var(--best-color);
+  }
+
+  .dp-cell.is-profit {
+    background: var(--profit-soft);
+    border-color: var(--profit-border);
+  }
+
+  .dp-cell.is-hold {
+    background: var(--hold-soft);
+    border-color: #93c5fd;
+  }
+
+  .dp-idx {
+    font-size: 10.5px;
+    color: var(--text-light);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  .dp-val {
+    font-size: 15.5px;
+    font-weight: 800;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--text);
+    margin: 2px 0;
+  }
+
+  .dp-role {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-muted);
+    min-height: 15px;
+  }
+
+  .dp-cell.is-current .dp-role { color: var(--primary); }
+  .dp-cell.is-buy .dp-role { color: #be123c; }
+  .dp-cell.is-best .dp-role { color: #b45309; }
+  .dp-cell.is-profit .dp-role { color: #047857; }
+  .dp-cell.is-hold .dp-role { color: #1d4ed8; }
+
+  /* Code Panel */
+  .code-card {
+    overflow: hidden;
+  }
+
+  .code-header {
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .code-title {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .copy-btn {
+    background: rgba(255, 255, 255, 0.1);
+    color: #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .copy-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .code-body {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 10px 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.8px;
+    line-height: 1.6;
+    overflow-x: auto;
+  }
+
+  .code-line {
+    display: flex;
+    padding: 1px 12px 1px 8px;
+    border-left: 3px solid transparent;
+    white-space: pre-wrap;
+    word-break: break-word;
+    transition: background 0.15s;
+  }
+
+  .code-line.active {
+    background: var(--code-hl);
+    border-left-color: var(--code-hl-border);
+  }
+
+  .line-no {
+    width: 24px;
+    color: #64748b;
+    user-select: none;
+    text-align: right;
+    margin-right: 12px;
+    flex-shrink: 0;
+  }
+
+  .code-note {
+    padding: 10px 14px;
+    background: #fffbeb;
+    border-top: 1px solid #fde68a;
+    font-size: 12.5px;
+    color: #78350f;
+  }
+
+  /* Comparison Table */
+  .compare-card {
+    padding: 14px 16px;
+  }
+
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin-top: 8px;
+  }
+
+  .compare-table th,
+  .compare-table td {
+    padding: 8px 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .compare-table th {
+    color: var(--text-light);
+    font-weight: 600;
+    font-size: 11.5px;
+    background: var(--surface-2);
+  }
+
+  .compare-table tr.active-row {
+    background: var(--primary-soft);
+    font-weight: 600;
+  }
+
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #0f172a;
+    color: #fff;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 100;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Header -->
+  <header class="header">
+    <div class="title-group">
+      <span class="badge-lc">LeetCode 121</span>
+      <h1>买卖股票的最佳时机 · 交互式算法可视化</h1>
+      <span class="badge-tag">贪心 / 状态机 DP / 差分联动 LC 53</span>
+    </div>
+    <div class="badge-tag">支持单文件离线本地运行</div>
+  </header>
+
+  <!-- Core Motivation -->
+  <section class="motivation-card">
+    <div class="motivation-top" id="motivationToggleRow">
+      <div class="motivation-title">💡 核心动机：为什么不能直接 max - min？这题和 LeetCode 53 有什么隐藏联系？</div>
+      <button type="button" class="motivation-toggle" id="motivationToggleBtn">收起</button>
+    </div>
+    <div class="motivation-body" id="motivationBody">
+      <div class="m-item">
+        <strong>1. 时间单向性：买入必须在卖出之前</strong>
+        不能简单取全局最高减全局最低（反例 <code>[3, 7, 1, 4]</code> 中 7 在 1 之前，答案是 7-3=4 而非 7-1=6）。固定第 i 天卖出时，只需减去 0..i-1 天的<b>历史最低价</b> <code>min_price</code>！
+      </div>
+      <div class="m-item">
+        <strong>2. 状态机 DP：一套模板通杀股票全家桶</strong>
+        每天结束时只有两种状态：<b>持有股票</b>（<code>hold = max(hold, -p)</code>）与 <b>空仓现金</b>（<code>cash = max(cash, hold + p)</code>）。学会这套思路可直接秒杀 LC 122 / 123 / 309 / 714！
+      </div>
+      <div class="m-item">
+        <strong>3. 梦幻联动 LeetCode 53（差分数组）</strong>
+        第 l 天买、第 r 天卖的利润 <code>prices[r] - prices[l]</code>，恰好等于每天涨跌幅 <code>diff[k] = prices[k] - prices[k-1]</code> 在区间 <code>[l+1..r]</code> 的和！本质就是对涨跌幅数组跑 <b>Kadane 最大子数组和</b>。
+      </div>
+    </div>
+  </section>
+
+  <!-- Mode Tabs -->
+  <nav class="tabs-bar" aria-label="算法模式切换">
+    <button type="button" class="tab-btn active" data-mode="greedy">
+      <div>
+        <span class="tab-name">解法一：你的贪心一次遍历（最优解）</span>
+        <span class="tab-desc">实时维护历史最低价 min_price 与最大利润 best</span>
+      </div>
+      <span class="tab-pill">O(n) / O(1)</span>
+    </button>
+    <button type="button" class="tab-btn" data-mode="statedp">
+      <div>
+        <span class="tab-name">解法二：状态机 DP（股票通用模板）</span>
+        <span class="tab-desc">维护 hold（持股）与 cash（空仓）两种现金状态</span>
+      </div>
+      <span class="tab-pill">通杀系列题</span>
+    </button>
+    <button type="button" class="tab-btn" data-mode="diff">
+      <div>
+        <span class="tab-name">解法三：差分数组 + Kadane（联动 LC 53）</span>
+        <span class="tab-desc">把价格转为每日涨跌幅，转化为最大子数组和</span>
+      </div>
+      <span class="tab-pill">等价转化</span>
+    </button>
+  </nav>
+
+  <!-- Input & Presets -->
+  <section class="card input-bar">
+    <div class="input-row">
+      <label class="input-label" for="arrayInput">每日股价 prices =</label>
+      <input type="text" id="arrayInput" class="array-input" value="7, 1, 5, 3, 6, 4" aria-label="每日股价数组">
+      <button type="button" class="btn btn-primary" id="applyBtn">应用输入</button>
+      <button type="button" class="btn" id="randomBtn">随机生成</button>
+    </div>
+    <div class="input-error" id="inputError"></div>
+    <div class="preset-row">
+      <span class="input-label">预设用例：</span>
+      <button type="button" class="preset-chip active" data-preset="7,1,5,3,6,4">经典示例 1 (5)</button>
+      <button type="button" class="preset-chip" data-preset="7,6,4,3,1">单调下跌 (0)</button>
+      <button type="button" class="preset-chip" data-preset="3,7,1,4">最低点在后 (4)</button>
+      <button type="button" class="preset-chip" data-preset="5,2,6,1,9,3">双波谷逆袭 (8)</button>
+      <button type="button" class="preset-chip" data-preset="2,4,1,3,4">震荡微涨 (3)</button>
+      <button type="button" class="preset-chip" data-preset="5">单天边界 (0)</button>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <div class="main-grid">
+    <!-- Left Column: Visual Stage + Decision + State Strip -->
+    <div class="col-stack">
+      <section class="card viz-card">
+        <div class="card-head">
+          <div class="card-title" id="vizTitle">股价走势与历史最低点追踪</div>
+          <div class="legend" id="vizLegend"></div>
+        </div>
+
+        <div class="stage-wrap">
+          <svg id="chartSvg" viewBox="0 0 720 245" preserveAspectRatio="xMidYMid meet" role="img" aria-label="买卖股票最佳时机可视化图表"></svg>
+        </div>
+
+        <!-- Decision Comparison -->
+        <div class="decision-grid">
+          <div class="decision-box" id="boxA">
+            <div class="decision-head">
+              <span id="titleA">分支 A：刷新历史最低价</span>
+              <span class="decision-tag" id="tagA">判断</span>
+            </div>
+            <div class="decision-formula" id="formulaA">-</div>
+          </div>
+          <div class="decision-box" id="boxB">
+            <div class="decision-head">
+              <span id="titleB">分支 B：今日卖出利润</span>
+              <span class="decision-tag" id="tagB">判断</span>
+            </div>
+            <div class="decision-formula" id="formulaB">-</div>
+          </div>
+        </div>
+
+        <!-- Optimal Trade Summary -->
+        <div class="plan-summary">
+          <span>当前最大利润 best：<strong class="mono" id="summaryBest">0</strong></span>
+          <span>最佳交易方案：<strong class="mono" id="summaryTrade">不交易</strong></span>
+        </div>
+
+        <!-- Step Narration -->
+        <div class="narration-box" id="narrationBox">
+          <span class="narration-badge" id="narrationBadge">初始化</span>
+          <span id="narrationText">准备开始遍历股价。</span>
+        </div>
+
+        <!-- Playback Controls -->
+        <div class="playback-bar">
+          <div class="play-btns">
+            <button type="button" class="btn" id="resetBtn">⏮ 重置</button>
+            <button type="button" class="btn" id="prevBtn">◀ 上一步</button>
+            <button type="button" class="btn btn-primary" id="playBtn">▶ 播放</button>
+            <button type="button" class="btn" id="nextBtn">下一步 ▶</button>
+            <button type="button" class="btn" id="endBtn">跳到末尾 ⏭</button>
+          </div>
+          <div class="speed-wrap">
+            <span>速度</span>
+            <input type="range" id="speedRange" min="1" max="5" step="1" value="3" aria-label="播放速度">
+            <span id="speedLabel" class="mono">1.0x</span>
+          </div>
+        </div>
+        <div class="scrubber-row">
+          <span class="mono" id="stepCounter">步骤 1 / 1</span>
+          <input type="range" id="stepSlider" min="0" max="0" value="0" aria-label="步骤进度条">
+        </div>
+        <div class="kbd-hint">快捷键：<kbd>Space</kbd> 播放/暂停 · <kbd>←</kbd> <kbd>→</kbd> 单步切换 · <kbd>R</kbd> 重置</div>
+      </section>
+
+      <!-- State Strip -->
+      <section class="card dp-strip-card">
+        <div class="card-head">
+          <div class="card-title" id="stripTitle">实时状态变量与每日最大潜在利润</div>
+          <div class="badge-tag" id="stripMeta">O(1) 额外空间</div>
+        </div>
+        <div class="dp-strip-wrap" id="dpStrip"></div>
+      </section>
+    </div>
+
+    <!-- Right Column: Python Code + Comparison Table -->
+    <div class="col-stack">
+      <section class="card code-card">
+        <div class="code-header">
+          <div class="code-title" id="codeTitle">Python · 你的贪心一次遍历解法</div>
+          <button type="button" class="copy-btn" id="copyCodeBtn">复制代码</button>
+        </div>
+        <div class="code-body" id="codeBody"></div>
+        <div class="code-note" id="codeNote"></div>
+      </section>
+
+      <section class="card compare-card">
+        <div class="card-head">
+          <div class="card-title">各解法在当前输入下的复杂度与实测对比</div>
+        </div>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>解法</th>
+              <th>时间 / 空间</th>
+              <th>核心操作次数</th>
+              <th>适用扩展</th>
+            </tr>
+          </thead>
+          <tbody id="compareTbody"></tbody>
+        </table>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">已复制到剪贴板</div>
+
+<script>
+(function() {
+  const CODE_TEMPLATES = {
+    greedy: {
+      title: 'Python · 你的贪心一次遍历（理论最优）',
+      note: '💡 点评：你的代码已经是这道题的时间 O(n)、空间 O(1) 理论最优解！而且用 if / else 分流后，刷新 min_price 的那天直接跳过 max(best, 0) 计算，常数项也极佳，非常漂亮！',
+      lines: [
+        'class Solution:',
+        '    def maxProfit(self, prices: list[int]) -> int:',
+        '        min_price = prices[0]',
+        '        best = 0',
+        '        for p in prices:',
+        '            if p < min_price:',
+        '                min_price = p',
+        '            else:',
+        '                best = max(best, p - min_price)',
+        '        return best'
+      ]
+    },
+    statedp: {
+      title: 'Python · 状态机 DP（股票系列通用模板）',
+      note: '🧩 思维升级：把「买入」看成现金减少 -p，「卖出」看成现金增加 +p。hold 始终等于 -min_price，cash 始终等于 best。把 hold = max(hold, -p) 改成 max(hold, cash - p) 就是 LC 122（无限次买卖）！',
+      lines: [
+        'class Solution:',
+        '    def maxProfit(self, prices: list[int]) -> int:',
+        '        hold = -prices[0]  # 持有股票时的最大现金',
+        '        cash = 0           # 不持股时的最大现金（利润）',
+        '        for p in prices[1:]:',
+        '            hold = max(hold, -p)        # 继续持有 vs 今日新买',
+        '            cash = max(cash, hold + p)  # 继续空仓 vs 今日卖出',
+        '        return cash'
+      ]
+    },
+    diff: {
+      title: 'Python · 差分数组 + Kadane（等价于 LC 53）',
+      note: '🔗 跨题联动：计算每日涨跌幅 diff = prices[i] - prices[i-1]，连续多天的利润之和就是子数组和！与 LC 53 唯一区别是允许不交易（利润下界为 0），因此 cur = max(0, cur + diff)。',
+      lines: [
+        'class Solution:',
+        '    def maxProfit(self, prices: list[int]) -> int:',
+        '        cur = 0   # 当前连续持仓累计收益（最低为 0）',
+        '        best = 0  # 全局最大利润',
+        '        for i in range(1, len(prices)):',
+        '            diff = prices[i] - prices[i - 1]',
+        '            cur = max(0, cur + diff)',
+        '            best = max(best, cur)',
+        '        return best'
+      ]
+    }
+  };
+
+  let prices = [7, 1, 5, 3, 6, 4];
+  let mode = 'greedy'; // 'greedy' | 'statedp' | 'diff'
+  let steps = [];
+  let currentStep = 0;
+  let timerId = null;
+  let speedLevel = 3;
+  const SPEED_MS = { 1: 1500, 2: 1050, 3: 780, 4: 460, 5: 240 };
+  const SPEED_TEXT = { 1: '0.5x', 2: '0.75x', 3: '1.0x', 4: '1.7x', 5: '3.0x' };
+
+  // ===== Step Generators =====
+  function generateGreedySteps(arr) {
+    const n = arr.length;
+    const out = [];
+    let minPrice = arr[0];
+    let minDay = 0;
+    let best = 0;
+    let bestBuy = -1, bestSell = -1;
+    const dailyProfit = new Array(n).fill(null);
+
+    for (let i = 0; i < n; i++) {
+      const p = arr[i];
+      let action = 'check'; // 'buy' | 'best' | 'check'
+      let profitToday = 0;
+      const oldMin = minPrice;
+
+      if (p < minPrice) {
+        minPrice = p;
+        minDay = i;
+        action = 'buy';
+        profitToday = 0;
+      } else {
+        profitToday = p - minPrice;
+        if (profitToday > best) {
+          best = profitToday;
+          bestBuy = minDay;
+          bestSell = i;
+          action = 'best';
+        }
+      }
+      dailyProfit[i] = profitToday;
+
+      out.push({
+        day: i,
+        price: p,
+        minPrice,
+        minDay,
+        profitToday,
+        best,
+        bestBuy,
+        bestSell,
+        action,
+        dailyProfit: [...dailyProfit],
+        formulaA: action === 'buy'
+          ? `p(${p}) < min_price(${oldMin}) → 更新为 ${minPrice}`
+          : `p(${p}) ≥ min_price(${minPrice}) → 保持 ${minPrice}`,
+        formulaB: action === 'buy'
+          ? '今日创新低，跳过卖出计算'
+          : `p(${p}) - min_price(${minPrice}) = ${profitToday}`,
+        activeLines: action === 'buy'
+          ? (i === n - 1 ? [5, 6, 7, 10] : [5, 6, 7])
+          : (i === n - 1 ? [5, 8, 9, 10] : [5, 8, 9]),
+        badge: i === 0
+          ? '初始化第 0 天'
+          : action === 'buy'
+            ? `📉 发现更低买入价 ${minPrice}`
+            : action === 'best'
+              ? `✨ 刷新最大利润 best = ${best}`
+              : `尝试卖出得利润 ${profitToday}`,
+        tone: action === 'buy' ? 'buy' : action === 'best' ? 'best' : 'normal',
+        text: i === 0
+          ? `第 0 天股价 ${p}，设为初始历史最低价 min_price = ${p}，当前利润 best = 0。`
+          : action === 'buy'
+            ? `第 ${i} 天股价 ${p} 比此前最低价 ${oldMin} 更低！更新 min_price = ${p}（更便宜的买入点，后续卖出利润必然更高）。`
+            : action === 'best'
+              ? `第 ${i} 天以 ${p} 卖出，相对第 ${minDay} 天最低价 ${minPrice} 赚取 ${profitToday}，超过旧最优，刷新 best = ${best}！`
+              : `第 ${i} 天以 ${p} 卖出可赚 ${p} - ${minPrice} = ${profitToday}，未超过当前最优 best (${best})。`
+      });
+    }
+    return out;
+  }
+
+  function generateStateDpSteps(arr) {
+    const n = arr.length;
+    const out = [];
+    let hold = -arr[0];
+    let holdDay = 0;
+    let cash = 0;
+    let bestBuy = -1, bestSell = -1;
+    const cashHistory = new Array(n).fill(null);
+    cashHistory[0] = 0;
+
+    out.push({
+      day: 0,
+      price: arr[0],
+      minPrice: arr[0],
+      minDay: 0,
+      hold,
+      cash,
+      best: 0,
+      bestBuy: -1,
+      bestSell: -1,
+      action: 'buy',
+      cashHistory: [...cashHistory],
+      formulaA: `hold = -prices[0] = ${hold}`,
+      formulaB: `cash = 0`,
+      activeLines: n === 1 ? [3, 4, 8] : [3, 4],
+      badge: '初始化第 0 天状态',
+      tone: 'buy',
+      text: `第 0 天：若买入持股，账户现金 hold = -${arr[0]}；若不买空仓，现金 cash = 0。`
+    });
+
+    for (let i = 1; i < n; i++) {
+      const p = arr[i];
+      const oldHold = hold;
+      const oldCash = cash;
+      const buyNew = -p > oldHold;
+      if (buyNew) {
+        hold = -p;
+        holdDay = i;
+      }
+      const sellToday = hold + p;
+      const sellBetter = sellToday > oldCash;
+      if (sellBetter) {
+        cash = sellToday;
+        bestBuy = holdDay;
+        bestSell = i;
+      }
+      cashHistory[i] = cash;
+
+      const action = sellBetter ? 'best' : buyNew ? 'buy' : 'check';
+      out.push({
+        day: i,
+        price: p,
+        minPrice: -hold,
+        minDay: holdDay,
+        hold,
+        cash,
+        best: cash,
+        bestBuy,
+        bestSell,
+        action,
+        cashHistory: [...cashHistory],
+        formulaA: `max(hold ${oldHold}, -${p}) = ${hold}`,
+        formulaB: `max(cash ${oldCash}, ${hold}+${p}=${sellToday}) = ${cash}`,
+        activeLines: i === n - 1 ? [5, 6, 7, 8] : [5, 6, 7],
+        badge: sellBetter
+          ? `💰 卖出刷新空仓现金 cash = ${cash}`
+          : buyNew
+            ? `📉 更低成本建仓 hold = ${hold}`
+            : '状态保持不变',
+        tone: sellBetter ? 'best' : buyNew ? 'buy' : 'normal',
+        text: `第 ${i} 天股价 ${p}：${buyNew ? `今天买入花钱更少，hold 更新为 ${hold}` : `继续持有成本更低，hold 保持 ${hold}`}；${sellBetter ? `今天卖出后现金增至 ${cash}，刷新最大利润！` : `今日卖出得 ${sellToday}，不如维持空仓现金 ${cash}。`}`
+      });
+    }
+    return out;
+  }
+
+  function generateDiffSteps(arr) {
+    const n = arr.length;
+    const out = [];
+    const diffs = [];
+    for (let i = 1; i < n; i++) diffs.push(arr[i] - arr[i - 1]);
+
+    if (n === 1) {
+      out.push({
+        day: 0,
+        diffIdx: -1,
+        diffs: [],
+        cur: 0,
+        curStart: 0,
+        curEnd: -1,
+        best: 0,
+        bestBuy: -1,
+        bestSell: -1,
+        bestStartD: -1,
+        bestEndD: -1,
+        action: 'check',
+        curHistory: [],
+        formulaA: '仅 1 天，无涨跌幅差值',
+        formulaB: 'best = 0',
+        activeLines: [3, 4, 9],
+        badge: '单天边界 · 利润为 0',
+        tone: 'normal',
+        text: '只有 1 天股价，无法构成买卖区间，涨跌幅数组为空，直接返回 0。'
+      });
+      return out;
+    }
+
+    let cur = 0;
+    let best = 0;
+    let curStart = 0; // index in diffs (means buying at day curStart)
+    let bestBuy = -1, bestSell = -1;
+    let bestStartD = -1, bestEndD = -1;
+    const curHistory = new Array(diffs.length).fill(null);
+
+    for (let d = 0; d < diffs.length; d++) {
+      const df = diffs[d];
+      const prevCur = cur;
+      const sumWithDf = prevCur + df;
+      let action = 'check';
+
+      if (sumWithDf <= 0) {
+        cur = 0;
+        curStart = d + 1;
+        action = 'buy'; // reset to 0 (drop negative streak)
+      } else {
+        if (prevCur === 0) curStart = d;
+        cur = sumWithDf;
+        if (cur > best) {
+          best = cur;
+          bestStartD = curStart;
+          bestEndD = d;
+          bestBuy = curStart;
+          bestSell = d + 1;
+          action = 'best';
+        } else {
+          action = 'profit';
+        }
+      }
+      curHistory[d] = cur;
+
+      out.push({
+        day: d + 1,
+        diffIdx: d,
+        diffs,
+        cur,
+        curStart,
+        curEnd: cur > 0 ? d : -1,
+        best,
+        bestBuy,
+        bestSell,
+        bestStartD,
+        bestEndD,
+        action,
+        curHistory: [...curHistory],
+        formulaA: `cur(${prevCur}) + diff(${df > 0 ? '+' + df : df}) = ${sumWithDf}`,
+        formulaB: sumWithDf <= 0 ? '跌破 0 → 重置 cur = 0（空仓）' : `保留正收益 cur = ${cur}`,
+        activeLines: d === diffs.length - 1 ? [5, 6, 7, 8, 9] : [5, 6, 7, 8],
+        badge: action === 'best'
+          ? `✨ 连续涨幅刷新 best = ${best}`
+          : action === 'buy'
+            ? '🔄 累计收益 ≤ 0 · 归零重启'
+            : `➕ 延续累计收益 cur = ${cur}`,
+        tone: action === 'best' ? 'best' : action === 'buy' ? 'buy' : 'profit',
+        text: `第 ${d}→${d + 1} 天涨跌 diff = ${arr[d + 1]} - ${arr[d]} = ${df > 0 ? '+' + df : df}。${sumWithDf <= 0 ? `累计收益 ${sumWithDf} ≤ 0，果断空仓重置 cur = 0（等价于 LC 53 抛弃负前缀）！` : `累计持仓收益 cur = ${cur}（等价于第 ${curStart} 天买入拿至第 ${d + 1} 天）${action === 'best' ? `，刷新最大利润 best = ${best}！` : '。'}`}`
+      });
+    }
+
+    return out;
+  }
+
+  function buildSteps() {
+    if (mode === 'greedy') return generateGreedySteps(prices);
+    if (mode === 'statedp') return generateStateDpSteps(prices);
+    return generateDiffSteps(prices);
+  }
+
+  // ===== Rendering =====
+  function renderPriceChart(step) {
+    const svg = document.getElementById('chartSvg');
+    const n = prices.length;
+    const W = 720, H = 245;
+    const padL = 44, padR = 26, padT = 30, padB = 42;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    const maxP = Math.max(1, ...prices);
+    const minP = Math.min(0, ...prices);
+    const span = Math.max(1, maxP - minP);
+    const px = (i) => n === 1 ? padL + plotW / 2 : padL + (plotW * i) / (n - 1);
+    const py = (v) => padT + ((maxP - v) / span) * plotH;
+
+    let html = '';
+
+    // Horizontal grid lines
+    for (let t = 0; t <= 4; t++) {
+      const v = Math.round(minP + (span * t) / 4);
+      const y = py(v);
+      html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="${t === 0 ? '' : '3 3'}"/>`;
+      html += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#64748b" font-family="ui-monospace, monospace">${v}</text>`;
+    }
+
+    // Best trade highlight region
+    if (step.best > 0 && step.bestBuy >= 0 && step.bestSell > step.bestBuy) {
+      const x1 = px(step.bestBuy);
+      const x2 = px(step.bestSell);
+      const yBuy = py(prices[step.bestBuy]);
+      const ySell = py(prices[step.bestSell]);
+      html += `<rect x="${x1}" y="${padT - 4}" width="${x2 - x1}" height="${plotH + 8}" rx="4" fill="rgba(245, 158, 11, 0.09)" stroke="#d97706" stroke-width="1.3" stroke-dasharray="4 3"/>`;
+      html += `<line x1="${x1}" y1="${yBuy}" x2="${x2}" y2="${ySell}" stroke="#d97706" stroke-width="2.2" stroke-dasharray="5 3"/>`;
+      const mx = (x1 + x2) / 2;
+      html += `<rect x="${mx - 44}" y="5" width="88" height="17" rx="8.5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>`;
+      html += `<text x="${mx}" y="17" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">最优利润 +${step.best}</text>`;
+    }
+
+    // Current min_price dashed horizontal line
+    const minY = py(step.minPrice);
+    html += `<line x1="${padL}" y1="${minY}" x2="${W - padR}" y2="${minY}" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="5 3"/>`;
+    html += `<text x="${W - padR - 4}" y="${Math.max(padT + 11, minY - 5)}" text-anchor="end" font-size="10.5" font-weight="700" fill="#be123c">min_price = ${step.minPrice}</text>`;
+
+    // Full future ghost line
+    if (n > 1) {
+      const fullPts = prices.map((v, i) => `${px(i)},${py(v)}`).join(' ');
+      html += `<polyline points="${fullPts}" fill="none" stroke="#cbd5e1" stroke-width="2"/>`;
+      const seenPts = prices.slice(0, step.day + 1).map((v, i) => `${px(i)},${py(v)}`).join(' ');
+      html += `<polyline points="${seenPts}" fill="none" stroke="#4f46e5" stroke-width="2.8" stroke-linejoin="round"/>`;
+    }
+
+    // Vertical profit bar on current day if price > minPrice
+    const curX = px(step.day);
+    const curY = py(step.price);
+    if (step.price > step.minPrice) {
+      html += `<line x1="${curX}" y1="${minY}" x2="${curX}" y2="${curY}" stroke="#059669" stroke-width="3.2" stroke-linecap="round"/>`;
+      const midY = (minY + curY) / 2;
+      const pDiff = step.price - step.minPrice;
+      html += `<rect x="${curX - 22}" y="${midY - 10}" width="44" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>`;
+      html += `<text x="${curX}" y="${midY + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#047857">+${pDiff}</text>`;
+    }
+
+    // Points & labels
+    for (let i = 0; i < n; i++) {
+      const x = px(i);
+      const y = py(prices[i]);
+      const seen = i <= step.day;
+      const isCur = i === step.day;
+      const isMin = i === step.minDay;
+
+      let r = 4.5;
+      let fill = seen ? '#4f46e5' : '#cbd5e1';
+      if (isMin) { fill = '#e11d48'; r = 6; }
+      if (isCur) { fill = isMin ? '#e11d48' : '#059669'; r = 6.8; }
+
+      html += `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="#fff" stroke-width="1.8"/>`;
+      html += `<text x="${x}" y="${Math.max(padT + 9, y - 10)}" text-anchor="middle" font-size="11.5" font-weight="${isCur || isMin ? '800' : '600'}" fill="${isMin ? '#be123c' : isCur ? '#047857' : seen ? '#1e293b' : '#94a3b8'}" font-family="ui-monospace, monospace">${prices[i]}</text>`;
+      html += `<text x="${x}" y="${H - 20}" text-anchor="middle" font-size="10.5" font-weight="${isCur ? '800' : '600'}" fill="${isCur ? '#4f46e5' : '#64748b'}" font-family="ui-monospace, monospace">D${i}</text>`;
+
+      if (isMin) {
+        html += `<rect x="${x - 16}" y="${H - 16}" width="32" height="14" rx="7" fill="#e11d48"/>`;
+        html += `<text x="${x}" y="${H - 6}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">最低</text>`;
+      } else if (isCur) {
+        html += `<rect x="${x - 16}" y="${H - 16}" width="32" height="14" rx="7" fill="#4f46e5"/>`;
+        html += `<text x="${x}" y="${H - 6}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">今日</text>`;
+      }
+    }
+
+    svg.innerHTML = html;
+  }
+
+  function renderDiffChart(step) {
+    const svg = document.getElementById('chartSvg');
+    const diffs = step.diffs;
+    const W = 720, H = 245;
+
+    if (!diffs.length) {
+      svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" font-size="14" fill="#64748b">仅 1 天数据，无涨跌幅差分柱</text>`;
+      return;
+    }
+
+    const m = diffs.length;
+    const padL = 44, padR = 20, padT = 32, padB = 46;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    const maxVal = Math.max(1, ...diffs.map(v => Math.max(0, v)));
+    const minVal = Math.min(-1, ...diffs.map(v => Math.min(0, v)));
+    const span = maxVal - minVal || 1;
+    const zeroY = padT + (maxVal / span) * plotH;
+    const yOf = (v) => padT + ((maxVal - v) / span) * plotH;
+
+    const slotW = plotW / m;
+    const barW = Math.min(44, Math.max(14, slotW * 0.5));
+    const cx = (idx) => padL + slotW * (idx + 0.5);
+
+    let html = '';
+
+    // Best diff window
+    if (step.best > 0 && step.bestStartD >= 0 && step.bestEndD >= step.bestStartD) {
+      const bx1 = cx(step.bestStartD) - slotW * 0.44;
+      const bx2 = cx(step.bestEndD) + slotW * 0.44;
+      html += `<rect x="${bx1}" y="${padT - 6}" width="${bx2 - bx1}" height="${plotH + 12}" rx="6" fill="rgba(245, 158, 11, 0.1)" stroke="#d97706" stroke-width="1.6" stroke-dasharray="5 3"/>`;
+      const mx = (bx1 + bx2) / 2;
+      html += `<rect x="${mx - 54}" y="5" width="108" height="17" rx="8.5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>`;
+      html += `<text x="${mx}" y="17" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">最大涨幅和 = +${step.best}</text>`;
+    }
+
+    // Current active Kadane window
+    if (step.cur > 0 && step.curEnd >= step.curStart) {
+      const ax1 = cx(step.curStart) - slotW * 0.36;
+      const ax2 = cx(step.curEnd) + slotW * 0.36;
+      html += `<rect x="${ax1}" y="${padT + 2}" width="${ax2 - ax1}" height="${plotH - 4}" rx="5" fill="rgba(37, 99, 235, 0.08)" stroke="#2563eb" stroke-width="1.4"/>`;
+    }
+
+    // Zero line
+    html += `<line x1="${padL}" y1="${zeroY}" x2="${W - padR}" y2="${zeroY}" stroke="#94a3b8" stroke-width="1.5"/>`;
+    html += `<text x="${padL - 8}" y="${zeroY + 4}" text-anchor="end" font-size="11" fill="#64748b" font-family="ui-monospace, monospace">0</text>`;
+
+    for (let d = 0; d < m; d++) {
+      const val = diffs[d];
+      const x = cx(d) - barW / 2;
+      const yTop = val >= 0 ? yOf(val) : zeroY;
+      const bh = Math.max(3, Math.abs(yOf(val) - zeroY));
+      const isCur = d === step.diffIdx;
+      const isFuture = d > step.diffIdx;
+      const inActive = step.cur > 0 && d >= step.curStart && d <= step.curEnd;
+
+      let fill = val >= 0 ? '#10b981' : '#f43f5e';
+      let opacity = 0.88;
+      if (isCur) { fill = '#4f46e5'; opacity = 1; }
+      else if (isFuture) { fill = '#cbd5e1'; opacity = 0.65; }
+      else if (!inActive) { opacity = 0.32; }
+
+      html += `<rect x="${x}" y="${yTop}" width="${barW}" height="${bh}" rx="3" fill="${fill}" opacity="${opacity}"/>`;
+      const valY = val >= 0 ? Math.max(padT + 10, yTop - 5) : Math.min(H - padB + 11, yTop + bh + 12);
+      html += `<text x="${cx(d)}" y="${valY}" text-anchor="middle" font-size="11.5" font-weight="${isCur ? '800' : '600'}" fill="${isCur ? '#4338ca' : isFuture ? '#94a3b8' : '#1e293b'}" font-family="ui-monospace, monospace">${val > 0 ? '+' + val : val}</text>`;
+      html += `<text x="${cx(d)}" y="${H - 22}" text-anchor="middle" font-size="10.5" font-weight="${isCur ? '800' : '600'}" fill="${isCur ? '#4f46e5' : '#64748b'}" font-family="ui-monospace, monospace">D${d}→${d + 1}</text>`;
+    }
+
+    svg.innerHTML = html;
+  }
+
+  function renderStrip(step) {
+    const strip = document.getElementById('dpStrip');
+    const title = document.getElementById('stripTitle');
+    const meta = document.getElementById('stripMeta');
+
+    if (mode === 'greedy') {
+      title.textContent = '贪心核心变量 + 每日卖出潜在利润';
+      meta.textContent = '仅 2 个变量（O(1) 空间）';
+      let html = `
+        <div class="dp-cell is-buy" style="max-width:120px;">
+          <div class="dp-idx">min_price</div>
+          <div class="dp-val">${step.minPrice}</div>
+          <div class="dp-role">第 ${step.minDay} 天最低</div>
+        </div>
+        <div class="dp-cell is-best" style="max-width:120px;">
+          <div class="dp-idx">best</div>
+          <div class="dp-val">${step.best}</div>
+          <div class="dp-role">历史最大利润</div>
+        </div>
+      `;
+      step.dailyProfit.forEach((v, idx) => {
+        const isCur = idx === step.day;
+        const isBestSell = idx === step.bestSell && step.best > 0;
+        html += `<div class="dp-cell ${isCur ? 'is-current' : isBestSell ? 'is-profit' : ''}">
+          <div class="dp-idx">D${idx} (${prices[idx]})</div>
+          <div class="dp-val">${v === null ? '—' : '+' + v}</div>
+          <div class="dp-role">${isCur ? '今日利润' : isBestSell ? '最佳卖点' : ''}</div>
+        </div>`;
+      });
+      strip.innerHTML = html;
+    } else if (mode === 'statedp') {
+      title.textContent = '状态机 DP 核心寄存器（hold / cash）';
+      meta.textContent = '2 个状态变量（O(1) 空间）';
+      let html = `
+        <div class="dp-cell is-hold" style="max-width:130px;">
+          <div class="dp-idx">hold (持股)</div>
+          <div class="dp-val">${step.hold}</div>
+          <div class="dp-role">等价 -min_price</div>
+        </div>
+        <div class="dp-cell is-best" style="max-width:130px;">
+          <div class="dp-idx">cash (空仓)</div>
+          <div class="dp-val">${step.cash}</div>
+          <div class="dp-role">当前最大利润</div>
+        </div>
+      `;
+      step.cashHistory.forEach((v, idx) => {
+        const isCur = idx === step.day;
+        html += `<div class="dp-cell ${isCur ? 'is-current' : ''}">
+          <div class="dp-idx">D${idx} cash</div>
+          <div class="dp-val">${v === null ? '—' : v}</div>
+          <div class="dp-role">${isCur ? '今日结束' : ''}</div>
+        </div>`;
+      });
+      strip.innerHTML = html;
+    } else {
+      title.textContent = '差分 Kadane 累计收益 cur[0..n-2]';
+      meta.textContent = 'cur 与 best（O(1) 空间）';
+      let html = `
+        <div class="dp-cell is-current" style="max-width:120px;">
+          <div class="dp-idx">cur</div>
+          <div class="dp-val">${step.cur}</div>
+          <div class="dp-role">当前累计收益</div>
+        </div>
+        <div class="dp-cell is-best" style="max-width:120px;">
+          <div class="dp-idx">best</div>
+          <div class="dp-val">${step.best}</div>
+          <div class="dp-role">最大子数组和</div>
+        </div>
+      `;
+      step.curHistory.forEach((v, d) => {
+        const isCur = d === step.diffIdx;
+        html += `<div class="dp-cell ${isCur ? 'is-profit' : ''}">
+          <div class="dp-idx">D${d}→${d + 1}</div>
+          <div class="dp-val">${v === null ? '—' : v}</div>
+          <div class="dp-role">${isCur ? '当前 cur' : ''}</div>
+        </div>`;
+      });
+      strip.innerHTML = html;
+    }
+  }
+
+  function renderCode(step) {
+    const tpl = CODE_TEMPLATES[mode];
+    document.getElementById('codeTitle').textContent = tpl.title;
+    document.getElementById('codeNote').textContent = tpl.note;
+    const activeSet = new Set(step.activeLines || []);
+    document.getElementById('codeBody').innerHTML = tpl.lines.map((line, idx) => {
+      const ln = idx + 1;
+      const escaped = line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return `<div class="code-line ${activeSet.has(ln) ? 'active' : ''}"><span class="line-no">${ln}</span><span>${escaped}</span></div>`;
+    }).join('');
+  }
+
+  function renderComparison() {
+    const n = prices.length;
+    const bfOps = (n * (n - 1)) / 2;
+    const rows = [
+      { id: 'greedy', name: '你的贪心一次遍历', comp: 'O(n) / O(1)', ops: `${n} 次遍历`, ext: '单次买卖最优最简' },
+      { id: 'statedp', name: '状态机 DP', comp: 'O(n) / O(1)', ops: `${Math.max(1, n - 1)} 次转移`, ext: '通杀 LC 122/123/309/714' },
+      { id: 'diff', name: '差分 + Kadane', comp: 'O(n) / O(1)', ops: `${Math.max(0, n - 1)} 次累加`, ext: '与 LC 53 完全等价' },
+      { id: 'bf', name: '暴力枚举（对照）', comp: 'O(n²) / O(1)', ops: `${bfOps} 对买卖`, ext: 'n=10⁵ 时超时 (TLE)' }
+    ];
+    document.getElementById('compareTbody').innerHTML = rows.map(r => `
+      <tr class="${r.id === mode ? 'active-row' : ''}">
+        <td>${r.name}</td>
+        <td class="mono">${r.comp}</td>
+        <td class="mono">${r.ops}</td>
+        <td>${r.ext}</td>
+      </tr>
+    `).join('');
+  }
+
+  function renderCurrent() {
+    if (!steps.length) return;
+    const step = steps[currentStep];
+
+    if (mode === 'diff') {
+      document.getElementById('vizTitle').textContent = '每日涨跌幅（差分数组）与 Kadane 窗口';
+      document.getElementById('vizLegend').innerHTML = `
+        <span class="legend-item"><span class="dot" style="background:var(--primary)"></span>当前涨跌</span>
+        <span class="legend-item"><span class="dot" style="background:var(--profit-color)"></span>上涨 (+diff)</span>
+        <span class="legend-item"><span class="dot" style="background:var(--buy-color)"></span>下跌 (-diff)</span>
+        <span class="legend-item"><span class="dot" style="background:var(--best-color)"></span>最优持仓区间</span>
+      `;
+      renderDiffChart(step);
+    } else {
+      document.getElementById('vizTitle').textContent = '股价走势、历史最低点与卖出利润';
+      document.getElementById('vizLegend').innerHTML = `
+        <span class="legend-item"><span class="dot" style="background:var(--buy-color)"></span>历史最低买入价</span>
+        <span class="legend-item"><span class="dot" style="background:var(--profit-color)"></span>今日卖出利润</span>
+        <span class="legend-item"><span class="dot" style="background:var(--best-color)"></span>历史最优交易</span>
+      `;
+      renderPriceChart(step);
+    }
+
+    renderStrip(step);
+    renderCode(step);
+
+    // Decision boxes
+    const boxA = document.getElementById('boxA');
+    const boxB = document.getElementById('boxB');
+    if (mode === 'greedy') {
+      boxA.className = 'decision-box ' + (step.action === 'buy' ? 'winner-buy' : '');
+      boxB.className = 'decision-box ' + (step.action === 'best' ? 'winner-best' : step.action === 'check' ? 'winner-profit' : '');
+      document.getElementById('titleA').textContent = '分支 A：是否刷新历史最低价';
+      document.getElementById('titleB').textContent = '分支 B：今日卖出利润';
+      document.getElementById('tagA').textContent = step.action === 'buy' ? '触发更新 ✓' : '未触发';
+      document.getElementById('tagB').textContent = step.action === 'best' ? '刷新最优 ✓' : step.action === 'buy' ? '跳过' : '已计算';
+    } else if (mode === 'statedp') {
+      boxA.className = 'decision-box ' + (step.action === 'buy' ? 'winner-hold' : '');
+      boxB.className = 'decision-box ' + (step.action === 'best' ? 'winner-best' : '');
+      document.getElementById('titleA').textContent = '状态 1：持股最大现金 hold';
+      document.getElementById('titleB').textContent = '状态 2：空仓最大现金 cash';
+      document.getElementById('tagA').textContent = step.action === 'buy' ? '新低建仓 ✓' : '继续持有';
+      document.getElementById('tagB').textContent = step.action === 'best' ? '卖出创新高 ✓' : '保持空仓';
+    } else {
+      boxA.className = 'decision-box ' + (step.action === 'best' ? 'winner-best' : step.action === 'profit' ? 'winner-profit' : '');
+      boxB.className = 'decision-box ' + (step.action === 'buy' ? 'winner-buy' : '');
+      document.getElementById('titleA').textContent = '累计持仓涨跌 cur + diff';
+      document.getElementById('titleB').textContent = 'Kadane 截断决策 max(0, ·)';
+      document.getElementById('tagA').textContent = step.action === 'best' ? '刷新最优 ✓' : '累加';
+      document.getElementById('tagB').textContent = step.action === 'buy' ? '归零重启 ✓' : '保留持仓';
+    }
+    document.getElementById('formulaA').textContent = step.formulaA;
+    document.getElementById('formulaB').textContent = step.formulaB;
+
+    // Trade Summary
+    document.getElementById('summaryBest').textContent = step.best;
+    document.getElementById('summaryTrade').textContent = step.best > 0 && step.bestBuy >= 0
+      ? `第 ${step.bestBuy} 天买 (${prices[step.bestBuy]}) → 第 ${step.bestSell} 天卖 (${prices[step.bestSell]})`
+      : '不交易（利润 0）';
+
+    // Narration
+    const box = document.getElementById('narrationBox');
+    box.className = 'narration-box' + (step.tone === 'buy' ? ' is-buy' : step.tone === 'profit' ? ' is-profit' : step.tone === 'best' ? ' is-best' : '');
+    document.getElementById('narrationBadge').textContent = step.badge;
+    document.getElementById('narrationText').textContent = step.text;
+
+    // Playback state
+    const slider = document.getElementById('stepSlider');
+    slider.max = Math.max(0, steps.length - 1);
+    slider.value = currentStep;
+    document.getElementById('stepCounter').textContent = `步骤 ${currentStep + 1} / ${steps.length}`;
+    document.getElementById('prevBtn').disabled = currentStep === 0;
+    document.getElementById('nextBtn').disabled = currentStep >= steps.length - 1;
+    document.getElementById('playBtn').textContent = timerId ? '⏸ 暂停' : '▶ 播放';
+  }
+
+  // ===== Playback =====
+  function stopPlay() {
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+    document.getElementById('playBtn').textContent = '▶ 播放';
+  }
+
+  function startPlay() {
+    stopPlay();
+    if (currentStep >= steps.length - 1) currentStep = 0;
+    timerId = setInterval(() => {
+      if (currentStep < steps.length - 1) {
+        currentStep++;
+        renderCurrent();
+      } else {
+        stopPlay();
+      }
+    }, SPEED_MS[speedLevel]);
+    renderCurrent();
+  }
+
+  function rebuildAndReset() {
+    stopPlay();
+    steps = buildSteps();
+    currentStep = 0;
+    renderComparison();
+    renderCurrent();
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+  }
+
+  // ===== Events =====
+  document.getElementById('motivationToggleRow').addEventListener('click', () => {
+    const body = document.getElementById('motivationBody');
+    const btn = document.getElementById('motivationToggleBtn');
+    const hidden = body.classList.toggle('hidden');
+    btn.textContent = hidden ? '展开' : '收起';
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      mode = btn.dataset.mode;
+      rebuildAndReset();
+    });
+  });
+
+  function applyInput(raw) {
+    const err = document.getElementById('inputError');
+    const parts = raw.trim().replace(/[\[\]]/g, '').split(/[\s,，]+/).filter(Boolean);
+    const parsed = parts.map(Number);
+    if (parsed.length < 1 || parsed.length > 14 || parsed.some(x => !Number.isInteger(x) || x < 0 || x > 200)) {
+      err.textContent = '请输入 1 到 14 个 0~200 之间的非负整数（用逗号或空格分隔）。';
+      err.classList.add('show');
+      return false;
+    }
+    err.classList.remove('show');
+    prices = parsed;
+    rebuildAndReset();
+    return true;
+  }
+
+  document.getElementById('applyBtn').addEventListener('click', () => {
+    if (applyInput(document.getElementById('arrayInput').value)) {
+      document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+    }
+  });
+
+  document.getElementById('arrayInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('applyBtn').click();
+  });
+
+  document.getElementById('randomBtn').addEventListener('click', () => {
+    const len = Math.floor(Math.random() * 5) + 6; // 6..10
+    const arr = Array.from({ length: len }, () => Math.floor(Math.random() * 14) + 1);
+    document.getElementById('arrayInput').value = arr.join(', ');
+    document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+    applyInput(arr.join(','));
+  });
+
+  document.querySelectorAll('.preset-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      const preset = chip.dataset.preset;
+      document.getElementById('arrayInput').value = preset.split(',').join(', ');
+      applyInput(preset);
+    });
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    stopPlay();
+    currentStep = 0;
+    renderCurrent();
+  });
+
+  document.getElementById('prevBtn').addEventListener('click', () => {
+    stopPlay();
+    if (currentStep > 0) {
+      currentStep--;
+      renderCurrent();
+    }
+  });
+
+  document.getElementById('nextBtn').addEventListener('click', () => {
+    stopPlay();
+    if (currentStep < steps.length - 1) {
+      currentStep++;
+      renderCurrent();
+    }
+  });
+
+  document.getElementById('endBtn').addEventListener('click', () => {
+    stopPlay();
+    currentStep = Math.max(0, steps.length - 1);
+    renderCurrent();
+  });
+
+  document.getElementById('playBtn').addEventListener('click', () => {
+    if (timerId) stopPlay();
+    else startPlay();
+  });
+
+  document.getElementById('speedRange').addEventListener('input', (e) => {
+    speedLevel = Number(e.target.value);
+    document.getElementById('speedLabel').textContent = SPEED_TEXT[speedLevel];
+    if (timerId) startPlay();
+  });
+
+  document.getElementById('stepSlider').addEventListener('input', (e) => {
+    stopPlay();
+    currentStep = Number(e.target.value);
+    renderCurrent();
+  });
+
+  document.getElementById('copyCodeBtn').addEventListener('click', () => {
+    const code = CODE_TEMPLATES[mode].lines.join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(() => showToast('代码已复制到剪贴板')).catch(() => fallbackCopy(code));
+    } else {
+      fallbackCopy(code);
+    }
+  });
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('代码已复制到剪贴板');
+    } catch (e) {
+      showToast('复制失败，请手动选中复制');
+    }
+    document.body.removeChild(ta);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      document.getElementById('playBtn').click();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      document.getElementById('nextBtn').click();
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      document.getElementById('prevBtn').click();
+    } else if (e.key === 'r' || e.key === 'R') {
+      document.getElementById('resetBtn').click();
+    }
+  });
+
+  rebuildAndReset();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeetCode 198 · 打家劫舍 交互式可视化</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-light: #64748b;
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --primary-soft: #eef2ff;
+    --rob-color: #059669;
+    --rob-soft: #d1fae5;
+    --rob-border: #6ee7b7;
+    --skip-color: #d97706;
+    --skip-soft: #fef3c7;
+    --skip-border: #fcd34d;
+    --prev2-color: #2563eb;
+    --prev2-soft: #dbeafe;
+    --code-bg: #0f172a;
+    --code-text: #e2e8f0;
+    --code-hl: rgba(56, 189, 248, 0.22);
+    --code-hl-border: #38bdf8;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 16px 16px 32px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .badge-lc {
+    background: var(--primary);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  .header h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .badge-tag {
+    background: var(--surface-2);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  /* Motivation Banner */
+  .motivation-card {
+    background: linear-gradient(135deg, #eef2ff 0%, #ecfdf5 100%);
+    border: 1px solid #c7d2fe;
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 14px;
+  }
+
+  .motivation-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .motivation-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #312e81;
+  }
+
+  .motivation-toggle {
+    background: transparent;
+    border: none;
+    color: #4338ca;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+
+  .motivation-toggle:hover {
+    background: rgba(79, 70, 229, 0.08);
+  }
+
+  .motivation-body {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #1e293b;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 10px;
+  }
+
+  .motivation-body.hidden {
+    display: none;
+  }
+
+  .m-item {
+    background: rgba(255, 255, 255, 0.82);
+    border: 1px solid rgba(199, 210, 254, 0.8);
+    border-radius: var(--radius-sm);
+    padding: 8px 11px;
+  }
+
+  .m-item strong {
+    color: #3730a3;
+    display: block;
+    margin-bottom: 2px;
+    font-size: 12.5px;
+  }
+
+  /* Mode Tabs */
+  .tabs-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .tab-btn {
+    flex: 1 1 200px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .tab-btn:hover {
+    border-color: var(--primary);
+    background: #fafaff;
+  }
+
+  .tab-btn.active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.12);
+  }
+
+  .tab-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+    display: block;
+  }
+
+  .tab-desc {
+    font-size: 11.5px;
+    color: var(--text-light);
+    display: block;
+  }
+
+  .tab-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+    background: var(--surface-2);
+    color: var(--text-muted);
+  }
+
+  .tab-btn.active .tab-pill {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  /* Cards & Controls */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .input-bar {
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .input-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .input-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .array-input {
+    flex: 1 1 220px;
+    min-width: 0;
+    padding: 7px 11px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    background: #fff;
+    outline: none;
+  }
+
+  .array-input:focus {
+    border-color: var(--primary);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--surface-2);
+    border-color: #94a3b8;
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+  }
+
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .preset-chip {
+    font-size: 12px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .preset-chip:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  .preset-chip.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  .input-error {
+    font-size: 12px;
+    color: #dc2626;
+    display: none;
+  }
+
+  .input-error.show {
+    display: block;
+  }
+
+  /* Main Grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.05fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  @media (max-width: 960px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .col-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .viz-card {
+    padding: 14px 16px;
+  }
+
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .card-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  /* Street SVG Stage */
+  .stage-wrap {
+    width: 100%;
+    height: 215px;
+    background: linear-gradient(180deg, #f8fbff 0%, #f1f5f9 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    padding: 4px;
+  }
+
+  #streetSvg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Decision Formula Card */
+  .decision-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  @media (max-width: 560px) {
+    .decision-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .decision-box {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    background: var(--surface-2);
+    transition: all 0.16s ease;
+  }
+
+  .decision-box.winner-skip {
+    background: var(--skip-soft);
+    border-color: var(--skip-color);
+    box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.12);
+  }
+
+  .decision-box.winner-rob {
+    background: var(--rob-soft);
+    border-color: var(--rob-color);
+    box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.14);
+  }
+
+  .decision-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+  }
+
+  .decision-tag {
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.08);
+    color: var(--text);
+  }
+
+  .winner-skip .decision-tag {
+    background: var(--skip-color);
+    color: #fff;
+  }
+
+  .winner-rob .decision-tag {
+    background: var(--rob-color);
+    color: #fff;
+  }
+
+  .decision-formula {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  /* DP / Memory State Strip */
+  .dp-strip-card {
+    padding: 14px 16px;
+  }
+
+  .dp-strip-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .dp-cell {
+    min-width: 64px;
+    flex: 1 1 64px;
+    max-width: 96px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px 8px;
+    text-align: center;
+    background: var(--surface-2);
+    transition: all 0.16s;
+  }
+
+  .dp-cell.is-current {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.14);
+  }
+
+  .dp-cell.is-prev1 {
+    background: var(--skip-soft);
+    border-color: var(--skip-border);
+  }
+
+  .dp-cell.is-prev2 {
+    background: var(--prev2-soft);
+    border-color: #93c5fd;
+  }
+
+  .dp-cell.is-freed {
+    background: #f8fafc;
+    border: 1.5px dashed #cbd5e1;
+    opacity: 0.6;
+  }
+
+  .dp-cell.is-cached {
+    background: var(--rob-soft);
+    border-color: var(--rob-border);
+  }
+
+  .dp-idx {
+    font-size: 10.5px;
+    color: var(--text-light);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  .dp-val {
+    font-size: 16px;
+    font-weight: 800;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--text);
+    margin: 2px 0;
+  }
+
+  .dp-role {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-muted);
+    min-height: 15px;
+  }
+
+  .dp-cell.is-current .dp-role { color: var(--primary); }
+  .dp-cell.is-prev1 .dp-role { color: #b45309; }
+  .dp-cell.is-prev2 .dp-role { color: #1d4ed8; }
+  .dp-cell.is-cached .dp-role { color: #047857; }
+
+  /* Narration */
+  .narration-box {
+    margin-top: 12px;
+    padding: 10px 13px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border-left: 4px solid var(--primary);
+    font-size: 13.5px;
+    color: var(--text);
+    min-height: 54px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .narration-box.is-rob {
+    background: var(--rob-soft);
+    border-left-color: var(--rob-color);
+  }
+
+  .narration-box.is-skip {
+    background: var(--skip-soft);
+    border-left-color: var(--skip-color);
+  }
+
+  .narration-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .narration-box.is-rob .narration-badge { color: #047857; }
+  .narration-box.is-skip .narration-badge { color: #b45309; }
+
+  /* Playback Controls */
+  .playback-bar {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .play-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .speed-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .speed-wrap input[type="range"] {
+    width: 82px;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  .scrubber-row {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .scrubber-row input[type="range"] {
+    flex: 1;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  .kbd-hint {
+    font-size: 11.5px;
+    color: var(--text-light);
+    margin-top: 6px;
+  }
+
+  kbd {
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+  }
+
+  /* Code Panel */
+  .code-card {
+    overflow: hidden;
+  }
+
+  .code-header {
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .code-title {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .copy-btn {
+    background: rgba(255, 255, 255, 0.1);
+    color: #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .copy-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .code-body {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 10px 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.8px;
+    line-height: 1.6;
+    overflow-x: auto;
+  }
+
+  .code-line {
+    display: flex;
+    padding: 1px 12px 1px 8px;
+    border-left: 3px solid transparent;
+    white-space: pre-wrap;
+    word-break: break-word;
+    transition: background 0.15s;
+  }
+
+  .code-line.active {
+    background: var(--code-hl);
+    border-left-color: var(--code-hl-border);
+  }
+
+  .line-no {
+    width: 24px;
+    color: #64748b;
+    user-select: none;
+    text-align: right;
+    margin-right: 12px;
+    flex-shrink: 0;
+  }
+
+  .code-note {
+    padding: 10px 14px;
+    background: #fffbeb;
+    border-top: 1px solid #fde68a;
+    font-size: 12.5px;
+    color: #78350f;
+  }
+
+  /* Comparison Table */
+  .compare-card {
+    padding: 14px 16px;
+  }
+
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin-top: 8px;
+  }
+
+  .compare-table th,
+  .compare-table td {
+    padding: 8px 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .compare-table th {
+    color: var(--text-light);
+    font-weight: 600;
+    font-size: 11.5px;
+    background: var(--surface-2);
+  }
+
+  .compare-table tr.active-row {
+    background: var(--primary-soft);
+    font-weight: 600;
+  }
+
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  .plan-summary {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--rob-soft);
+    border: 1px solid var(--rob-border);
+    font-size: 12.5px;
+    color: #065f46;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #0f172a;
+    color: #fff;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 100;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Header -->
+  <header class="header">
+    <div class="title-group">
+      <span class="badge-lc">LeetCode 198</span>
+      <h1>打家劫舍 · 交互式动态规划可视化</h1>
+      <span class="badge-tag">线性 DP / 空间优化</span>
+    </div>
+    <div class="badge-tag">支持单文件离线本地运行</div>
+  </header>
+
+  <!-- Core Motivation -->
+  <section class="motivation-card">
+    <div class="motivation-top" id="motivationToggleRow">
+      <div class="motivation-title">💡 核心动机：为什么不能「只比奇偶下标之和」？为什么需要动态规划？</div>
+      <button type="button" class="motivation-toggle" id="motivationToggleBtn">收起</button>
+    </div>
+    <div class="motivation-body" id="motivationBody">
+      <div class="m-item">
+        <strong>1. 常见误区 & 暴力痛点</strong>
+        不能只比较奇数位与偶数位之和（反例 <code>[2, 1, 1, 2]</code> 应选首尾隔两间得 4）；而暴力枚举所有不相邻子集会产生大量重叠子问题，时间复杂度为 <b>O(2ⁿ)</b>。
+      </div>
+      <div class="m-item">
+        <strong>2. 状态转移核心（选或不选）</strong>
+        定义 <code>dp[i]</code> 为前 0..i 间房的最大收益。到第 i 间时只有两个互斥选择：<b>不偷</b>（继承 <code>dp[i-1]</code>）或 <b>偷</b>（相邻不能偷，从 <code>dp[i-2] + nums[i]</code> 转移），取最大值即可。
+      </div>
+      <div class="m-item">
+        <strong>3. 空间优化到 O(1)（滚动变量）</strong>
+        每次计算 <code>dp[i]</code> 只用到前两个值 <code>dp[i-1]</code> 和 <code>dp[i-2]</code>，更早的历史状态再也不会访问！用 <code>prev2, prev1</code> 两个变量滚动更新，省去整个 dp 数组。
+      </div>
+    </div>
+  </section>
+
+  <!-- Mode Tabs -->
+  <nav class="tabs-bar" aria-label="算法模式切换">
+    <button type="button" class="tab-btn active" data-mode="dp">
+      <div>
+        <span class="tab-name">解法一：你的 DP 数组（自底向上）</span>
+        <span class="tab-desc">保留完整 dp 表，清晰展示每步状态转移</span>
+      </div>
+      <span class="tab-pill">O(n) 空间</span>
+    </button>
+    <button type="button" class="tab-btn" data-mode="rolling">
+      <div>
+        <span class="tab-name">解法二：滚动变量优化（最优解）</span>
+        <span class="tab-desc">只用 prev2 / prev1 两变量，天然兼容 n=1</span>
+      </div>
+      <span class="tab-pill">O(1) 空间</span>
+    </button>
+    <button type="button" class="tab-btn" data-mode="memo">
+      <div>
+        <span class="tab-name">解法三：记忆化搜索（自顶向下）</span>
+        <span class="tab-desc">从末尾倒推 + memo 缓存消除重叠子问题</span>
+      </div>
+      <span class="tab-pill">DFS + 缓存</span>
+    </button>
+  </nav>
+
+  <!-- Input & Presets -->
+  <section class="card input-bar">
+    <div class="input-row">
+      <label class="input-label" for="arrayInput">房屋金额 nums =</label>
+      <input type="text" id="arrayInput" class="array-input" value="2, 7, 9, 3, 1" aria-label="房屋金额数组">
+      <button type="button" class="btn btn-primary" id="applyBtn">应用输入</button>
+      <button type="button" class="btn" id="randomBtn">随机生成</button>
+    </div>
+    <div class="input-error" id="inputError"></div>
+    <div class="preset-row">
+      <span class="input-label">预设用例：</span>
+      <button type="button" class="preset-chip active" data-preset="2,7,9,3,1">经典示例 2 (12)</button>
+      <button type="button" class="preset-chip" data-preset="1,2,3,1">经典示例 1 (4)</button>
+      <button type="button" class="preset-chip" data-preset="2,1,1,2">隔两间反例 (4)</button>
+      <button type="button" class="preset-chip" data-preset="6,7,1,30,8,2,4">连续高额 (41)</button>
+      <button type="button" class="preset-chip" data-preset="3,8">两间边界 (8)</button>
+      <button type="button" class="preset-chip" data-preset="5">单间边界 (5)</button>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <div class="main-grid">
+    <!-- Left Column: Street SVG + Decision + DP/Rolling Memory Strip -->
+    <div class="col-stack">
+      <section class="card viz-card">
+        <div class="card-head">
+          <div class="card-title">街区房屋与状态转移演示</div>
+          <div class="legend">
+            <span class="legend-item"><span class="dot" style="background:var(--primary)"></span>当前考察 i</span>
+            <span class="legend-item"><span class="dot" style="background:var(--rob-color)"></span>当前最优已选</span>
+            <span class="legend-item"><span class="dot" style="background:var(--skip-color)"></span>依赖 i-1</span>
+            <span class="legend-item"><span class="dot" style="background:var(--prev2-color)"></span>依赖 i-2</span>
+          </div>
+        </div>
+
+        <div class="stage-wrap">
+          <svg id="streetSvg" viewBox="0 0 720 210" preserveAspectRatio="xMidYMid meet" role="img" aria-label="打家劫舍房屋可视化"></svg>
+        </div>
+
+        <!-- Decision Comparison -->
+        <div class="decision-grid">
+          <div class="decision-box" id="boxSkip">
+            <div class="decision-head">
+              <span id="skipTitle">分支 A：不偷当前房</span>
+              <span class="decision-tag" id="skipTag">待定</span>
+            </div>
+            <div class="decision-formula" id="skipFormula">dp[i-1] = -</div>
+          </div>
+          <div class="decision-box" id="boxRob">
+            <div class="decision-head">
+              <span id="robTitle">分支 B：偷当前房</span>
+              <span class="decision-tag" id="robTag">待定</span>
+            </div>
+            <div class="decision-formula" id="robFormula">dp[i-2] + nums[i] = -</div>
+          </div>
+        </div>
+
+        <!-- Optimal Plan Summary -->
+        <div class="plan-summary" id="planSummary">
+          <span>当前前缀最优金额：<strong class="mono" id="planAmount">0</strong></span>
+          <span>对应所选房屋下标：<strong class="mono" id="planHouses">[]</strong></span>
+        </div>
+
+        <!-- Step Narration -->
+        <div class="narration-box" id="narrationBox">
+          <span class="narration-badge" id="narrationBadge">初始化</span>
+          <span id="narrationText">准备开始计算。</span>
+        </div>
+
+        <!-- Playback Controls -->
+        <div class="playback-bar">
+          <div class="play-btns">
+            <button type="button" class="btn" id="resetBtn">⏮ 重置</button>
+            <button type="button" class="btn" id="prevBtn">◀ 上一步</button>
+            <button type="button" class="btn btn-primary" id="playBtn">▶ 播放</button>
+            <button type="button" class="btn" id="nextBtn">下一步 ▶</button>
+            <button type="button" class="btn" id="endBtn">跳到末尾 ⏭</button>
+          </div>
+          <div class="speed-wrap">
+            <span>速度</span>
+            <input type="range" id="speedRange" min="1" max="5" step="1" value="3" aria-label="播放速度">
+            <span id="speedLabel" class="mono">1.0x</span>
+          </div>
+        </div>
+        <div class="scrubber-row">
+          <span class="mono" id="stepCounter">步骤 1 / 1</span>
+          <input type="range" id="stepSlider" min="0" max="0" value="0" aria-label="步骤进度条">
+        </div>
+        <div class="kbd-hint">快捷键：<kbd>Space</kbd> 播放/暂停 · <kbd>←</kbd> <kbd>→</kbd> 单步切换 · <kbd>R</kbd> 重置</div>
+      </section>
+
+      <!-- DP / Memory Strip -->
+      <section class="card dp-strip-card">
+        <div class="card-head">
+          <div class="card-title" id="stripTitle">DP 状态数组 dp[0..n-1]</div>
+          <div class="badge-tag" id="stripMeta">活跃内存槽位：5</div>
+        </div>
+        <div class="dp-strip-wrap" id="dpStrip"></div>
+      </section>
+    </div>
+
+    <!-- Right Column: Python Code + Comparison Table -->
+    <div class="col-stack">
+      <section class="card code-card">
+        <div class="code-header">
+          <div class="code-title" id="codeTitle">Python · 你的 DP 数组解法</div>
+          <button type="button" class="copy-btn" id="copyCodeBtn">复制代码</button>
+        </div>
+        <div class="code-body" id="codeBody"></div>
+        <div class="code-note" id="codeNote"></div>
+      </section>
+
+      <section class="card compare-card">
+        <div class="card-head">
+          <div class="card-title">各解法在当前输入下的复杂度与实测对比</div>
+        </div>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>解法</th>
+              <th>时间 / 空间</th>
+              <th>状态计算次数</th>
+              <th>额外存储</th>
+            </tr>
+          </thead>
+          <tbody id="compareTbody"></tbody>
+        </table>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">已复制到剪贴板</div>
+
+<script>
+(function() {
+  const CODE_TEMPLATES = {
+    dp: {
+      title: 'Python · 你的 DP 数组解法（O(n) 空间）',
+      note: '💡 点评：你的写法非常标准清晰！dp[i] 语义明确、边界处理完整。如果面试官追问「空间能不能优化到 O(1)？」，切换到「解法二：滚动变量优化」即可看到无缝演进。',
+      lines: [
+        'class Solution:',
+        '    def rob(self, nums: list[int]) -> int:',
+        '        n = len(nums)',
+        '        if n == 1:',
+        '            return nums[0]',
+        '        dp = [0] * n',
+        '        dp[0] = nums[0]',
+        '        dp[1] = max(nums[0], nums[1])',
+        '        for i in range(2, n):',
+        '            dp[i] = max(dp[i - 1], dp[i - 2] + nums[i])',
+        '        return dp[n - 1]'
+      ]
+    },
+    rolling: {
+      title: 'Python · 滚动变量优化（最优 O(1) 空间）',
+      note: '🚀 优化亮点：只保留 prev2 (dp[i-2]) 和 prev1 (dp[i-1]) 两个变量，空间复杂度从 O(n) 降为 O(1)。而且初始设为 0, 0 后，无需单独写 if n == 1 特判，6 行代码搞定！',
+      lines: [
+        'class Solution:',
+        '    def rob(self, nums: list[int]) -> int:',
+        '        prev2, prev1 = 0, 0',
+        '        for x in nums:',
+        '            cur = max(prev1, prev2 + x)',
+        '            prev2, prev1 = prev1, cur',
+        '        return prev1'
+      ]
+    },
+    memo: {
+      title: 'Python · 记忆化搜索（自顶向下 DFS + Memo）',
+      note: '🧠 思维桥梁：当你一时想不出自底向上循环时，先写出「dfs(i) = max(dfs(i-1), dfs(i-2) + nums[i])」，再加一个 memo 缓存表就能把 O(2ⁿ) 直接降到 O(n)！',
+      lines: [
+        'class Solution:',
+        '    def rob(self, nums: list[int]) -> int:',
+        '        memo = {}',
+        '        def dfs(i: int) -> int:',
+        '            if i < 0:',
+        '                return 0',
+        '            if i in memo:',
+        '                return memo[i]  # 命中缓存，避免重复递归',
+        '            memo[i] = max(dfs(i - 1), dfs(i - 2) + nums[i])',
+        '            return memo[i]',
+        '        return dfs(len(nums) - 1)'
+      ]
+    }
+  };
+
+  let nums = [2, 7, 9, 3, 1];
+  let mode = 'dp'; // 'dp' | 'rolling' | 'memo'
+  let steps = [];
+  let currentStep = 0;
+  let timerId = null;
+  let speedLevel = 3;
+  const SPEED_MS = { 1: 1500, 2: 1050, 3: 780, 4: 460, 5: 240 };
+  const SPEED_TEXT = { 1: '0.5x', 2: '0.75x', 3: '1.0x', 4: '1.7x', 5: '3.0x' };
+
+  // Helper: compute optimal picked house indices for each prefix 0..k
+  function computePrefixPlans(arr) {
+    const n = arr.length;
+    const vals = [];
+    const plans = [];
+    for (let i = 0; i < n; i++) {
+      if (i === 0) {
+        vals.push(arr[0]);
+        plans.push([0]);
+      } else if (i === 1) {
+        if (arr[1] > arr[0]) {
+          vals.push(arr[1]);
+          plans.push([1]);
+        } else {
+          vals.push(arr[0]);
+          plans.push([0]);
+        }
+      } else {
+        const skipVal = vals[i - 1];
+        const robVal = vals[i - 2] + arr[i];
+        if (robVal > skipVal) {
+          vals.push(robVal);
+          plans.push([...plans[i - 2], i]);
+        } else {
+          vals.push(skipVal);
+          plans.push([...plans[i - 1]]);
+        }
+      }
+    }
+    return { vals, plans };
+  }
+
+  // Exact brute-force recursive calls for dfs(n-1) without memo
+  function countBruteForceCalls(n) {
+    if (n <= 0) return 1;
+    let a = 1, b = 3; // calls for n=0 -> 1, n=1 -> 3 (dfs(0) calls dfs(-1) and dfs(-2))
+    if (n === 1) return 3;
+    for (let i = 2; i <= n; i++) {
+      const c = a + b + 1;
+      a = b;
+      b = c;
+    }
+    return b;
+  }
+
+  function generateDpSteps(arr) {
+    const n = arr.length;
+    const out = [];
+    const dp = new Array(n).fill(null);
+    const { plans } = computePrefixPlans(arr);
+
+    dp[0] = arr[0];
+    out.push({
+      i: 0,
+      prev1Idx: -1,
+      prev2Idx: -1,
+      dp: [...dp],
+      choice: 'rob',
+      skipFormula: '不偷：0',
+      robFormula: `偷第 0 间：${arr[0]}`,
+      bestVal: dp[0],
+      bestPlan: plans[0],
+      activeLines: n === 1 ? [3, 4, 5] : [6, 7],
+      badge: n === 1 ? '边界：仅 1 间房' : '初始化 dp[0]',
+      tone: 'rob',
+      text: n === 1
+        ? `数组长度为 1，直接偷第 0 间房，返回 ${arr[0]}。`
+        : `初始化 dp[0] = nums[0] = ${arr[0]}（只有第 0 间房时，最大收益就是偷它）。`
+    });
+
+    if (n === 1) return out;
+
+    dp[1] = Math.max(arr[0], arr[1]);
+    const pick1 = arr[1] > arr[0];
+    out.push({
+      i: 1,
+      prev1Idx: 0,
+      prev2Idx: -1,
+      dp: [...dp],
+      choice: pick1 ? 'rob' : 'skip',
+      skipFormula: `不偷第 1 间：dp[0] = ${arr[0]}`,
+      robFormula: `偷第 1 间：nums[1] = ${arr[1]}`,
+      bestVal: dp[1],
+      bestPlan: plans[1],
+      activeLines: [8],
+      badge: '初始化 dp[1]',
+      tone: pick1 ? 'rob' : 'skip',
+      text: `初始化 dp[1] = max(nums[0]=${arr[0]}, nums[1]=${arr[1]}) = ${dp[1]}，决定${pick1 ? '偷第 1 间' : '保留第 0 间、不偷第 1 间'}。`
+    });
+
+    for (let i = 2; i < n; i++) {
+      const skipVal = dp[i - 1];
+      const robVal = dp[i - 2] + arr[i];
+      const chooseRob = robVal > skipVal;
+      dp[i] = Math.max(skipVal, robVal);
+      out.push({
+        i,
+        prev1Idx: i - 1,
+        prev2Idx: i - 2,
+        dp: [...dp],
+        choice: chooseRob ? 'rob' : 'skip',
+        skipFormula: `dp[${i - 1}] = ${skipVal}`,
+        robFormula: `dp[${i - 2}](${dp[i - 2]}) + nums[${i}](${arr[i]}) = ${robVal}`,
+        bestVal: dp[i],
+        bestPlan: plans[i],
+        activeLines: i === n - 1 ? [9, 10, 11] : [9, 10],
+        badge: chooseRob ? `✅ 决策：偷第 ${i} 间` : `⏭ 决策：不偷第 ${i} 间`,
+        tone: chooseRob ? 'rob' : 'skip',
+        text: `考察第 ${i} 间（金额 ${arr[i]}）：不偷得 dp[${i - 1}]=${skipVal}；偷则得 dp[${i - 2}]+${arr[i]}=${robVal}。取较大值 dp[${i}] = ${dp[i]}！`
+      });
+    }
+
+    return out;
+  }
+
+  function generateRollingSteps(arr) {
+    const n = arr.length;
+    const out = [];
+    const { plans } = computePrefixPlans(arr);
+    const history = new Array(n).fill(null);
+
+    let prev2 = 0, prev1 = 0;
+    out.push({
+      i: -1,
+      prev1Idx: -1,
+      prev2Idx: -1,
+      prev2, prev1,
+      dp: [...history],
+      choice: 'none',
+      skipFormula: 'prev1 = 0',
+      robFormula: 'prev2 = 0',
+      bestVal: 0,
+      bestPlan: [],
+      activeLines: [3],
+      badge: '初始化滚动变量',
+      tone: 'normal',
+      text: '只申请两个变量 prev2 = 0（代表 dp[i-2]）和 prev1 = 0（代表 dp[i-1]），无需整个 dp 数组！'
+    });
+
+    for (let i = 0; i < n; i++) {
+      const skipVal = prev1;
+      const robVal = prev2 + arr[i];
+      const chooseRob = robVal > skipVal;
+      const cur = Math.max(skipVal, robVal);
+      const oldPrev2 = prev2, oldPrev1 = prev1;
+      history[i] = cur;
+      prev2 = prev1;
+      prev1 = cur;
+
+      out.push({
+        i,
+        prev1Idx: i - 1,
+        prev2Idx: i - 2,
+        prev2, prev1,
+        dp: [...history],
+        choice: chooseRob ? 'rob' : 'skip',
+        skipFormula: `prev1 = ${skipVal}`,
+        robFormula: `prev2(${oldPrev2}) + nums[${i}](${arr[i]}) = ${robVal}`,
+        bestVal: cur,
+        bestPlan: plans[i],
+        activeLines: i === n - 1 ? [4, 5, 6, 7] : [4, 5, 6],
+        badge: chooseRob ? `✅ 偷第 ${i} 间 · 滚动前进` : `⏭ 不偷第 ${i} 间 · 滚动前进`,
+        tone: chooseRob ? 'rob' : 'skip',
+        text: `处理第 ${i} 间（金额 ${arr[i]}）：cur = max(prev1=${oldPrev1}, prev2(${oldPrev2})+${arr[i]}) = ${cur}。随后窗口右滑：prev2 ← ${oldPrev1}，prev1 ← ${cur}${i >= 2 ? `（下标 ${i - 2} 及更早状态已释放）` : ''}。`
+      });
+    }
+
+    return out;
+  }
+
+  function generateMemoSteps(arr) {
+    const n = arr.length;
+    const out = [];
+    const memo = new Array(n).fill(null);
+    const { plans } = computePrefixPlans(arr);
+    let cacheHits = 0;
+
+    function dfs(i) {
+      if (i < 0) return 0;
+      if (memo[i] !== null) {
+        cacheHits++;
+        out.push({
+          i,
+          prev1Idx: -1,
+          prev2Idx: -1,
+          dp: [...memo],
+          choice: 'cache',
+          skipFormula: `memo[${i}] 已缓存 = ${memo[i]}`,
+          robFormula: `直接返回，累计命中缓存 ${cacheHits} 次`,
+          bestVal: memo[i],
+          bestPlan: plans[i],
+          activeLines: [7, 8],
+          badge: `⚡ 命中缓存 memo[${i}]`,
+          tone: 'rob',
+          text: `再次请求 dfs(${i})，发现 memo[${i}] = ${memo[i]} 已计算过，O(1) 直接返回，避免重复展开子树！`
+        });
+        return memo[i];
+      }
+
+      const skipVal = dfs(i - 1);
+      const robVal = dfs(i - 2) + arr[i];
+      const chooseRob = robVal > skipVal;
+      memo[i] = Math.max(skipVal, robVal);
+
+      out.push({
+        i,
+        prev1Idx: i - 1,
+        prev2Idx: i - 2,
+        dp: [...memo],
+        choice: chooseRob ? 'rob' : 'skip',
+        skipFormula: `dfs(${i - 1}) = ${skipVal}`,
+        robFormula: `dfs(${i - 2})(${robVal - arr[i]}) + nums[${i}](${arr[i]}) = ${robVal}`,
+        bestVal: memo[i],
+        bestPlan: plans[i],
+        activeLines: i === n - 1 ? [9, 10, 11] : [9, 10],
+        badge: `💾 回溯写入 memo[${i}] = ${memo[i]}`,
+        tone: chooseRob ? 'rob' : 'skip',
+        text: `子问题返回！dfs(${i}) = max(不偷 ${skipVal}, 偷 ${robVal}) = ${memo[i]}，写入缓存 memo[${i}]。`
+      });
+      return memo[i];
+    }
+
+    dfs(n - 1);
+    return out;
+  }
+
+  function buildSteps() {
+    if (mode === 'dp') return generateDpSteps(nums);
+    if (mode === 'rolling') return generateRollingSteps(nums);
+    return generateMemoSteps(nums);
+  }
+
+  // ===== Rendering =====
+  function renderStreet(step) {
+    const svg = document.getElementById('streetSvg');
+    const n = nums.length;
+    const W = 720, H = 210;
+    const padX = 28;
+    const slotW = (W - padX * 2) / n;
+    const houseW = Math.min(62, Math.max(30, slotW * 0.68));
+    const houseH = 54;
+    const baseY = 166;
+    const cx = (idx) => padX + slotW * (idx + 0.5);
+    const pickedSet = new Set(step.bestPlan || []);
+
+    let html = '';
+
+    // Ground line
+    html += `<line x1="16" y1="${baseY}" x2="${W - 16}" y2="${baseY}" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>`;
+
+    // Dependency arcs from i-1 and i-2 to i
+    if (step.i >= 0 && step.choice !== 'cache') {
+      const targetX = cx(step.i);
+      const topY = baseY - houseH - 22;
+      if (step.prev1Idx >= 0) {
+        const x1 = cx(step.prev1Idx);
+        const midX = (x1 + targetX) / 2;
+        const activeSkip = step.choice === 'skip';
+        html += `<path d="M ${x1} ${topY} Q ${midX} ${topY - 26} ${targetX - 6} ${topY}" fill="none" stroke="${activeSkip ? '#d97706' : '#cbd5e1'}" stroke-width="${activeSkip ? 2.6 : 1.6}" stroke-dasharray="4 3"/>`;
+        html += `<text x="${midX}" y="${topY - 18}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${activeSkip ? '#b45309' : '#94a3b8'}">不偷</text>`;
+      }
+      if (step.prev2Idx >= 0) {
+        const x2 = cx(step.prev2Idx);
+        const midX = (x2 + targetX) / 2;
+        const activeRob = step.choice === 'rob';
+        html += `<path d="M ${x2} ${topY} Q ${midX} ${topY - 52} ${targetX + 6} ${topY}" fill="none" stroke="${activeRob ? '#059669' : '#93c5fd'}" stroke-width="${activeRob ? 2.8 : 1.6}"/>`;
+        html += `<text x="${midX}" y="${topY - 38}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${activeRob ? '#047857' : '#2563eb'}">偷 (+${nums[step.i]})</text>`;
+      }
+    }
+
+    // Draw houses
+    for (let idx = 0; idx < n; idx++) {
+      const x = cx(idx);
+      const left = x - houseW / 2;
+      const bodyTop = baseY - houseH;
+      const roofPeakY = bodyTop - 20;
+
+      const isCur = idx === step.i;
+      const isPicked = pickedSet.has(idx);
+      const isP1 = idx === step.prev1Idx;
+      const isP2 = idx === step.prev2Idx;
+
+      let bodyFill = '#ffffff';
+      let stroke = '#94a3b8';
+      let roofFill = '#64748b';
+      let strokeW = 1.6;
+
+      if (isCur) {
+        bodyFill = '#eef2ff';
+        stroke = '#4f46e5';
+        roofFill = '#4f46e5';
+        strokeW = 2.6;
+      } else if (isPicked) {
+        bodyFill = '#ecfdf5';
+        stroke = '#059669';
+        roofFill = '#059669';
+        strokeW = 2.2;
+      } else if (isP1) {
+        bodyFill = '#fffbeb';
+        stroke = '#d97706';
+        roofFill = '#d97706';
+      } else if (isP2) {
+        bodyFill = '#eff6ff';
+        stroke = '#2563eb';
+        roofFill = '#2563eb';
+      }
+
+      // Roof polygon
+      html += `<polygon points="${left - 4},${bodyTop + 2} ${x},${roofPeakY} ${left + houseW + 4},${bodyTop + 2}" fill="${roofFill}"/>`;
+      // House body
+      html += `<rect x="${left}" y="${bodyTop}" width="${houseW}" height="${houseH}" rx="4" fill="${bodyFill}" stroke="${stroke}" stroke-width="${strokeW}"/>`;
+      // Cash value
+      html += `<text x="${x}" y="${bodyTop + 26}" text-anchor="middle" font-size="${houseW < 40 ? 12 : 15}" font-weight="800" fill="#0f172a" font-family="ui-monospace, monospace">${nums[idx]}</text>`;
+      // Status tag inside house
+      if (isPicked) {
+        html += `<rect x="${x - 16}" y="${bodyTop + 34}" width="32" height="14" rx="7" fill="#059669"/>`;
+        html += `<text x="${x}" y="${bodyTop + 44.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">已偷</text>`;
+      } else if (isCur) {
+        html += `<rect x="${x - 16}" y="${bodyTop + 34}" width="32" height="14" rx="7" fill="#4f46e5"/>`;
+        html += `<text x="${x}" y="${bodyTop + 44.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">当前</text>`;
+      }
+
+      // Index below ground
+      html += `<text x="${x}" y="${baseY + 17}" text-anchor="middle" font-size="11" font-weight="${isCur ? '800' : '600'}" fill="${isCur ? '#4f46e5' : '#64748b'}" font-family="ui-monospace, monospace">i=${idx}</text>`;
+
+      // Pointer tag below index
+      if (isCur) {
+        html += `<text x="${x}" y="${baseY + 32}" text-anchor="middle" font-size="10" font-weight="700" fill="#4f46e5">▲ 考察中</text>`;
+      } else if (isP1) {
+        html += `<text x="${x}" y="${baseY + 32}" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">${mode === 'rolling' ? 'prev1' : 'i-1'}</text>`;
+      } else if (isP2) {
+        html += `<text x="${x}" y="${baseY + 32}" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">${mode === 'rolling' ? 'prev2' : 'i-2'}</text>`;
+      }
+    }
+
+    svg.innerHTML = html;
+  }
+
+  function renderStrip(step) {
+    const strip = document.getElementById('dpStrip');
+    const title = document.getElementById('stripTitle');
+    const meta = document.getElementById('stripMeta');
+    const n = nums.length;
+
+    if (mode === 'dp') {
+      title.textContent = 'DP 状态数组 dp[0..n-1]';
+      meta.textContent = `数组长度：${n}（O(n) 空间）`;
+      strip.innerHTML = step.dp.map((v, idx) => {
+        let cls = '';
+        let role = '';
+        if (idx === step.i) { cls = 'is-current'; role = '当前 dp[i]'; }
+        else if (idx === step.prev1Idx) { cls = 'is-prev1'; role = 'dp[i-1]'; }
+        else if (idx === step.prev2Idx) { cls = 'is-prev2'; role = 'dp[i-2]'; }
+        else if (v !== null) { role = '已算出'; }
+        return `<div class="dp-cell ${cls}">
+          <div class="dp-idx">dp[${idx}]</div>
+          <div class="dp-val">${v === null ? '—' : v}</div>
+          <div class="dp-role">${role}</div>
+        </div>`;
+      }).join('');
+    } else if (mode === 'rolling') {
+      title.textContent = '滚动窗口状态（仅保留 prev2 与 prev1）';
+      meta.textContent = '仅 2 个变量（O(1) 空间）';
+      let html = `
+        <div class="dp-cell is-prev2" style="max-width:130px;">
+          <div class="dp-idx">变量 prev2</div>
+          <div class="dp-val">${step.prev2}</div>
+          <div class="dp-role">代表 dp[i-2]</div>
+        </div>
+        <div class="dp-cell is-prev1" style="max-width:130px;">
+          <div class="dp-idx">变量 prev1</div>
+          <div class="dp-val">${step.prev1}</div>
+          <div class="dp-role">代表 dp[i-1]</div>
+        </div>
+      `;
+      for (let idx = 0; idx < n; idx++) {
+        const v = step.dp[idx];
+        const isFreed = step.i >= 2 && idx <= step.i - 2;
+        const isCur = idx === step.i;
+        let cls = isCur ? 'is-current' : isFreed ? 'is-freed' : '';
+        let role = isCur ? '刚写入 prev1' : isFreed ? '已释放' : (v !== null ? '保留在 prev2' : '');
+        html += `<div class="dp-cell ${cls}">
+          <div class="dp-idx">i=${idx}</div>
+          <div class="dp-val">${v === null ? '—' : v}</div>
+          <div class="dp-role">${role}</div>
+        </div>`;
+      }
+      strip.innerHTML = html;
+    } else {
+      title.textContent = '记忆化缓存表 memo[0..n-1]';
+      const filled = step.dp.filter(x => x !== null).length;
+      meta.textContent = `已缓存状态：${filled} / ${n}`;
+      strip.innerHTML = step.dp.map((v, idx) => {
+        let cls = '';
+        let role = '';
+        if (idx === step.i && step.choice === 'cache') { cls = 'is-cached'; role = '⚡ 命中缓存'; }
+        else if (idx === step.i) { cls = 'is-current'; role = '刚写入'; }
+        else if (v !== null) { cls = 'is-cached'; role = '已缓存'; }
+        return `<div class="dp-cell ${cls}">
+          <div class="dp-idx">memo[${idx}]</div>
+          <div class="dp-val">${v === null ? '—' : v}</div>
+          <div class="dp-role">${role}</div>
+        </div>`;
+      }).join('');
+    }
+  }
+
+  function renderCode(step) {
+    const tpl = CODE_TEMPLATES[mode];
+    document.getElementById('codeTitle').textContent = tpl.title;
+    document.getElementById('codeNote').textContent = tpl.note;
+    const activeSet = new Set(step.activeLines || []);
+    document.getElementById('codeBody').innerHTML = tpl.lines.map((line, idx) => {
+      const ln = idx + 1;
+      const escaped = line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return `<div class="code-line ${activeSet.has(ln) ? 'active' : ''}"><span class="line-no">${ln}</span><span>${escaped}</span></div>`;
+    }).join('');
+  }
+
+  function renderComparison() {
+    const n = nums.length;
+    const bfCalls = countBruteForceCalls(n);
+    const rows = [
+      { id: 'dp', name: '你的 DP 数组', comp: 'O(n) / O(n)', calcs: `${n} 次`, mem: `长度 ${n} 数组` },
+      { id: 'rolling', name: '滚动变量优化', comp: 'O(n) / O(1)', calcs: `${n} 次`, mem: '2 个变量' },
+      { id: 'memo', name: '记忆化搜索', comp: 'O(n) / O(n)', calcs: `${n} 次（缓存去重）`, mem: `字典 + 递归栈` },
+      { id: 'bf', name: '暴力递归（对照）', comp: 'O(2ⁿ) / O(n)', calcs: `${bfCalls} 次调用`, mem: '递归栈' }
+    ];
+    document.getElementById('compareTbody').innerHTML = rows.map(r => `
+      <tr class="${r.id === mode ? 'active-row' : ''}">
+        <td>${r.name}</td>
+        <td class="mono">${r.comp}</td>
+        <td class="mono">${r.calcs}</td>
+        <td>${r.mem}</td>
+      </tr>
+    `).join('');
+  }
+
+  function renderCurrent() {
+    if (!steps.length) return;
+    const step = steps[currentStep];
+
+    renderStreet(step);
+    renderStrip(step);
+    renderCode(step);
+
+    // Decision boxes
+    const boxSkip = document.getElementById('boxSkip');
+    const boxRob = document.getElementById('boxRob');
+    boxSkip.className = 'decision-box' + (step.choice === 'skip' ? ' winner-skip' : '');
+    boxRob.className = 'decision-box' + (step.choice === 'rob' || step.choice === 'cache' ? ' winner-rob' : '');
+
+    document.getElementById('skipTitle').textContent = step.choice === 'cache' ? '缓存状态' : '分支 A：不偷当前房';
+    document.getElementById('robTitle').textContent = step.choice === 'cache' ? '剪枝效果' : '分支 B：偷当前房';
+    document.getElementById('skipTag').textContent = step.choice === 'skip' ? '胜出 ✓' : (step.choice === 'cache' ? '已命中' : '对比项');
+    document.getElementById('robTag').textContent = step.choice === 'rob' ? '胜出 ✓' : (step.choice === 'cache' ? 'O(1) 返回' : '对比项');
+    document.getElementById('skipFormula').textContent = step.skipFormula;
+    document.getElementById('robFormula').textContent = step.robFormula;
+
+    // Plan summary
+    document.getElementById('planAmount').textContent = step.bestVal;
+    const houseList = step.bestPlan.length
+      ? step.bestPlan.map(idx => `房${idx}(${nums[idx]})`).join(' + ')
+      : '尚未选择';
+    document.getElementById('planHouses').textContent = houseList;
+
+    // Narration
+    const box = document.getElementById('narrationBox');
+    box.className = 'narration-box' + (step.tone === 'rob' ? ' is-rob' : step.tone === 'skip' ? ' is-skip' : '');
+    document.getElementById('narrationBadge').textContent = step.badge;
+    document.getElementById('narrationText').textContent = step.text;
+
+    // Playback state
+    const slider = document.getElementById('stepSlider');
+    slider.max = Math.max(0, steps.length - 1);
+    slider.value = currentStep;
+    document.getElementById('stepCounter').textContent = `步骤 ${currentStep + 1} / ${steps.length}`;
+    document.getElementById('prevBtn').disabled = currentStep === 0;
+    document.getElementById('nextBtn').disabled = currentStep >= steps.length - 1;
+    document.getElementById('playBtn').textContent = timerId ? '⏸ 暂停' : '▶ 播放';
+  }
+
+  // ===== Playback =====
+  function stopPlay() {
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+    document.getElementById('playBtn').textContent = '▶ 播放';
+  }
+
+  function startPlay() {
+    stopPlay();
+    if (currentStep >= steps.length - 1) currentStep = 0;
+    timerId = setInterval(() => {
+      if (currentStep < steps.length - 1) {
+        currentStep++;
+        renderCurrent();
+      } else {
+        stopPlay();
+      }
+    }, SPEED_MS[speedLevel]);
+    renderCurrent();
+  }
+
+  function rebuildAndReset() {
+    stopPlay();
+    steps = buildSteps();
+    currentStep = 0;
+    renderComparison();
+    renderCurrent();
+  }
+
+  // Toast
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+  }
+
+  // ===== Events =====
+  document.getElementById('motivationToggleRow').addEventListener('click', () => {
+    const body = document.getElementById('motivationBody');
+    const btn = document.getElementById('motivationToggleBtn');
+    const hidden = body.classList.toggle('hidden');
+    btn.textContent = hidden ? '展开' : '收起';
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      mode = btn.dataset.mode;
+      rebuildAndReset();
+    });
+  });
+
+  function applyInput(raw) {
+    const err = document.getElementById('inputError');
+    const parts = raw.trim().replace(/[\[\]]/g, '').split(/[\s,，]+/).filter(Boolean);
+    const parsed = parts.map(Number);
+    if (parsed.length < 1 || parsed.length > 12 || parsed.some(x => !Number.isInteger(x) || x < 0 || x > 400)) {
+      err.textContent = '请输入 1 到 12 个 0~400 之间的整数（用逗号或空格分隔）。';
+      err.classList.add('show');
+      return false;
+    }
+    err.classList.remove('show');
+    nums = parsed;
+    rebuildAndReset();
+    return true;
+  }
+
+  document.getElementById('applyBtn').addEventListener('click', () => {
+    if (applyInput(document.getElementById('arrayInput').value)) {
+      document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+    }
+  });
+
+  document.getElementById('arrayInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('applyBtn').click();
+  });
+
+  document.getElementById('randomBtn').addEventListener('click', () => {
+    const len = Math.floor(Math.random() * 5) + 5; // 5..9
+    const arr = Array.from({ length: len }, () => Math.floor(Math.random() * 15) + 1);
+    document.getElementById('arrayInput').value = arr.join(', ');
+    document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+    applyInput(arr.join(','));
+  });
+
+  document.querySelectorAll('.preset-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      const preset = chip.dataset.preset;
+      document.getElementById('arrayInput').value = preset.split(',').join(', ');
+      applyInput(preset);
+    });
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    stopPlay();
+    currentStep = 0;
+    renderCurrent();
+  });
+
+  document.getElementById('prevBtn').addEventListener('click', () => {
+    stopPlay();
+    if (currentStep > 0) {
+      currentStep--;
+      renderCurrent();
+    }
+  });
+
+  document.getElementById('nextBtn').addEventListener('click', () => {
+    stopPlay();
+    if (currentStep < steps.length - 1) {
+      currentStep++;
+      renderCurrent();
+    }
+  });
+
+  document.getElementById('endBtn').addEventListener('click', () => {
+    stopPlay();
+    currentStep = Math.max(0, steps.length - 1);
+    renderCurrent();
+  });
+
+  document.getElementById('playBtn').addEventListener('click', () => {
+    if (timerId) stopPlay();
+    else startPlay();
+  });
+
+  document.getElementById('speedRange').addEventListener('input', (e) => {
+    speedLevel = Number(e.target.value);
+    document.getElementById('speedLabel').textContent = SPEED_TEXT[speedLevel];
+    if (timerId) startPlay();
+  });
+
+  document.getElementById('stepSlider').addEventListener('input', (e) => {
+    stopPlay();
+    currentStep = Number(e.target.value);
+    renderCurrent();
+  });
+
+  document.getElementById('copyCodeBtn').addEventListener('click', () => {
+    const code = CODE_TEMPLATES[mode].lines.join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(() => showToast('代码已复制到剪贴板')).catch(() => fallbackCopy(code));
+    } else {
+      fallbackCopy(code);
+    }
+  });
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('代码已复制到剪贴板');
+    } catch (e) {
+      showToast('复制失败，请手动选中复制');
+    }
+    document.body.removeChild(ta);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      document.getElementById('playBtn').click();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      document.getElementById('nextBtn').click();
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      document.getElementById('prevBtn').click();
+    } else if (e.key === 'r' || e.key === 'R') {
+      document.getElementById('resetBtn').click();
+    }
+  });
+
+  rebuildAndReset();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeetCode 567 · 字符串的排列 交互式可视化</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-light: #64748b;
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --primary-soft: #eef2ff;
+    --match-color: #059669;
+    --match-soft: #d1fae5;
+    --match-border: #6ee7b7;
+    --leave-color: #e11d48;
+    --leave-soft: #ffe4e6;
+    --leave-border: #fda4af;
+    --warn-color: #d97706;
+    --warn-soft: #fef3c7;
+    --warn-border: #fcd34d;
+    --enter-color: #2563eb;
+    --enter-soft: #dbeafe;
+    --code-bg: #0f172a;
+    --code-text: #e2e8f0;
+    --code-hl: rgba(56, 189, 248, 0.22);
+    --code-hl-border: #38bdf8;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 16px 16px 32px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .badge-lc {
+    background: var(--primary);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  .header h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .badge-tag {
+    background: var(--surface-2);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  /* Motivation Banner */
+  .motivation-card {
+    background: linear-gradient(135deg, #eef2ff 0%, #f0fdf4 100%);
+    border: 1px solid #c7d2fe;
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 14px;
+  }
+
+  .motivation-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .motivation-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #312e81;
+  }
+
+  .motivation-toggle {
+    background: transparent;
+    border: none;
+    color: #4338ca;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+
+  .motivation-toggle:hover {
+    background: rgba(79, 70, 229, 0.08);
+  }
+
+  .motivation-body {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #1e293b;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 10px;
+  }
+
+  .motivation-body.hidden {
+    display: none;
+  }
+
+  .m-item {
+    background: rgba(255, 255, 255, 0.84);
+    border: 1px solid rgba(199, 210, 254, 0.8);
+    border-radius: var(--radius-sm);
+    padding: 8px 11px;
+  }
+
+  .m-item strong {
+    color: #3730a3;
+    display: block;
+    margin-bottom: 2px;
+    font-size: 12.5px;
+  }
+
+  /* Mode Tabs */
+  .tabs-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .tab-btn {
+    flex: 1 1 200px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .tab-btn:hover {
+    border-color: var(--primary);
+    background: #fafaff;
+  }
+
+  .tab-btn.active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.12);
+  }
+
+  .tab-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+    display: block;
+  }
+
+  .tab-desc {
+    font-size: 11.5px;
+    color: var(--text-light);
+    display: block;
+  }
+
+  .tab-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+    background: var(--surface-2);
+    color: var(--text-muted);
+  }
+
+  .tab-btn.active .tab-pill {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  /* Cards & Controls */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .input-bar {
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .input-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .input-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .str-input {
+    padding: 7px 11px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    background: #fff;
+    outline: none;
+  }
+
+  .str-input:focus {
+    border-color: var(--primary);
+  }
+
+  .s1-input {
+    width: 130px;
+  }
+
+  .s2-input {
+    flex: 1 1 200px;
+    min-width: 140px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--surface-2);
+    border-color: #94a3b8;
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+  }
+
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .preset-chip {
+    font-size: 12px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .preset-chip:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  .preset-chip.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  .input-error {
+    font-size: 12px;
+    color: #dc2626;
+    display: none;
+  }
+
+  .input-error.show {
+    display: block;
+  }
+
+  /* Main Grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.05fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  @media (max-width: 960px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .col-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .viz-card {
+    padding: 14px 16px;
+  }
+
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .card-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  /* String Window Stage */
+  .stage-box {
+    background: #fcfdff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-x: auto;
+  }
+
+  .ribbon-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .ribbon-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    min-width: 68px;
+  }
+
+  .tiles-track {
+    display: flex;
+    align-items: flex-start;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .char-tile-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    position: relative;
+  }
+
+  .char-tile {
+    width: 38px;
+    height: 40px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border-strong);
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--text);
+    transition: all 0.16s ease;
+  }
+
+  .char-tile.s1-tile {
+    width: 32px;
+    height: 32px;
+    font-size: 15px;
+    background: var(--primary-soft);
+    border-color: #a5b4fc;
+    color: #3730a3;
+  }
+
+  .char-tile.in-window {
+    background: #eef2ff;
+    border-color: var(--primary);
+    box-shadow: 0 2px 6px rgba(79, 70, 229, 0.16);
+  }
+
+  .char-tile.is-entering {
+    background: var(--enter-soft);
+    border-color: var(--enter-color);
+    color: #1d4ed8;
+    transform: translateY(-2px);
+  }
+
+  .char-tile.is-leaving {
+    background: var(--leave-soft);
+    border-color: var(--leave-color);
+    color: #be123c;
+    border-style: dashed;
+  }
+
+  .char-tile.is-matched {
+    background: var(--match-soft);
+    border-color: var(--match-color);
+    color: #047857;
+    box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.2);
+  }
+
+  .char-tile.is-outside {
+    background: #f8fafc;
+    border-color: #e2e8f0;
+    color: #94a3b8;
+  }
+
+  .char-idx {
+    font-size: 10px;
+    color: var(--text-light);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  .char-tag {
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 999px;
+    min-height: 16px;
+    line-height: 14px;
+  }
+
+  .tag-in { background: var(--enter-color); color: #fff; }
+  .tag-out { background: var(--leave-color); color: #fff; }
+  .tag-lr { background: var(--primary); color: #fff; }
+  .tag-ok { background: var(--match-color); color: #fff; }
+
+  /* Decision Cards */
+  .decision-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  @media (max-width: 560px) {
+    .decision-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .decision-box {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    background: var(--surface-2);
+    transition: all 0.16s ease;
+  }
+
+  .decision-box.hl-enter {
+    background: var(--enter-soft);
+    border-color: var(--enter-color);
+  }
+
+  .decision-box.hl-match {
+    background: var(--match-soft);
+    border-color: var(--match-color);
+    box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.15);
+  }
+
+  .decision-box.hl-warn {
+    background: var(--warn-soft);
+    border-color: var(--warn-color);
+  }
+
+  .decision-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+  }
+
+  .decision-tag {
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.08);
+    color: var(--text);
+  }
+
+  .hl-enter .decision-tag { background: var(--enter-color); color: #fff; }
+  .hl-match .decision-tag { background: var(--match-color); color: #fff; }
+  .hl-warn .decision-tag { background: var(--warn-color); color: #fff; }
+
+  .decision-formula {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  /* Summary Bar */
+  .plan-summary {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--text);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .plan-summary.is-true {
+    background: var(--match-soft);
+    border-color: var(--match-border);
+    color: #065f46;
+  }
+
+  .plan-summary.is-false {
+    background: var(--leave-soft);
+    border-color: var(--leave-border);
+    color: #9f1239;
+  }
+
+  /* Narration */
+  .narration-box {
+    margin-top: 12px;
+    padding: 10px 13px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border-left: 4px solid var(--primary);
+    font-size: 13.5px;
+    color: var(--text);
+    min-height: 54px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .narration-box.is-match {
+    background: var(--match-soft);
+    border-left-color: var(--match-color);
+  }
+
+  .narration-box.is-fail {
+    background: var(--leave-soft);
+    border-left-color: var(--leave-color);
+  }
+
+  .narration-box.is-shrink {
+    background: var(--warn-soft);
+    border-left-color: var(--warn-color);
+  }
+
+  .narration-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .narration-box.is-match .narration-badge { color: #047857; }
+  .narration-box.is-fail .narration-badge { color: #be123c; }
+  .narration-box.is-shrink .narration-badge { color: #b45309; }
+
+  /* Playback Controls */
+  .playback-bar {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .play-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .speed-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .speed-wrap input[type="range"] {
+    width: 82px;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  .scrubber-row {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .scrubber-row input[type="range"] {
+    flex: 1;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  .kbd-hint {
+    font-size: 11.5px;
+    color: var(--text-light);
+    margin-top: 6px;
+  }
+
+  kbd {
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+  }
+
+  /* Frequency Board Card */
+  .freq-card {
+    padding: 14px 16px;
+  }
+
+  .freq-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .freq-cell {
+    min-width: 68px;
+    flex: 1 1 68px;
+    max-width: 96px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 7px 6px;
+    text-align: center;
+    background: var(--surface-2);
+    transition: all 0.16s;
+  }
+
+  .freq-cell.is-eq {
+    background: var(--match-soft);
+    border-color: var(--match-border);
+  }
+
+  .freq-cell.is-diff {
+    background: var(--leave-soft);
+    border-color: var(--leave-border);
+  }
+
+  .freq-cell.is-touched {
+    box-shadow: 0 0 0 2.5px rgba(79, 70, 229, 0.28);
+    border-color: var(--primary);
+  }
+
+  .freq-char {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .freq-nums {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 3px;
+    color: var(--text-muted);
+  }
+
+  .freq-status {
+    font-size: 10px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  .freq-cell.is-eq .freq-status { color: #047857; }
+  .freq-cell.is-diff .freq-status { color: #be123c; }
+
+  /* Code Panel */
+  .code-card {
+    overflow: hidden;
+  }
+
+  .code-header {
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .code-title {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .copy-btn {
+    background: rgba(255, 255, 255, 0.1);
+    color: #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .copy-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .code-body {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 10px 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.6px;
+    line-height: 1.58;
+    overflow-x: auto;
+  }
+
+  .code-line {
+    display: flex;
+    padding: 1px 12px 1px 8px;
+    border-left: 3px solid transparent;
+    white-space: pre-wrap;
+    word-break: break-word;
+    transition: background 0.15s;
+  }
+
+  .code-line.active {
+    background: var(--code-hl);
+    border-left-color: var(--code-hl-border);
+  }
+
+  .line-no {
+    width: 24px;
+    color: #64748b;
+    user-select: none;
+    text-align: right;
+    margin-right: 12px;
+    flex-shrink: 0;
+  }
+
+  .code-note {
+    padding: 10px 14px;
+    background: #fffbeb;
+    border-top: 1px solid #fde68a;
+    font-size: 12.5px;
+    color: #78350f;
+  }
+
+  /* Comparison Table */
+  .compare-card {
+    padding: 14px 16px;
+  }
+
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin-top: 8px;
+  }
+
+  .compare-table th,
+  .compare-table td {
+    padding: 8px 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .compare-table th {
+    color: var(--text-light);
+    font-weight: 600;
+    font-size: 11.5px;
+    background: var(--surface-2);
+  }
+
+  .compare-table tr.active-row {
+    background: var(--primary-soft);
+    font-weight: 600;
+  }
+
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #0f172a;
+    color: #fff;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 100;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Header -->
+  <header class="header">
+    <div class="title-group">
+      <span class="badge-lc">LeetCode 567</span>
+      <h1>字符串的排列 · 交互式滑动窗口可视化</h1>
+      <span class="badge-tag">定长滑窗 / O(1) 差值优化 / 不定长双指针</span>
+    </div>
+    <div class="badge-tag">支持单文件离线本地运行</div>
+  </header>
+
+  <!-- Core Motivation -->
+  <section class="motivation-card">
+    <div class="motivation-top" id="motivationToggleRow">
+      <div class="motivation-title">💡 核心动机：为什么不用枚举全排列？如何把每步 26 次数组比对优化到 O(1)？</div>
+      <button type="button" class="motivation-toggle" id="motivationToggleBtn">收起</button>
+    </div>
+    <div class="motivation-body" id="motivationBody">
+      <div class="m-item">
+        <strong>1. 排列的等价刻画：频次签名</strong>
+        排列只打乱顺序、不改变每个字母的出现次数！因此只要 <code>s2</code> 中存在长度为 <code>len(s1)</code> 的连续子串，其 26 字母频次数组与 <code>s1</code> 完全一致即可。
+      </div>
+      <div class="m-item">
+        <strong>2. 你的定长滑窗 vs O(1) 差值优化</strong>
+        每次滑动只改 2 个字符（1 进 1 出），但 <code>cnt1 == cnt2</code> 每步都要比对 26 个槽位。改用单个差值数组 + <code>diff</code> 计数器（记录非零槽位数），每步只需 <b>O(1)</b> 维护 <code>diff</code>，当 <code>diff == 0</code> 立刻返回 True！
+      </div>
+      <div class="m-item">
+        <strong>3. 不定长双指针（通杀滑窗模板）</strong>
+        只维护「不超标」的窗口：右指针吃进字符，若某字符数量超标（或不在 <code>s1</code> 中）就收缩左指针；一旦窗口长度等于 <code>len(s1)</code>，说明每个字符都不多不少，必然匹配！
+      </div>
+    </div>
+  </section>
+
+  <!-- Mode Tabs -->
+  <nav class="tabs-bar" aria-label="算法模式切换">
+    <button type="button" class="tab-btn active" data-mode="fixed">
+      <div>
+        <span class="tab-name">解法一：你的定长滑窗（双数组对比）</span>
+        <span class="tab-desc">每步一进一出，直接比较 cnt1 == cnt2</span>
+      </div>
+      <span class="tab-pill">O(26·n₂)</span>
+    </button>
+    <button type="button" class="tab-btn" data-mode="diff">
+      <div>
+        <span class="tab-name">解法二：单数组 + diff 计数器（最优）</span>
+        <span class="tab-desc">每步仅 O(1) 更新 2 个字符，无需扫 26 槽</span>
+      </div>
+      <span class="tab-pill">O(n₁ + n₂)</span>
+    </button>
+    <button type="button" class="tab-btn" data-mode="twoptr">
+      <div>
+        <span class="tab-name">解法三：不定长双指针（无超标窗口）</span>
+        <span class="tab-desc">超标即收缩 left，窗口长 == n₁ 即命中</span>
+      </div>
+      <span class="tab-pill">通用模板</span>
+    </button>
+  </nav>
+
+  <!-- Input & Presets -->
+  <section class="card input-bar">
+    <div class="input-row">
+      <label class="input-label" for="s1Input">s1 =</label>
+      <input type="text" id="s1Input" class="str-input s1-input" value="ab" aria-label="目标串 s1">
+      <label class="input-label" for="s2Input">s2 =</label>
+      <input type="text" id="s2Input" class="str-input s2-input" value="eidbaooo" aria-label="母串 s2">
+      <button type="button" class="btn btn-primary" id="applyBtn">应用输入</button>
+      <button type="button" class="btn" id="randomBtn">随机生成</button>
+    </div>
+    <div class="input-error" id="inputError"></div>
+    <div class="preset-row">
+      <span class="input-label">预设用例：</span>
+      <button type="button" class="preset-chip active" data-s1="ab" data-s2="eidbaooo">经典命中 (True)</button>
+      <button type="button" class="preset-chip" data-s1="ab" data-s2="eidboaoo">经典失败 (False)</button>
+      <button type="button" class="preset-chip" data-s1="aab" data-s2="cbaebabacd">重复字符 (True)</button>
+      <button type="button" class="preset-chip" data-s1="adc" data-s2="dcda">末尾命中 (True)</button>
+      <button type="button" class="preset-chip" data-s1="abc" data-s2="cabxyz">首窗命中 (True)</button>
+      <button type="button" class="preset-chip" data-s1="abcd" data-s2="ab">长度越界 (False)</button>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <div class="main-grid">
+    <!-- Left Column: String Window + Decision + Frequency Board -->
+    <div class="col-stack">
+      <section class="card viz-card">
+        <div class="card-head">
+          <div class="card-title">滑动窗口实时演示</div>
+          <div class="legend">
+            <span class="legend-item"><span class="dot" style="background:var(--enter-color)"></span>进窗 (+1)</span>
+            <span class="legend-item"><span class="dot" style="background:var(--leave-color)"></span>出窗 (-1)</span>
+            <span class="legend-item"><span class="dot" style="background:var(--primary)"></span>当前窗口</span>
+            <span class="legend-item"><span class="dot" style="background:var(--match-color)"></span>匹配成功</span>
+          </div>
+        </div>
+
+        <div class="stage-box">
+          <div class="ribbon-row">
+            <span class="ribbon-label">目标串 s1</span>
+            <div class="tiles-track" id="s1Track"></div>
+          </div>
+          <div class="ribbon-row">
+            <span class="ribbon-label">母串 s2</span>
+            <div class="tiles-track" id="s2Track"></div>
+          </div>
+        </div>
+
+        <!-- Decision Comparison -->
+        <div class="decision-grid">
+          <div class="decision-box" id="boxA">
+            <div class="decision-head">
+              <span id="titleA">窗口字符变动</span>
+              <span class="decision-tag" id="tagA">操作</span>
+            </div>
+            <div class="decision-formula" id="formulaA">-</div>
+          </div>
+          <div class="decision-box" id="boxB">
+            <div class="decision-head">
+              <span id="titleB">匹配判定</span>
+              <span class="decision-tag" id="tagB">判定</span>
+            </div>
+            <div class="decision-formula" id="formulaB">-</div>
+          </div>
+        </div>
+
+        <!-- Status Summary -->
+        <div class="plan-summary" id="summaryBar">
+          <span>当前窗口子串：<strong class="mono" id="summaryWindow">-</strong></span>
+          <span>当前结果：<strong class="mono" id="summaryResult">搜索中...</strong></span>
+        </div>
+
+        <!-- Step Narration -->
+        <div class="narration-box" id="narrationBox">
+          <span class="narration-badge" id="narrationBadge">初始化</span>
+          <span id="narrationText">准备开始执行。</span>
+        </div>
+
+        <!-- Playback Controls -->
+        <div class="playback-bar">
+          <div class="play-btns">
+            <button type="button" class="btn" id="resetBtn">⏮ 重置</button>
+            <button type="button" class="btn" id="prevBtn">◀ 上一步</button>
+            <button type="button" class="btn btn-primary" id="playBtn">▶ 播放</button>
+            <button type="button" class="btn" id="nextBtn">下一步 ▶</button>
+            <button type="button" class="btn" id="endBtn">跳到末尾 ⏭</button>
+          </div>
+          <div class="speed-wrap">
+            <span>速度</span>
+            <input type="range" id="speedRange" min="1" max="5" step="1" value="3" aria-label="播放速度">
+            <span id="speedLabel" class="mono">1.0x</span>
+          </div>
+        </div>
+        <div class="scrubber-row">
+          <span class="mono" id="stepCounter">步骤 1 / 1</span>
+          <input type="range" id="stepSlider" min="0" max="0" value="0" aria-label="步骤进度条">
+        </div>
+        <div class="kbd-hint">快捷键：<kbd>Space</kbd> 播放/暂停 · <kbd>←</kbd> <kbd>→</kbd> 单步切换 · <kbd>R</kbd> 重置</div>
+      </section>
+
+      <!-- Frequency Comparison Board -->
+      <section class="card freq-card">
+        <div class="card-head">
+          <div class="card-title" id="freqTitle">字符频次对照表（仅展示出现过的字母，其余 0 均相等）</div>
+          <div class="badge-tag" id="freqMeta">26 槽位</div>
+        </div>
+        <div class="freq-grid" id="freqGrid"></div>
+      </section>
+    </div>
+
+    <!-- Right Column: Synchronized Python Code + Comparison Table -->
+    <div class="col-stack">
+      <section class="card code-card">
+        <div class="code-header">
+          <div class="code-title" id="codeTitle">Python · 你的定长滑窗解法</div>
+          <button type="button" class="copy-btn" id="copyCodeBtn">复制代码</button>
+        </div>
+        <div class="code-body" id="codeBody"></div>
+        <div class="code-note" id="codeNote"></div>
+      </section>
+
+      <section class="card compare-card">
+        <div class="card-head">
+          <div class="card-title">各解法在当前输入下的复杂度与实测对比</div>
+        </div>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>解法</th>
+              <th>时间 / 空间</th>
+              <th>槽位读写/比对</th>
+              <th>特点</th>
+            </tr>
+          </thead>
+          <tbody id="compareTbody"></tbody>
+        </table>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">已复制到剪贴板</div>
+
+<script>
+(function() {
+  const CODE_TEMPLATES = {
+    fixed: {
+      title: 'Python · 你的定长滑窗（双数组对比）',
+      note: '💡 点评：你的定长滑窗写法非常规范清晰，边界 n1 > n2 和首窗检查都处理得很好！唯一可优化的常数开销是每次 cnt1 == cnt2 都要比对 26 个槽位——切到「解法二」看看如何用 diff 降到严格 O(1)！',
+      lines: [
+        'class Solution:',
+        '    def checkInclusion(self, s1: str, s2: str) -> bool:',
+        '        n1, n2 = len(s1), len(s2)',
+        '        if n1 > n2: return False',
+        '        cnt1, cnt2 = [0] * 26, [0] * 26',
+        '        for c in s1: cnt1[ord(c) - 97] += 1',
+        '        for i in range(n1): cnt2[ord(s2[i]) - 97] += 1',
+        '        if cnt1 == cnt2: return True',
+        '        for i in range(n1, n2):',
+        '            cnt2[ord(s2[i]) - 97] += 1',
+        '            cnt2[ord(s2[i - n1]) - 97] -= 1',
+        '            if cnt1 == cnt2: return True',
+        '        return False'
+      ]
+    },
+    diff: {
+      title: 'Python · 单数组 + diff 计数器（常数最优）',
+      note: '🚀 优化亮点：只用一个差值数组 cnt（窗口计数 - 目标计数）与整数 diff（非零槽位数）。每次滑动若进出字符相同直接 continue；否则仅 O(1) 检查那 2 个字符是否跨越 0，彻底消灭 26 槽全量比对！',
+      lines: [
+        'class Solution:',
+        '    def checkInclusion(self, s1: str, s2: str) -> bool:',
+        '        n1, n2 = len(s1), len(s2)',
+        '        if n1 > n2: return False',
+        '        cnt = [0] * 26',
+        '        for i in range(n1):',
+        '            cnt[ord(s1[i]) - 97] -= 1',
+        '            cnt[ord(s2[i]) - 97] += 1',
+        '        diff = sum(x != 0 for x in cnt)',
+        '        if diff == 0: return True',
+        '        for i in range(n1, n2):',
+        '            x, y = ord(s2[i]) - 97, ord(s2[i - n1]) - 97',
+        '            if x == y: continue',
+        '            if cnt[x] == 0: diff += 1',
+        '            cnt[x] += 1',
+        '            if cnt[x] == 0: diff -= 1',
+        '            if cnt[y] == 0: diff += 1',
+        '            cnt[y] -= 1',
+        '            if cnt[y] == 0: diff -= 1',
+        '            if diff == 0: return True',
+        '        return False'
+      ]
+    },
+    twoptr: {
+      title: 'Python · 不定长双指针（无超标窗口模板）',
+      note: '🧠 通用模板：cnt 初始化为 -cnt1（欠债表）。右指针不断吃字符 +1；一旦某字符 > 0（超标或根本不在 s1 中），就右移 left 吐出字符直到不再超标。只要窗口长度 == n1，说明刚好还清所有债！',
+      lines: [
+        'class Solution:',
+        '    def checkInclusion(self, s1: str, s2: str) -> bool:',
+        '        n1, n2 = len(s1), len(s2)',
+        '        if n1 > n2: return False',
+        '        cnt = [0] * 26',
+        '        for c in s1: cnt[ord(c) - 97] -= 1',
+        '        left = 0',
+        '        for right, ch in enumerate(s2):',
+        '            x = ord(ch) - 97',
+        '            cnt[x] += 1',
+        '            while cnt[x] > 0:  # 超标则收缩左边界',
+        '                cnt[ord(s2[left]) - 97] -= 1',
+        '                left += 1',
+        '            if right - left + 1 == n1:',
+        '                return True',
+        '        return False'
+      ]
+    }
+  };
+
+  let s1 = 'ab';
+  let s2 = 'eidbaooo';
+  let mode = 'fixed'; // 'fixed' | 'diff' | 'twoptr'
+  let steps = [];
+  let currentStep = 0;
+  let timerId = null;
+  let speedLevel = 3;
+  const SPEED_MS = { 1: 1500, 2: 1050, 3: 780, 4: 460, 5: 240 };
+  const SPEED_TEXT = { 1: '0.5x', 2: '0.75x', 3: '1.0x', 4: '1.7x', 5: '3.0x' };
+
+  function idxOf(c) { return c.charCodeAt(0) - 97; }
+  function getRelevantChars() {
+    const set = new Set([...s1, ...s2]);
+    return [...set].sort();
+  }
+
+  // ===== Step Generators =====
+  function generateFixedSteps(a, b) {
+    const n1 = a.length, n2 = b.length;
+    const out = [];
+    const cnt1 = new Array(26).fill(0);
+    const cnt2 = new Array(26).fill(0);
+    for (const c of a) cnt1[idxOf(c)]++;
+
+    if (n1 > n2) {
+      out.push({
+        left: -1, right: -1, enterIdx: -1, leaveIdx: -1,
+        cnt1: [...cnt1], cnt2: [...cnt2], touched: [],
+        matched: false, finished: true,
+        opsCount: 0,
+        formulaA: `len(s1)=${n1} > len(s2)=${n2}`,
+        formulaB: '直接返回 False',
+        activeLines: [3, 4],
+        badge: '长度越界 · False',
+        tone: 'fail',
+        text: `s1 长度 (${n1}) 大于 s2 长度 (${n2})，s2 不可能包含 s1 的排列，直接返回 False。`
+      });
+      return out;
+    }
+
+    for (let i = 0; i < n1; i++) cnt2[idxOf(b[i])]++;
+    let opsCount = 26;
+    const eq0 = cnt1.every((v, k) => v === cnt2[k]);
+    const matchSlots0 = cnt1.reduce((acc, v, k) => acc + (v === cnt2[k] ? 1 : 0), 0);
+
+    out.push({
+      left: 0, right: n1 - 1, enterIdx: -1, leaveIdx: -1,
+      cnt1: [...cnt1], cnt2: [...cnt2], touched: [...new Set(b.slice(0, n1))],
+      matched: eq0, finished: eq0 || n1 === n2,
+      opsCount,
+      formulaA: `初始化首个窗口 "${b.slice(0, n1)}"`,
+      formulaB: eq0 ? '26/26 槽全相等 → True!' : `${matchSlots0}/26 槽相等 → 继续滑动`,
+      activeLines: eq0 ? [6, 7, 8] : [6, 7, 8],
+      badge: eq0 ? '🎉 首窗即命中 · True' : '初始化首个窗口 [0..' + (n1 - 1) + ']',
+      tone: eq0 ? 'match' : 'normal',
+      text: eq0
+        ? `统计 s1 和 s2 首个窗口 "${b.slice(0, n1)}" 的频次，cnt1 == cnt2 成立！直接返回 True！`
+        : `初始化首个窗口 "${b.slice(0, n1)}"，比对 26 个槽位发现 ${26 - matchSlots0} 个字母频次不相等，开始向右滑动。`
+    });
+    if (eq0) return out;
+
+    for (let i = n1; i < n2; i++) {
+      const inCh = b[i], outCh = b[i - n1];
+      cnt2[idxOf(inCh)]++;
+      cnt2[idxOf(outCh)]--;
+      opsCount += 26;
+      const eq = cnt1.every((v, k) => v === cnt2[k]);
+      const matchSlots = cnt1.reduce((acc, v, k) => acc + (v === cnt2[k] ? 1 : 0), 0);
+      const isLast = i === n2 - 1;
+
+      out.push({
+        left: i - n1 + 1, right: i, enterIdx: i, leaveIdx: i - n1,
+        cnt1: [...cnt1], cnt2: [...cnt2], touched: [inCh, outCh],
+        matched: eq, finished: eq || isLast,
+        opsCount,
+        formulaA: `进 '${inCh}' (+1) · 出 '${outCh}' (-1)`,
+        formulaB: eq ? 'cnt1 == cnt2 → True!' : `${matchSlots}/26 槽相等（累计比对 ${opsCount} 次）`,
+        activeLines: eq ? [9, 10, 11, 12] : (isLast ? [9, 10, 11, 13] : [9, 10, 11, 12]),
+        badge: eq ? `🎉 命中排列 "${b.slice(i - n1 + 1, i + 1)}" · True` : (isLast ? '遍历结束 · 返回 False' : `窗口右滑至 [${i - n1 + 1}..${i}]`),
+        tone: eq ? 'match' : (isLast ? 'fail' : 'normal'),
+        text: eq
+          ? `右进 '${inCh}'、左出 '${outCh}' 后，窗口 "${b.slice(i - n1 + 1, i + 1)}" 满足 cnt1 == cnt2，找到 s1 的排列，返回 True！`
+          : `窗口右滑：进 '${inCh}' (+1)、出 '${outCh}' (-1)，比对 26 槽有 ${26 - matchSlots} 个字母不匹配${isLast ? '。已到末尾，返回 False。' : '，继续右移。'}`
+      });
+      if (eq) return out;
+    }
+    return out;
+  }
+
+  function generateDiffSteps(a, b) {
+    const n1 = a.length, n2 = b.length;
+    const out = [];
+    const cnt = new Array(26).fill(0);
+
+    if (n1 > n2) {
+      out.push({
+        left: -1, right: -1, enterIdx: -1, leaveIdx: -1,
+        cnt: [...cnt], diff: 0, touched: [],
+        matched: false, finished: true,
+        opsCount: 0,
+        formulaA: `len(s1)=${n1} > len(s2)=${n2}`,
+        formulaB: '直接返回 False',
+        activeLines: [3, 4],
+        badge: '长度越界 · False',
+        tone: 'fail',
+        text: `s1 长度 (${n1}) 大于 s2 长度 (${n2})，直接返回 False。`
+      });
+      return out;
+    }
+
+    for (let i = 0; i < n1; i++) {
+      cnt[idxOf(a[i])]--;
+      cnt[idxOf(b[i])]++;
+    }
+    let diff = cnt.filter(x => x !== 0).length;
+    let opsCount = 26;
+
+    out.push({
+      left: 0, right: n1 - 1, enterIdx: -1, leaveIdx: -1,
+      cnt: [...cnt], diff, touched: [...new Set(a + b.slice(0, n1))],
+      matched: diff === 0, finished: diff === 0 || n1 === n2,
+      opsCount,
+      formulaA: `首窗 "${b.slice(0, n1)}" 差值表初始化`,
+      formulaB: diff === 0 ? 'diff == 0 → True!' : `diff = ${diff}（${diff} 种字母非零）`,
+      activeLines: diff === 0 ? [6, 7, 8, 9, 10] : [6, 7, 8, 9],
+      badge: diff === 0 ? '🎉 diff=0 首窗命中 · True' : `初始化差值数组 · diff = ${diff}`,
+      tone: diff === 0 ? 'match' : 'normal',
+      text: diff === 0
+        ? `首窗 "${b.slice(0, n1)}" 所有字母差值全为 0（diff = 0），直接返回 True！`
+        : `首窗计算完毕，共有 diff = ${diff} 种字母的差值不为 0。接下来每步只需 O(1) 维护 diff！`
+    });
+    if (diff === 0) return out;
+
+    for (let i = n1; i < n2; i++) {
+      const inCh = b[i], outCh = b[i - n1];
+      const x = idxOf(inCh), y = idxOf(outCh);
+      const isLast = i === n2 - 1;
+      const oldDiff = diff;
+      let skipSame = false;
+
+      if (x === y) {
+        skipSame = true;
+        opsCount += 1;
+      } else {
+        opsCount += 2;
+        if (cnt[x] === 0) diff++;
+        cnt[x]++;
+        if (cnt[x] === 0) diff--;
+        if (cnt[y] === 0) diff++;
+        cnt[y]--;
+        if (cnt[y] === 0) diff--;
+      }
+
+      const eq = diff === 0;
+      out.push({
+        left: i - n1 + 1, right: i, enterIdx: i, leaveIdx: i - n1,
+        cnt: [...cnt], diff, touched: [inCh, outCh],
+        matched: eq, finished: eq || isLast,
+        opsCount,
+        formulaA: skipSame ? `进 '${inCh}' == 出 '${outCh}' → O(1) 跳过！` : `仅改 '${inCh}'(+1) 和 '${outCh}'(-1)`,
+        formulaB: eq ? 'diff 归零 → True!' : `diff: ${oldDiff} → ${diff}（仅 2 次检查）`,
+        activeLines: skipSame ? [11, 12, 13] : (eq ? [14, 15, 16, 17, 18, 19, 20] : (isLast ? [14, 15, 16, 17, 18, 19, 21] : [14, 15, 16, 17, 18, 19])),
+        badge: eq ? `🎉 diff 归零 · 命中 True` : (skipSame ? `⚡ 进出同字符 '${inCh}' · 直接跳过` : (isLast ? '遍历结束 · False' : `O(1) 更新 diff = ${diff}`)),
+        tone: eq ? 'match' : (isLast ? 'fail' : 'normal'),
+        text: skipSame
+          ? `进窗与出窗都是 '${inCh}'，频次毫无变化，直接 continue 跳过！diff 保持 ${diff}${isLast ? '，遍历结束返回 False。' : '。'}`
+          : eq
+            ? `仅更新 '${inCh}'(+1) 和 '${outCh}'(-1) 两个槽位，diff 从 ${oldDiff} 降为 0！无需扫 26 槽，立刻返回 True！`
+            : `仅检查 '${inCh}' 和 '${outCh}' 是否跨越 0，diff 从 ${oldDiff} 变为 ${diff}（省去 24 次无用比对）${isLast ? '。已到末尾，返回 False。' : '。'}`
+      });
+      if (eq) return out;
+    }
+    return out;
+  }
+
+  function generateTwoPtrSteps(a, b) {
+    const n1 = a.length, n2 = b.length;
+    const out = [];
+    const cnt = new Array(26).fill(0);
+    for (const c of a) cnt[idxOf(c)]--;
+
+    if (n1 > n2) {
+      out.push({
+        left: -1, right: -1, enterIdx: -1, leaveIdx: -1,
+        cnt: [...cnt], touched: [],
+        matched: false, finished: true, opsCount: 0,
+        formulaA: `len(s1)=${n1} > len(s2)=${n2}`,
+        formulaB: '直接返回 False',
+        activeLines: [3, 4],
+        badge: '长度越界 · False',
+        tone: 'fail',
+        text: `s1 长度 (${n1}) 大于 s2 长度 (${n2})，直接返回 False。`
+      });
+      return out;
+    }
+
+    let left = 0;
+    let opsCount = n1;
+    for (let right = 0; right < n2; right++) {
+      const ch = b[right];
+      const x = idxOf(ch);
+      cnt[x]++;
+      opsCount++;
+
+      let shrunk = [];
+      let lastLeftOut = -1;
+      while (cnt[x] > 0) {
+        const outCh = b[left];
+        cnt[idxOf(outCh)]--;
+        shrunk.push(outCh);
+        lastLeftOut = left;
+        left++;
+        opsCount++;
+      }
+
+      const winLen = right - left + 1;
+      const eq = winLen === n1;
+      const isLast = right === n2 - 1;
+
+      out.push({
+        left, right, enterIdx: right, leaveIdx: lastLeftOut,
+        cnt: [...cnt], touched: [ch, ...shrunk],
+        matched: eq, finished: eq || isLast,
+        opsCount,
+        formulaA: shrunk.length > 0
+          ? `进 '${ch}' 超标 → left 收缩吐出 "${shrunk.join('')}"`
+          : `进 '${ch}' 未超标 (cnt['${ch}']=${cnt[x]} ≤ 0)`,
+        formulaB: eq
+          ? `窗口长 ${winLen} == n1(${n1}) → True!`
+          : `当前窗口长 ${winLen} / 目标 ${n1}`,
+        activeLines: eq ? [8, 9, 10, 14, 15] : (shrunk.length > 0 ? [8, 9, 10, 11, 12, 13] : (isLast ? [8, 9, 10, 14, 16] : [8, 9, 10, 14])),
+        badge: eq
+          ? `🎉 窗口长度达标 (${winLen}==${n1}) · True`
+          : shrunk.length > 0
+            ? `✂️ '${ch}' 超标 · 收缩 left 至 ${left}`
+            : (isLast ? '遍历结束 · False' : `扩张 right=${right} · 窗长 ${winLen}`),
+        tone: eq ? 'match' : (shrunk.length > 0 ? 'shrink' : (isLast ? 'fail' : 'normal')),
+        text: eq
+          ? `右指针吃进 '${ch}' 后窗口 [${left}..${right}] 无任何超标字符，且长度刚好等于 n1=${n1}，必然是 s1 的排列，返回 True！`
+          : shrunk.length > 0
+            ? `右指针吃进 '${ch}' 导致 cnt['${ch}'] > 0（超标或不在 s1 中），不断右移 left 吐出 "${shrunk.join('')}" 直到不再超标，当前窗口长 ${winLen}${isLast ? '，遍历结束返回 False。' : '。'}`
+            : `右指针吃进 '${ch}' 后未超标，当前合法窗口为 "${b.slice(left, right + 1)}"（长度 ${winLen}/${n1}）${isLast ? '，遍历结束返回 False。' : '。'}`
+      });
+      if (eq) return out;
+    }
+    return out;
+  }
+
+  function buildSteps() {
+    if (mode === 'fixed') return generateFixedSteps(s1, s2);
+    if (mode === 'diff') return generateDiffSteps(s1, s2);
+    return generateTwoPtrSteps(s1, s2);
+  }
+
+  // ===== Rendering =====
+  function renderRibbons(step) {
+    const s1Track = document.getElementById('s1Track');
+    const s2Track = document.getElementById('s2Track');
+
+    s1Track.innerHTML = [...s1].map(c => `
+      <div class="char-tile-wrap">
+        <div class="char-tile s1-tile">${c}</div>
+      </div>
+    `).join('');
+
+    s2Track.innerHTML = [...s2].map((c, i) => {
+      const inWin = step.left >= 0 && i >= step.left && i <= step.right;
+      const isEnter = i === step.enterIdx;
+      const isLeave = i === step.leaveIdx && !inWin;
+
+      let cls = 'is-outside';
+      if (step.matched && inWin) cls = 'is-matched';
+      else if (isEnter && inWin) cls = 'is-entering';
+      else if (isLeave) cls = 'is-leaving';
+      else if (inWin) cls = 'in-window';
+
+      let tagHtml = '<span class="char-tag"></span>';
+      if (step.matched && i === step.left) tagHtml = '<span class="char-tag tag-ok">命中</span>';
+      else if (isEnter && inWin) tagHtml = '<span class="char-tag tag-in">+1进</span>';
+      else if (isLeave) tagHtml = '<span class="char-tag tag-out">-1出</span>';
+      else if (inWin && i === step.left) tagHtml = '<span class="char-tag tag-lr">L</span>';
+      else if (inWin && i === step.right) tagHtml = '<span class="char-tag tag-lr">R</span>';
+
+      return `<div class="char-tile-wrap">
+        <div class="char-tile ${cls}">${c}</div>
+        <span class="char-idx">${i}</span>
+        ${tagHtml}
+      </div>`;
+    }).join('');
+  }
+
+  function renderFreqBoard(step) {
+    const grid = document.getElementById('freqGrid');
+    const title = document.getElementById('freqTitle');
+    const meta = document.getElementById('freqMeta');
+    const chars = getRelevantChars();
+    const touchedSet = new Set(step.touched || []);
+
+    if (mode === 'fixed') {
+      title.textContent = '频次数组对照：cnt1 (目标) vs cnt2 (当前窗口)';
+      meta.textContent = `累计槽位比对：${step.opsCount} 次`;
+      grid.innerHTML = chars.map(ch => {
+        const k = idxOf(ch);
+        const v1 = step.cnt1[k], v2 = step.cnt2[k];
+        const eq = v1 === v2;
+        const touched = touchedSet.has(ch);
+        return `<div class="freq-cell ${eq ? 'is-eq' : 'is-diff'} ${touched ? 'is-touched' : ''}">
+          <div class="freq-char">'${ch}'</div>
+          <div class="freq-nums">${v2} / ${v1}</div>
+          <div class="freq-status">${eq ? '✓ 相等' : (v2 > v1 ? `多 ${v2 - v1}` : `缺 ${v1 - v2}`)}</div>
+        </div>`;
+      }).join('');
+    } else if (mode === 'diff') {
+      title.textContent = '单差值数组 cnt[c] = 窗口计数 - 目标计数';
+      meta.textContent = `diff = ${step.diff}（非零种类）`;
+      grid.innerHTML = chars.map(ch => {
+        const k = idxOf(ch);
+        const v = step.cnt[k];
+        const eq = v === 0;
+        const touched = touchedSet.has(ch);
+        return `<div class="freq-cell ${eq ? 'is-eq' : 'is-diff'} ${touched ? 'is-touched' : ''}">
+          <div class="freq-char">'${ch}'</div>
+          <div class="freq-nums">${v > 0 ? '+' + v : v}</div>
+          <div class="freq-status">${eq ? '✓ 归零' : (v > 0 ? '多出' : '缺少')}</div>
+        </div>`;
+      }).join('');
+    } else {
+      title.textContent = '欠债数组 cnt[c]（初始 -cnt1，保持全部 ≤ 0）';
+      const winLen = step.left >= 0 && step.right >= step.left ? step.right - step.left + 1 : 0;
+      meta.textContent = `当前窗长 ${winLen} / ${s1.length}`;
+      grid.innerHTML = chars.map(ch => {
+        const k = idxOf(ch);
+        const v = step.cnt[k];
+        const eq = v === 0;
+        const touched = touchedSet.has(ch);
+        return `<div class="freq-cell ${eq ? 'is-eq' : 'is-diff'} ${touched ? 'is-touched' : ''}">
+          <div class="freq-char">'${ch}'</div>
+          <div class="freq-nums">${v > 0 ? '+' + v : v}</div>
+          <div class="freq-status">${eq ? '✓ 刚好' : (v < 0 ? `还缺 ${-v}` : '超标')}</div>
+        </div>`;
+      }).join('');
+    }
+  }
+
+  function renderCode(step) {
+    const tpl = CODE_TEMPLATES[mode];
+    document.getElementById('codeTitle').textContent = tpl.title;
+    document.getElementById('codeNote').textContent = tpl.note;
+    const activeSet = new Set(step.activeLines || []);
+    document.getElementById('codeBody').innerHTML = tpl.lines.map((line, idx) => {
+      const ln = idx + 1;
+      const escaped = line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return `<div class="code-line ${activeSet.has(ln) ? 'active' : ''}"><span class="line-no">${ln}</span><span>${escaped}</span></div>`;
+    }).join('');
+  }
+
+  function renderComparison() {
+    const fSteps = generateFixedSteps(s1, s2);
+    const dSteps = generateDiffSteps(s1, s2);
+    const tSteps = generateTwoPtrSteps(s1, s2);
+    const fOps = fSteps[fSteps.length - 1].opsCount;
+    const dOps = dSteps[dSteps.length - 1].opsCount;
+    const tOps = tSteps[tSteps.length - 1].opsCount;
+    const n1 = s1.length, n2 = s2.length;
+    const sortOps = n1 <= n2 ? (n2 - n1 + 1) * Math.max(1, Math.round(n1 * Math.log2(Math.max(2, n1)))) : 0;
+
+    const rows = [
+      { id: 'fixed', name: '你的定长滑窗', comp: 'O(26·n₂) / O(26)', ops: `${fOps} 次槽位比对`, note: '直观稳健，代码简短' },
+      { id: 'diff', name: '单数组 + diff', comp: 'O(n₁+n₂) / O(26)', ops: `${dOps} 次槽位检查`, note: '严格线性，常数最优' },
+      { id: 'twoptr', name: '不定长双指针', comp: 'O(n₁+n₂) / O(26)', ops: `${tOps} 次指针操作`, note: '通用无超标滑窗模板' },
+      { id: 'bf', name: '逐窗排序（对照）', comp: 'O(n₂·n₁ log n₁)', ops: `约 ${sortOps} 次比较`, note: '每窗排序效率低' }
+    ];
+    document.getElementById('compareTbody').innerHTML = rows.map(r => `
+      <tr class="${r.id === mode ? 'active-row' : ''}">
+        <td>${r.name}</td>
+        <td class="mono">${r.comp}</td>
+        <td class="mono">${r.ops}</td>
+        <td>${r.note}</td>
+      </tr>
+    `).join('');
+  }
+
+  function renderCurrent() {
+    if (!steps.length) return;
+    const step = steps[currentStep];
+
+    renderRibbons(step);
+    renderFreqBoard(step);
+    renderCode(step);
+
+    // Decision boxes
+    const boxA = document.getElementById('boxA');
+    const boxB = document.getElementById('boxB');
+    boxA.className = 'decision-box ' + (step.tone === 'shrink' ? 'hl-warn' : 'hl-enter');
+    boxB.className = 'decision-box ' + (step.matched ? 'hl-match' : '');
+    document.getElementById('titleA').textContent = mode === 'twoptr' ? '指针扩张与收缩' : '当前滑动操作';
+    document.getElementById('titleB').textContent = mode === 'diff' ? 'O(1) diff 判定' : mode === 'twoptr' ? '窗口长度判定' : '频次数组判定';
+    document.getElementById('tagA').textContent = step.tone === 'shrink' ? '收缩' : '更新';
+    document.getElementById('tagB').textContent = step.matched ? 'True ✓' : (step.finished ? 'False ✗' : '检查中');
+    document.getElementById('formulaA').textContent = step.formulaA;
+    document.getElementById('formulaB').textContent = step.formulaB;
+
+    // Summary Bar
+    const sumBar = document.getElementById('summaryBar');
+    sumBar.className = 'plan-summary' + (step.matched ? ' is-true' : (step.finished ? ' is-false' : ''));
+    const winStr = step.left >= 0 && step.right >= step.left
+      ? `s2[${step.left}..${step.right}] = "${s2.slice(step.left, step.right + 1)}"`
+      : '空窗口';
+    document.getElementById('summaryWindow').textContent = winStr;
+    document.getElementById('summaryResult').textContent = step.matched ? 'True（包含排列）' : (step.finished ? 'False（未包含排列）' : '搜索中...');
+
+    // Narration
+    const box = document.getElementById('narrationBox');
+    box.className = 'narration-box' + (step.tone === 'match' ? ' is-match' : step.tone === 'fail' ? ' is-fail' : step.tone === 'shrink' ? ' is-shrink' : '');
+    document.getElementById('narrationBadge').textContent = step.badge;
+    document.getElementById('narrationText').textContent = step.text;
+
+    // Playback state
+    const slider = document.getElementById('stepSlider');
+    slider.max = Math.max(0, steps.length - 1);
+    slider.value = currentStep;
+    document.getElementById('stepCounter').textContent = `步骤 ${currentStep + 1} / ${steps.length}`;
+    document.getElementById('prevBtn').disabled = currentStep === 0;
+    document.getElementById('nextBtn').disabled = currentStep >= steps.length - 1;
+    document.getElementById('playBtn').textContent = timerId ? '⏸ 暂停' : '▶ 播放';
+  }
+
+  // ===== Playback =====
+  function stopPlay() {
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+    document.getElementById('playBtn').textContent = '▶ 播放';
+  }
+
+  function startPlay() {
+    stopPlay();
+    if (currentStep >= steps.length - 1) currentStep = 0;
+    timerId = setInterval(() => {
+      if (currentStep < steps.length - 1) {
+        currentStep++;
+        renderCurrent();
+      } else {
+        stopPlay();
+      }
+    }, SPEED_MS[speedLevel]);
+    renderCurrent();
+  }
+
+  function rebuildAndReset() {
+    stopPlay();
+    steps = buildSteps();
+    currentStep = 0;
+    renderComparison();
+    renderCurrent();
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+  }
+
+  // ===== Events =====
+  document.getElementById('motivationToggleRow').addEventListener('click', () => {
+    const body = document.getElementById('motivationBody');
+    const btn = document.getElementById('motivationToggleBtn');
+    const hidden = body.classList.toggle('hidden');
+    btn.textContent = hidden ? '展开' : '收起';
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      mode = btn.dataset.mode;
+      rebuildAndReset();
+    });
+  });
+
+  function applyInputs(raw1, raw2) {
+    const err = document.getElementById('inputError');
+    const a = raw1.trim().toLowerCase();
+    const b = raw2.trim().toLowerCase();
+    const valid = /^[a-z]+$/;
+    if (!a || !b || !valid.test(a) || !valid.test(b) || a.length > 10 || b.length > 16) {
+      err.textContent = '请仅输入小写英文字母 a-z（s1 长度 1~10，s2 长度 1~16）。';
+      err.classList.add('show');
+      return false;
+    }
+    err.classList.remove('show');
+    s1 = a;
+    s2 = b;
+    document.getElementById('s1Input').value = s1;
+    document.getElementById('s2Input').value = s2;
+    rebuildAndReset();
+    return true;
+  }
+
+  document.getElementById('applyBtn').addEventListener('click', () => {
+    const v1 = document.getElementById('s1Input').value;
+    const v2 = document.getElementById('s2Input').value;
+    if (applyInputs(v1, v2)) {
+      document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+    }
+  });
+
+  [document.getElementById('s1Input'), document.getElementById('s2Input')].forEach(inp => {
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('applyBtn').click();
+    });
+  });
+
+  document.getElementById('randomBtn').addEventListener('click', () => {
+    const alpha = 'abcdef';
+    const len1 = Math.floor(Math.random() * 2) + 2; // 2..3
+    const len2 = Math.floor(Math.random() * 4) + 7; // 7..10
+    let a = '';
+    for (let i = 0; i < len1; i++) a += alpha[Math.floor(Math.random() * alpha.length)];
+    let b = '';
+    for (let i = 0; i < len2; i++) b += alpha[Math.floor(Math.random() * alpha.length)];
+    // 60% chance to inject a shuffled copy of a so it's interesting
+    if (Math.random() < 0.6) {
+      const shuf = [...a].sort(() => Math.random() - 0.5).join('');
+      const pos = Math.floor(Math.random() * (len2 - len1 + 1));
+      b = b.slice(0, pos) + shuf + b.slice(pos + len1);
+    }
+    document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+    applyInputs(a, b);
+  });
+
+  document.querySelectorAll('.preset-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      applyInputs(chip.dataset.s1, chip.dataset.s2);
+    });
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    stopPlay();
+    currentStep = 0;
+    renderCurrent();
+  });
+
+  document.getElementById('prevBtn').addEventListener('click', () => {
+    stopPlay();
+    if (currentStep > 0) {
+      currentStep--;
+      renderCurrent();
+    }
+  });
+
+  document.getElementById('nextBtn').addEventListener('click', () => {
+    stopPlay();
+    if (currentStep < steps.length - 1) {
+      currentStep++;
+      renderCurrent();
+    }
+  });
+
+  document.getElementById('endBtn').addEventListener('click', () => {
+    stopPlay();
+    currentStep = Math.max(0, steps.length - 1);
+    renderCurrent();
+  });
+
+  document.getElementById('playBtn').addEventListener('click', () => {
+    if (timerId) stopPlay();
+    else startPlay();
+  });
+
+  document.getElementById('speedRange').addEventListener('input', (e) => {
+    speedLevel = Number(e.target.value);
+    document.getElementById('speedLabel').textContent = SPEED_TEXT[speedLevel];
+    if (timerId) startPlay();
+  });
+
+  document.getElementById('stepSlider').addEventListener('input', (e) => {
+    stopPlay();
+    currentStep = Number(e.target.value);
+    renderCurrent();
+  });
+
+  document.getElementById('copyCodeBtn').addEventListener('click', () => {
+    const code = CODE_TEMPLATES[mode].lines.join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(() => showToast('代码已复制到剪贴板')).catch(() => fallbackCopy(code));
+    } else {
+      fallbackCopy(code);
+    }
+  });
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('代码已复制到剪贴板');
+    } catch (e) {
+      showToast('复制失败，请手动选中复制');
+    }
+    document.body.removeChild(ta);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      document.getElementById('playBtn').click();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      document.getElementById('nextBtn').click();
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      document.getElementById('prevBtn').click();
+    } else if (e.key === 'r' || e.key === 'R') {
+      document.getElementById('resetBtn').click();
+    }
+  });
+
+  rebuildAndReset();
+})();
+</script>
+</body>
+</html>

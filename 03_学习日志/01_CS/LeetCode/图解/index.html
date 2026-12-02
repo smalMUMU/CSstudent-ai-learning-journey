@@ -155,6 +155,12 @@
       <p class="desc"><strong>同层重复剪枝</strong> · 剪枝开关可开可关，对比重复分支数 · <strong>专讲"树枝方向 vs 树层方向"</strong> 与 <code>not used[i-1]</code></p>
     </a>
 
+    <a class="card" href="053_最大子数组和.html">
+      <span class="num">053</span>
+      <p class="title">最大子数组和 · DP 第三道（中等）</p>
+      <p class="desc"><strong>答案不在最后一格</strong> · 完整 <code>cur[]</code> 表 + 单独一条轨道展示最后取 <code>max(cur)</code> · 可切"完整表 / 滚动两变量"</p>
+    </a>
+
     <a class="card" href="069_x的平方根.html">
       <span class="num">069</span>
       <p class="title">x 的平方根</p>
@@ -191,6 +197,12 @@
       <p class="desc">三种解法可切换 · 栈帧上的 <code>ret=?</code> 一步步变成数字，看清"算完要交回去"</p>
     </a>
 
+    <a class="card" href="121_买卖股票的最佳时机.html">
+      <span class="num">121</span>
+      <p class="title">买卖股票的最佳时机 · 贪心（简单）</p>
+      <p class="desc"><strong>一次遍历贪心</strong> · <code>min_price</code> 只到今天为止 · 自带反例 <code>[3,7,1,4]</code> 说明"全局最高减最低"为什么错 · 标注贪心 / 状态机 DP / 差分联动 53</p>
+    </a>
+
     <a class="card" href="144-94-145_二叉树三大遍历.html">
       <span class="num">144 · 94 · 145</span>
       <p class="title">二叉树三大遍历（合订）</p>
@@ -209,6 +221,12 @@
       <p class="desc">153 的进阶（允许重复）· <strong>实时统计"线性退化次数"</strong>，一眼看出为什么退化到 O(n)</p>
     </a>
 
+    <a class="card" href="198_打家劫舍.html">
+      <span class="num">198</span>
+      <p class="title">打家劫舍 · DP 第二道（中等）</p>
+      <p class="desc"><strong>先定义再填表</strong> · <code>dp[i]</code> = 前 0..i 间的最大收益 · 「不偷 / 偷」两个互斥选择并排 · 只从<strong>前两格</strong>推</p>
+    </a>
+
     <a class="card" href="226_翻转二叉树.html">
       <span class="num">226</span>
       <p class="title">翻转二叉树</p>
@@ -219,6 +237,12 @@
       <span class="num">278</span>
       <p class="title">第一个错误的版本</p>
       <p class="desc">二分脱离数组第二例 · 好/坏版本用绿/红块 · <strong>实时统计 API 调用次数</strong> · left 起始值可切 0/1 看越界坑</p>
+    </a>
+
+    <a class="card" href="567_字符串的排列.html">
+      <span class="num">567</span>
+      <p class="title">字符串的排列 · 定长滑窗（中等）</p>
+      <p class="desc"><strong>定长窗口 vs 可变窗口</strong> · 26 格计数桶 · 每滑一步只动两个格子（右进 +1、左出 -1） · 含差值计数优化讨论</p>
     </a>
 
     <a class="card" href="704_二分查找.html">
