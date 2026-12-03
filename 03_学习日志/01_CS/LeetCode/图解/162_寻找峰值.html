@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeetCode 162 · 寻找峰值 交互式可视化</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-light: #64748b;
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --primary-soft: #eef2ff;
+    --up-color: #059669;
+    --up-soft: #d1fae5;
+    --up-border: #6ee7b7;
+    --down-color: #e11d48;
+    --down-soft: #ffe4e6;
+    --down-border: #fda4af;
+    --peak-color: #d97706;
+    --peak-soft: #fef3c7;
+    --peak-border: #fcd34d;
+    --left-color: #2563eb;
+    --left-soft: #dbeafe;
+    --code-bg: #0f172a;
+    --code-text: #e2e8f0;
+    --code-hl: rgba(56, 189, 248, 0.22);
+    --code-hl-border: #38bdf8;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 16px 16px 32px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .badge-lc {
+    background: var(--primary);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  .header h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .badge-tag {
+    background: var(--surface-2);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  /* Motivation Banner */
+  .motivation-card {
+    background: linear-gradient(135deg, #eef2ff 0%, #fef3c7 100%);
+    border: 1px solid #c7d2fe;
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 14px;
+  }
+
+  .motivation-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .motivation-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #312e81;
+  }
+
+  .motivation-toggle {
+    background: transparent;
+    border: none;
+    color: #4338ca;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+
+  .motivation-toggle:hover {
+    background: rgba(79, 70, 229, 0.08);
+  }
+
+  .motivation-body {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #1e293b;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 10px;
+  }
+
+  .motivation-body.hidden {
+    display: none;
+  }
+
+  .m-item {
+    background: rgba(255, 255, 255, 0.86);
+    border: 1px solid rgba(199, 210, 254, 0.8);
+    border-radius: var(--radius-sm);
+    padding: 8px 11px;
+  }
+
+  .m-item strong {
+    color: #3730a3;
+    display: block;
+    margin-bottom: 2px;
+    font-size: 12.5px;
+  }
+
+  /* Mode Tabs */
+  .tabs-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .tab-btn {
+    flex: 1 1 200px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .tab-btn:hover {
+    border-color: var(--primary);
+    background: #fafaff;
+  }
+
+  .tab-btn.active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.12);
+  }
+
+  .tab-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+    display: block;
+  }
+
+  .tab-desc {
+    font-size: 11.5px;
+    color: var(--text-light);
+    display: block;
+  }
+
+  .tab-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+    background: var(--surface-2);
+    color: var(--text-muted);
+  }
+
+  .tab-btn.active .tab-pill {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  /* Cards & Controls */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .input-bar {
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .input-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .input-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .array-input {
+    flex: 1 1 220px;
+    min-width: 0;
+    padding: 7px 11px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    background: #fff;
+    outline: none;
+  }
+
+  .array-input:focus {
+    border-color: var(--primary);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--surface-2);
+    border-color: #94a3b8;
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+  }
+
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .preset-chip {
+    font-size: 12px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .preset-chip:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  .preset-chip.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  .input-error {
+    font-size: 12px;
+    color: #dc2626;
+    display: none;
+  }
+
+  .input-error.show {
+    display: block;
+  }
+
+  /* Main Grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.05fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  @media (max-width: 960px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .col-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .viz-card {
+    padding: 14px 16px;
+  }
+
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .card-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  /* SVG Stage */
+  .stage-wrap {
+    width: 100%;
+    height: 255px;
+    background: linear-gradient(180deg, #fafcff 0%, #f1f5f9 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    padding: 4px;
+  }
+
+  #mountainSvg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Decision Cards */
+  .decision-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  @media (max-width: 560px) {
+    .decision-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .decision-box {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    background: var(--surface-2);
+    transition: all 0.16s ease;
+  }
+
+  .decision-box.hl-up {
+    background: var(--up-soft);
+    border-color: var(--up-color);
+  }
+
+  .decision-box.hl-down {
+    background: var(--down-soft);
+    border-color: var(--down-color);
+  }
+
+  .decision-box.hl-peak {
+    background: var(--peak-soft);
+    border-color: var(--peak-color);
+    box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.15);
+  }
+
+  .decision-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+  }
+
+  .decision-tag {
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.08);
+    color: var(--text);
+  }
+
+  .hl-up .decision-tag { background: var(--up-color); color: #fff; }
+  .hl-down .decision-tag { background: var(--down-color); color: #fff; }
+  .hl-peak .decision-tag { background: var(--peak-color); color: #fff; }
+
+  .decision-formula {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  /* Summary Bar */
+  .plan-summary {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--text);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .plan-summary.is-found {
+    background: var(--peak-soft);
+    border-color: var(--peak-border);
+    color: #92400e;
+  }
+
+  /* Narration */
+  .narration-box {
+    margin-top: 12px;
+    padding: 10px 13px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border-left: 4px solid var(--primary);
+    font-size: 13.5px;
+    color: var(--text);
+    min-height: 54px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .narration-box.is-up {
+    background: var(--up-soft);
+    border-left-color: var(--up-color);
+  }
+
+  .narration-box.is-down {
+    background: var(--down-soft);
+    border-left-color: var(--down-color);
+  }
+
+  .narration-box.is-peak {
+    background: var(--peak-soft);
+    border-left-color: var(--peak-color);
+  }
+
+  .narration-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .narration-box.is-up .narration-badge { color: #047857; }
+  .narration-box.is-down .narration-badge { color: #be123c; }
+  .narration-box.is-peak .narration-badge { color: #b45309; }
+
+  /* Playback Controls */
+  .playback-bar {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .play-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .speed-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .speed-wrap input[type="range"] {
+    width: 82px;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  .scrubber-row {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .scrubber-row input[type="range"] {
+    flex: 1;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  .kbd-hint {
+    font-size: 11.5px;
+    color: var(--text-light);
+    margin-top: 6px;
+  }
+
+  kbd {
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+  }
+
+  /* Candidate Strip Card */
+  .strip-card {
+    padding: 14px 16px;
+  }
+
+  .strip-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .cell {
+    min-width: 54px;
+    flex: 1 1 54px;
+    max-width: 82px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px 4px;
+    text-align: center;
+    background: var(--surface-2);
+    transition: all 0.16s;
+  }
+
+  .cell.is-boundary {
+    background: #f8fafc;
+    border: 1.5px dashed #cbd5e1;
+    color: #94a3b8;
+  }
+
+  .cell.is-active {
+    background: #eef2ff;
+    border-color: #a5b4fc;
+  }
+
+  .cell.is-mid {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.2);
+  }
+
+  .cell.is-mid1 {
+    background: var(--left-soft);
+    border-color: #60a5fa;
+  }
+
+  .cell.is-peak {
+    background: var(--peak-soft);
+    border-color: var(--peak-color);
+    box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.22);
+  }
+
+  .cell.is-elim {
+    background: #f8fafc;
+    border: 1.5px dashed #cbd5e1;
+    opacity: 0.45;
+  }
+
+  .cell-idx {
+    font-size: 10px;
+    color: var(--text-light);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  .cell-val {
+    font-size: 15px;
+    font-weight: 800;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--text);
+    margin: 2px 0;
+  }
+
+  .cell-role {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    min-height: 14px;
+  }
+
+  .cell.is-mid .cell-role { color: var(--primary); }
+  .cell.is-peak .cell-role { color: #b45309; }
+
+  /* Code Panel */
+  .code-card {
+    overflow: hidden;
+  }
+
+  .code-header {
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .code-title {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .copy-btn {
+    background: rgba(255, 255, 255, 0.1);
+    color: #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .copy-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .code-body {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 10px 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.8px;
+    line-height: 1.6;
+    overflow-x: auto;
+  }
+
+  .code-line {
+    display: flex;
+    padding: 1px 12px 1px 8px;
+    border-left: 3px solid transparent;
+    white-space: pre-wrap;
+    word-break: break-word;
+    transition: background 0.15s;
+  }
+
+  .code-line.active {
+    background: var(--code-hl);
+    border-left-color: var(--code-hl-border);
+  }
+
+  .line-no {
+    width: 24px;
+    color: #64748b;
+    user-select: none;
+    text-align: right;
+    margin-right: 12px;
+    flex-shrink: 0;
+  }
+
+  .code-note {
+    padding: 10px 14px;
+    background: #fffbeb;
+    border-top: 1px solid #fde68a;
+    font-size: 12.5px;
+    color: #78350f;
+  }
+
+  /* Comparison Table */
+  .compare-card {
+    padding: 14px 16px;
+  }
+
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin-top: 8px;
+  }
+
+  .compare-table th,
+  .compare-table td {
+    padding: 8px 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .compare-table th {
+    color: var(--text-light);
+    font-weight: 600;
+    font-size: 11.5px;
+    background: var(--surface-2);
+  }
+
+  .compare-table tr.active-row {
+    background: var(--primary-soft);
+    font-weight: 600;
+  }
+
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #0f172a;
+    color: #fff;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 100;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Header -->
+  <header class="header">
+    <div class="title-group">
+      <span class="badge-lc">LeetCode 162</span>
+      <h1>寻找峰值 · 交互式二分查找可视化</h1>
+      <span class="badge-tag">无序二分 / 爬坡不变量 / 红蓝开区间</span>
+    </div>
+    <div class="badge-tag">支持单文件离线本地运行</div>
+  </header>
+
+  <!-- Core Motivation -->
+  <section class="motivation-card">
+    <div class="motivation-top" id="motivationToggleRow">
+      <div class="motivation-title">💡 核心动机：数组完全无序，为什么还能用 O(log n) 二分查找？</div>
+      <button type="button" class="motivation-toggle" id="motivationToggleBtn">收起</button>
+    </div>
+    <div class="motivation-body" id="motivationBody">
+      <div class="m-item">
+        <strong>1. 两大隐藏保障：相邻不等 + 两端 -∞</strong>
+        题目保证相邻元素不等且 <code>nums[-1] = nums[n] = -∞</code>。只要沿着<b>上坡</b>方向走（<code>nums[mid] &lt; nums[mid+1]</code>），要么一直涨到右边界（靠 -∞ 成为峰值），要么中途回落形成峰值——<b>高处方向必有峰</b>！
+      </div>
+      <div class="m-item">
+        <strong>2. 为什么不会越界、不会死循环？</strong>
+        <code>while left &lt; right</code> 保证 <code>mid = (left + right) // 2 &lt; right</code>，因此 <code>mid + 1</code> 永远不越界；上坡 <code>left = mid + 1</code>、下坡 <code>right = mid</code>，每步区间严格缩小，必然收敛到峰值。
+      </div>
+      <div class="m-item">
+        <strong>3. 万能开区间红蓝二分（灵茶山模板）</strong>
+        将 <code>left = -1, right = n - 1</code> 设为开区间 <code>(left, right)</code>：红色代表「峰左侧（上坡）」，蓝色代表「峰或峰右侧（下坡）」。循环 <code>left + 1 &lt; right</code> 统一写法，彻底告别边界 ±1 纠结！
+      </div>
+    </div>
+  </section>
+
+  <!-- Mode Tabs -->
+  <nav class="tabs-bar" aria-label="算法模式切换">
+    <button type="button" class="tab-btn active" data-mode="closed">
+      <div>
+        <span class="tab-name">解法一：你的闭区间二分（最优解）</span>
+        <span class="tab-desc">while left &lt; right，往高处爬坡折半排除</span>
+      </div>
+      <span class="tab-pill">O(log n)</span>
+    </button>
+    <button type="button" class="tab-btn" data-mode="open">
+      <div>
+        <span class="tab-name">解法二：开区间红蓝二分（万能模板）</span>
+        <span class="tab-desc">(left, right) 红蓝染色，不变量极清晰</span>
+      </div>
+      <span class="tab-pill">O(log n)</span>
+    </button>
+    <button type="button" class="tab-btn" data-mode="linear">
+      <div>
+        <span class="tab-name">解法三：线性扫描对比（找首个下坡）</span>
+        <span class="tab-desc">逐个比较相邻元素，直观感受 O(n) 开销</span>
+      </div>
+      <span class="tab-pill">O(n) 对照</span>
+    </button>
+  </nav>
+
+  <!-- Input & Presets -->
+  <section class="card input-bar">
+    <div class="input-row">
+      <label class="input-label" for="arrayInput">山脉数组 nums =</label>
+      <input type="text" id="arrayInput" class="array-input" value="1, 2, 1, 3, 5, 6, 4" aria-label="山脉高度数组">
+      <button type="button" class="btn btn-primary" id="applyBtn">应用输入</button>
+      <button type="button" class="btn" id="randomBtn">随机生成</button>
+    </div>
+    <div class="input-error" id="inputError"></div>
+    <div class="preset-row">
+      <span class="input-label">预设用例：</span>
+      <button type="button" class="preset-chip active" data-preset="1,2,1,3,5,6,4">多峰经典 (5)</button>
+      <button type="button" class="preset-chip" data-preset="1,2,3,1">单峰山脉 (2)</button>
+      <button type="button" class="preset-chip" data-preset="1,2,3,4,5,6,7,8">严格递增 (7)</button>
+      <button type="button" class="preset-chip" data-preset="9,7,5,3,2,1">严格递减 (0)</button>
+      <button type="button" class="preset-chip" data-preset="2,5,3,8,4,9,1,6,2">锯齿多峰</button>
+      <button type="button" class="preset-chip" data-preset="10">单元素 (0)</button>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <div class="main-grid">
+    <!-- Left Column: Mountain Terrain SVG + Decision + Candidate Strip -->
+    <div class="col-stack">
+      <section class="card viz-card">
+        <div class="card-head">
+          <div class="card-title">山脉地形与二分爬坡演示（两端虚线为 -∞ 悬崖）</div>
+          <div class="legend">
+            <span class="legend-item"><span class="dot" style="background:var(--primary)"></span>当前 mid</span>
+            <span class="legend-item"><span class="dot" style="background:var(--up-color)"></span>上坡 ↗</span>
+            <span class="legend-item"><span class="dot" style="background:var(--down-color)"></span>下坡 ↘</span>
+            <span class="legend-item"><span class="dot" style="background:var(--peak-color)"></span>找到峰值 ★</span>
+          </div>
+        </div>
+
+        <div class="stage-wrap">
+          <svg id="mountainSvg" viewBox="0 0 720 250" preserveAspectRatio="xMidYMid meet" role="img" aria-label="寻找峰值山脉地形图"></svg>
+        </div>
+
+        <!-- Decision Comparison -->
+        <div class="decision-grid">
+          <div class="decision-box" id="boxA">
+            <div class="decision-head">
+              <span id="titleA">坡度检测</span>
+              <span class="decision-tag" id="tagA">比较</span>
+            </div>
+            <div class="decision-formula" id="formulaA">-</div>
+          </div>
+          <div class="decision-box" id="boxB">
+            <div class="decision-head">
+              <span id="titleB">区间收缩决策</span>
+              <span class="decision-tag" id="tagB">动作</span>
+            </div>
+            <div class="decision-formula" id="formulaB">-</div>
+          </div>
+        </div>
+
+        <!-- Status Summary -->
+        <div class="plan-summary" id="summaryBar">
+          <span>当前搜索区间：<strong class="mono" id="summaryRange">-</strong></span>
+          <span>峰值结果：<strong class="mono" id="summaryPeak">搜索中...</strong></span>
+        </div>
+
+        <!-- Step Narration -->
+        <div class="narration-box" id="narrationBox">
+          <span class="narration-badge" id="narrationBadge">初始化</span>
+          <span id="narrationText">准备开始寻找峰值。</span>
+        </div>
+
+        <!-- Playback Controls -->
+        <div class="playback-bar">
+          <div class="play-btns">
+            <button type="button" class="btn" id="resetBtn">⏮ 重置</button>
+            <button type="button" class="btn" id="prevBtn">◀ 上一步</button>
+            <button type="button" class="btn btn-primary" id="playBtn">▶ 播放</button>
+            <button type="button" class="btn" id="nextBtn">下一步 ▶</button>
+            <button type="button" class="btn" id="endBtn">跳到末尾 ⏭</button>
+          </div>
+          <div class="speed-wrap">
+            <span>速度</span>
+            <input type="range" id="speedRange" min="1" max="5" step="1" value="3" aria-label="播放速度">
+            <span id="speedLabel" class="mono">1.0x</span>
+          </div>
+        </div>
+        <div class="scrubber-row">
+          <span class="mono" id="stepCounter">步骤 1 / 1</span>
+          <input type="range" id="stepSlider" min="0" max="0" value="0" aria-label="步骤进度条">
+        </div>
+        <div class="kbd-hint">快捷键：<kbd>Space</kbd> 播放/暂停 · <kbd>←</kbd> <kbd>→</kbd> 单步切换 · <kbd>R</kbd> 重置</div>
+      </section>
+
+      <!-- Candidate Strip -->
+      <section class="card strip-card">
+        <div class="card-head">
+          <div class="card-title" id="stripTitle">候选区间与指针状态（含两端虚拟 -∞）</div>
+          <div class="badge-tag" id="stripMeta">比较次数：0</div>
+        </div>
+        <div class="strip-wrap" id="candidateStrip"></div>
+      </section>
+    </div>
+
+    <!-- Right Column: Python Code + Comparison Table -->
+    <div class="col-stack">
+      <section class="card code-card">
+        <div class="code-header">
+          <div class="code-title" id="codeTitle">Python · 你的闭区间二分法</div>
+          <button type="button" class="copy-btn" id="copyCodeBtn">复制代码</button>
+        </div>
+        <div class="code-body" id="codeBody"></div>
+        <div class="code-note" id="codeNote"></div>
+      </section>
+
+      <section class="card compare-card">
+        <div class="card-head">
+          <div class="card-title">各解法在当前输入下的复杂度与实测对比</div>
+        </div>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>解法</th>
+              <th>时间 / 空间</th>
+              <th>相邻比较次数</th>
+              <th>特点</th>
+            </tr>
+          </thead>
+          <tbody id="compareTbody"></tbody>
+        </table>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">已复制到剪贴板</div>
+
+<script>
+(function() {
+  const CODE_TEMPLATES = {
+    closed: {
+      title: 'Python · 你的闭区间二分（爬坡法 · 最优解）',
+      note: '💡 点评：你的写法是这道题最经典、最优雅的 O(log n) 满分答案！既不越界（mid 严格小于 right）又天然兼容 len(nums) == 1。如果用 Python/Java 写大数组时，可习惯性写成 left + (right - left) // 2 防溢出（Python 无溢出）。',
+      lines: [
+        'class Solution:',
+        '    def findPeakElement(self, nums: list[int]) -> int:',
+        '        left = 0',
+        '        right = len(nums) - 1',
+        '        while left < right:',
+        '            mid = (left + right) // 2',
+        '            if nums[mid] < nums[mid + 1]:',
+        '                left = mid + 1',
+        '            else:',
+        '                right = mid',
+        '        return left'
+      ]
+    },
+    open: {
+      title: 'Python · 开区间红蓝二分（万能二分模板）',
+      note: '🎨 红蓝不变量：始终保持 left 为红（一定在某峰值左侧），right 为蓝（可能是峰值或在峰值右侧），待定区域是开区间 (left, right)。当 left + 1 == right 时，right 就是答案！',
+      lines: [
+        'class Solution:',
+        '    def findPeakElement(self, nums: list[int]) -> int:',
+        '        left, right = -1, len(nums) - 1  # 开区间 (-1, n-1)',
+        '        while left + 1 < right:',
+        '            mid = (left + right) // 2',
+        '            if nums[mid] < nums[mid + 1]:',
+        '                left = mid   # 染红：峰一定在 mid 右侧',
+        '            else:',
+        '                right = mid  # 染蓝：mid 可能是峰或在峰右侧',
+        '        return right'
+      ]
+    },
+    linear: {
+      title: 'Python · 线性扫描（O(n) 对照组）',
+      note: '⚠️ 思路最直白：因为左端是 -∞，从左往右找第一个出现下坡的位置 nums[i] > nums[i+1] 即可（若全程上坡则最右端是峰值）。但它不符合题目 O(log n) 进阶要求，用来直观对比二分的折半加速！',
+      lines: [
+        'class Solution:',
+        '    def findPeakElement(self, nums: list[int]) -> int:',
+        '        for i in range(len(nums) - 1):',
+        '            if nums[i] > nums[i + 1]:',
+        '                return i',
+        '        return len(nums) - 1'
+      ]
+    }
+  };
+
+  let nums = [1, 2, 1, 3, 5, 6, 4];
+  let mode = 'closed'; // 'closed' | 'open' | 'linear'
+  let steps = [];
+  let currentStep = 0;
+  let timerId = null;
+  let speedLevel = 3;
+  const SPEED_MS = { 1: 1500, 2: 1050, 3: 780, 4: 460, 5: 240 };
+  const SPEED_TEXT = { 1: '0.5x', 2: '0.75x', 3: '1.0x', 4: '1.7x', 5: '3.0x' };
+
+  function getAllPeaks(arr) {
+    const peaks = new Set();
+    for (let i = 0; i < arr.length; i++) {
+      const lOk = i === 0 || arr[i] > arr[i - 1];
+      const rOk = i === arr.length - 1 || arr[i] > arr[i + 1];
+      if (lOk && rOk) peaks.add(i);
+    }
+    return peaks;
+  }
+
+  // ===== Step Generators =====
+  function generateClosedSteps(arr) {
+    const n = arr.length;
+    const out = [];
+    let left = 0, right = n - 1;
+    let cmpCount = 0;
+
+    if (n === 1) {
+      out.push({
+        left: 0, right: 0, mid: 0, activeL: 0, activeR: 0,
+        slope: 'peak', found: 0, cmpCount: 0,
+        formulaA: '仅 1 个元素，两侧均为 -∞',
+        formulaB: '不进入 while，直接返回 0',
+        activeLines: [3, 4, 5, 11],
+        badge: '★ 单元素即为峰值',
+        tone: 'peak',
+        text: `数组仅有 1 个元素 nums[0] = ${arr[0]}，由于两端视为 -∞，下标 0 直接就是峰值！`
+      });
+      return out;
+    }
+
+    out.push({
+      left, right, mid: -1, activeL: left, activeR: right,
+      slope: 'init', found: -1, cmpCount: 0,
+      formulaA: `初始化闭区间 [0, ${n - 1}]`,
+      formulaB: `共 ${n} 个候选位置，准备二分`,
+      activeLines: [3, 4],
+      badge: '初始化搜索区间',
+      tone: 'normal',
+      text: `设置 left = 0, right = ${n - 1}。因为 nums[-1] 和 nums[${n}] 都是 -∞，区间 [0..${n - 1}] 内必存在至少一个峰值。`
+    });
+
+    while (left < right) {
+      const mid = Math.floor((left + right) / 2);
+      cmpCount++;
+      const isUp = arr[mid] < arr[mid + 1];
+      const prevL = left, prevR = right;
+      let nextL = left, nextR = right;
+      let eliminated = 0;
+
+      if (isUp) {
+        nextL = mid + 1;
+        eliminated = nextL - prevL;
+      } else {
+        nextR = mid;
+        eliminated = prevR - nextR;
+      }
+
+      out.push({
+        left: prevL, right: prevR, mid, activeL: prevL, activeR: prevR,
+        slope: isUp ? 'up' : 'down', found: -1, cmpCount,
+        formulaA: `nums[${mid}](${arr[mid]}) ${isUp ? '<' : '>'} nums[${mid + 1}](${arr[mid + 1]}) → ${isUp ? '↗ 上坡' : '↘ 下坡'}`,
+        formulaB: isUp
+          ? `left = mid + 1 = ${nextL}（淘汰左半 ${eliminated} 个）`
+          : `right = mid = ${nextR}（淘汰右半 ${eliminated} 个）`,
+        activeLines: isUp ? [5, 6, 7, 8] : [5, 6, 9, 10],
+        badge: isUp ? `↗ 上坡：峰值必在右侧 [${nextL}..${prevR}]` : `↘ 下坡：峰值必在左侧 [${prevL}..${nextR}]`,
+        tone: isUp ? 'up' : 'down',
+        text: isUp
+          ? `中点 mid=${mid} (值 ${arr[mid]}) 小于右侧 ${arr[mid + 1]}，处于上坡！往右爬坡必有峰，令 left = ${nextL}，直接排除左半 ${eliminated} 个位置。`
+          : `中点 mid=${mid} (值 ${arr[mid]}) 大于右侧 ${arr[mid + 1]}，处于下坡！mid 自己或左侧必有峰，令 right = ${nextR}，直接排除右半 ${eliminated} 个位置。`
+      });
+
+      left = nextL;
+      right = nextR;
+    }
+
+    out.push({
+      left, right, mid: left, activeL: left, activeR: right,
+      slope: 'peak', found: left, cmpCount,
+      formulaA: `left == right == ${left}，循环结束`,
+      formulaB: `返回峰值下标 ${left}（值 ${arr[left]}）`,
+      activeLines: [5, 11],
+      badge: `★ 收敛命中峰值！下标 ${left} (值 ${arr[left]})`,
+      tone: 'peak',
+      text: `区间收缩到唯一一点 left = right = ${left}，仅比较 ${cmpCount} 次就锁定峰值 nums[${left}] = ${arr[left]}！`
+    });
+
+    return out;
+  }
+
+  function generateOpenSteps(arr) {
+    const n = arr.length;
+    const out = [];
+    let left = -1, right = n - 1;
+    let cmpCount = 0;
+
+    if (n === 1) {
+      out.push({
+        left: -1, right: 0, mid: 0, activeL: 0, activeR: 0,
+        slope: 'peak', found: 0, cmpCount: 0,
+        formulaA: '开区间 (-1, 0) 为空',
+        formulaB: '直接返回蓝色边界 right = 0',
+        activeLines: [3, 4, 10],
+        badge: '★ 单元素即为峰值',
+        tone: 'peak',
+        text: `left = -1, right = 0，满足 left + 1 == right，不进入循环，直接返回 right = 0（值 ${arr[0]}）。`
+      });
+      return out;
+    }
+
+    out.push({
+      left, right, mid: -1, activeL: 0, activeR: n - 1,
+      slope: 'init', found: -1, cmpCount: 0,
+      formulaA: `初始化开区间 (-1, ${n - 1})`,
+      formulaB: `红(left=-1) · 蓝(right=${n - 1})`,
+      activeLines: [3],
+      badge: '初始化红蓝开区间',
+      tone: 'normal',
+      text: `红点 left = -1（峰左侧），蓝点 right = ${n - 1}（可能是峰或在峰右侧，因为右端为 -∞）。循环维护红蓝不变量！`
+    });
+
+    while (left + 1 < right) {
+      const mid = Math.floor((left + right) / 2);
+      cmpCount++;
+      const isUp = arr[mid] < arr[mid + 1];
+      const prevL = left, prevR = right;
+      const nextL = isUp ? mid : left;
+      const nextR = isUp ? right : mid;
+
+      out.push({
+        left: prevL, right: prevR, mid, activeL: prevL + 1, activeR: prevR,
+        slope: isUp ? 'up' : 'down', found: -1, cmpCount,
+        formulaA: `nums[${mid}](${arr[mid]}) ${isUp ? '<' : '>'} nums[${mid + 1}](${arr[mid + 1]}) → ${isUp ? '染红' : '染蓝'}`,
+        formulaB: isUp
+          ? `left = mid = ${nextL}，新开区间 (${nextL}, ${nextR})`
+          : `right = mid = ${nextR}，新开区间 (${nextL}, ${nextR})`,
+        activeLines: isUp ? [4, 5, 6, 7] : [4, 5, 8, 9],
+        badge: isUp ? `🔴 mid=${mid} 染红（上坡，峰在右侧）` : `🔵 mid=${mid} 染蓝（下坡，峰在左含自身）`,
+        tone: isUp ? 'up' : 'down',
+        text: isUp
+          ? `nums[${mid}] < nums[${mid + 1}]，说明 mid=${mid} 一定在峰值左侧（染红），更新 left = ${mid}。`
+          : `nums[${mid}] > nums[${mid + 1}]，说明 mid=${mid} 可能是峰值或在峰值右侧（染蓝），更新 right = ${mid}。`
+      });
+
+      left = nextL;
+      right = nextR;
+    }
+
+    out.push({
+      left, right, mid: right, activeL: right, activeR: right,
+      slope: 'peak', found: right, cmpCount,
+      formulaA: `left(${left}) + 1 == right(${right})，红蓝相邻`,
+      formulaB: `返回首个蓝点 right = ${right}（值 ${arr[right]}）`,
+      activeLines: [4, 10],
+      badge: `★ 红蓝交界命中峰值！下标 ${right} (值 ${arr[right]})`,
+      tone: 'peak',
+      text: `红点 left=${left} 与蓝点 right=${right} 相邻，循环结束！首个蓝点 right=${right}（值 ${arr[right]}）即为峰值（共比较 ${cmpCount} 次）。`
+    });
+
+    return out;
+  }
+
+  function generateLinearSteps(arr) {
+    const n = arr.length;
+    const out = [];
+    let cmpCount = 0;
+
+    if (n === 1) {
+      out.push({
+        left: 0, right: 0, mid: 0, activeL: 0, activeR: 0,
+        slope: 'peak', found: 0, cmpCount: 0,
+        formulaA: '仅 1 个元素',
+        formulaB: '直接返回 0',
+        activeLines: [3, 6],
+        badge: '★ 单元素即为峰值',
+        tone: 'peak',
+        text: `数组长度 1，直接返回下标 0（值 ${arr[0]}）。`
+      });
+      return out;
+    }
+
+    for (let i = 0; i < n - 1; i++) {
+      cmpCount++;
+      const isDown = arr[i] > arr[i + 1];
+      out.push({
+        left: i, right: n - 1, mid: i, activeL: i, activeR: n - 1,
+        slope: isDown ? 'peak' : 'up', found: isDown ? i : -1, cmpCount,
+        formulaA: `nums[${i}](${arr[i]}) ${isDown ? '>' : '<'} nums[${i + 1}](${arr[i + 1]})`,
+        formulaB: isDown ? `首次出现下坡！返回 i = ${i}` : `还在上坡，继续看 i = ${i + 1}`,
+        activeLines: isDown ? [3, 4, 5] : [3, 4],
+        badge: isDown ? `★ 首次下坡！命中峰值 i = ${i}` : `线性检查 i = ${i}（上坡）`,
+        tone: isDown ? 'peak' : 'up',
+        text: isDown
+          ? `扫描到 i=${i}：因为之前一直在上坡且 nums[${i}](${arr[i]}) > nums[${i + 1}](${arr[i + 1]})，下标 ${i} 必是峰值！共比较 ${cmpCount} 次。`
+          : `检查 i=${i}：nums[${i}](${arr[i]}) < nums[${i + 1}](${arr[i + 1]}) 仍在爬坡，逐个向右推进。`
+      });
+      if (isDown) return out;
+    }
+
+    out.push({
+      left: n - 1, right: n - 1, mid: n - 1, activeL: n - 1, activeR: n - 1,
+      slope: 'peak', found: n - 1, cmpCount,
+      formulaA: `全程单调递增至末尾`,
+      formulaB: `右端为 -∞，返回末尾下标 ${n - 1}`,
+      activeLines: [6],
+      badge: `★ 末尾即为峰值！下标 ${n - 1} (值 ${arr[n - 1]})`,
+      tone: 'peak',
+      text: `一路爬坡到最后一个元素 nums[${n - 1}] = ${arr[n - 1]}，右侧视为 -∞，返回 ${n - 1}（共比较 ${cmpCount} 次，最坏 O(n)）。`
+    });
+    return out;
+  }
+
+  function buildSteps() {
+    if (mode === 'closed') return generateClosedSteps(nums);
+    if (mode === 'open') return generateOpenSteps(nums);
+    return generateLinearSteps(nums);
+  }
+
+  // ===== Rendering =====
+  function renderMountain(step) {
+    const svg = document.getElementById('mountainSvg');
+    const n = nums.length;
+    const W = 720, H = 250;
+    const padL = 48, padR = 48, padT = 34, padB = 46;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const baseY = padT + plotH;
+
+    const maxV = Math.max(...nums);
+    const minV = Math.min(...nums);
+    const span = Math.max(1, maxV - minV);
+    // Map array values to upper 72% of plot height so -inf cliff drop is visibly dramatic
+    const py = (v) => padT + ((maxV - v) / span) * (plotH * 0.66) + 8;
+    const px = (i) => n === 1 ? padL + plotW / 2 : padL + (plotW * (i + 1)) / (n + 1);
+    const leftInfX = padL + 2;
+    const rightInfX = W - padR - 2;
+
+    let html = '';
+
+    // Active search interval shaded band
+    if (step.activeL >= 0 && step.activeR >= step.activeL) {
+      const bandX1 = Math.max(padL, px(step.activeL) - (n === 1 ? 36 : plotW / (2 * (n + 1)) * 0.78));
+      const bandX2 = Math.min(W - padR, px(step.activeR) + (n === 1 ? 36 : plotW / (2 * (n + 1)) * 0.78));
+      html += `<rect x="${bandX1}" y="${padT - 8}" width="${Math.max(12, bandX2 - bandX1)}" height="${plotH + 12}" rx="6" fill="rgba(79, 70, 229, 0.08)" stroke="#818cf8" stroke-width="1.3" stroke-dasharray="4 3"/>`;
+    }
+
+    // Ground baseline
+    html += `<line x1="20" y1="${baseY}" x2="${W - 20}" y2="${baseY}" stroke="#cbd5e1" stroke-width="1.5"/>`;
+
+    // Virtual -infinity cliff drop-offs
+    html += `<line x1="${leftInfX}" y1="${baseY}" x2="${px(0)}" y2="${py(nums[0])}" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+    html += `<line x1="${px(n - 1)}" y1="${py(nums[n - 1])}" x2="${rightInfX}" y2="${baseY}" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+    html += `<text x="${leftInfX}" y="${baseY + 18}" text-anchor="middle" font-size="11" font-weight="700" fill="#94a3b8">-∞</text>`;
+    html += `<text x="${rightInfX}" y="${baseY + 18}" text-anchor="middle" font-size="11" font-weight="700" fill="#94a3b8">-∞</text>`;
+
+    // Terrain area fill
+    const areaPts = [`${leftInfX},${baseY}`]
+      .concat(nums.map((v, i) => `${px(i)},${py(v)}`))
+      .concat([`${rightInfX},${baseY}`])
+      .join(' ');
+    html += `<polygon points="${areaPts}" fill="rgba(99, 102, 241, 0.09)"/>`;
+
+    // Mountain ridge segments
+    for (let i = 0; i < n - 1; i++) {
+      const isActiveSeg = i >= step.activeL && i + 1 <= step.activeR;
+      const isSlopeCheck = i === step.mid && (step.slope === 'up' || step.slope === 'down');
+      let stroke = isActiveSeg ? '#4f46e5' : '#cbd5e1';
+      let sw = isActiveSeg ? 2.6 : 1.8;
+      if (isSlopeCheck) {
+        stroke = step.slope === 'up' ? '#059669' : '#e11d48';
+        sw = 3.8;
+      }
+      html += `<line x1="${px(i)}" y1="${py(nums[i])}" x2="${px(i + 1)}" y2="${py(nums[i + 1])}" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round"/>`;
+    }
+
+    // Slope badge between mid and mid+1
+    if (step.mid >= 0 && step.mid < n - 1 && (step.slope === 'up' || step.slope === 'down')) {
+      const mx = (px(step.mid) + px(step.mid + 1)) / 2;
+      const my = Math.min(py(nums[step.mid]), py(nums[step.mid + 1])) - 18;
+      const isUp = step.slope === 'up';
+      const bg = isUp ? '#d1fae5' : '#ffe4e6';
+      const bd = isUp ? '#059669' : '#e11d48';
+      const fg = isUp ? '#047857' : '#be123c';
+      html += `<rect x="${mx - 28}" y="${Math.max(4, my - 11)}" width="56" height="18" rx="9" fill="${bg}" stroke="${bd}" stroke-width="1"/>`;
+      html += `<text x="${mx}" y="${Math.max(16, my + 1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${fg}">${isUp ? '↗ 上坡' : '↘ 下坡'}</text>`;
+    }
+
+    const truePeaks = getAllPeaks(nums);
+
+    // Points & labels
+    for (let i = 0; i < n; i++) {
+      const x = px(i);
+      const y = py(nums[i]);
+      const inRange = i >= step.activeL && i <= step.activeR;
+      const isMid = i === step.mid;
+      const isFound = i === step.found;
+      const isMid1 = step.mid >= 0 && i === step.mid + 1 && (step.slope === 'up' || step.slope === 'down');
+
+      let r = 5;
+      let fill = inRange ? '#4f46e5' : '#cbd5e1';
+      if (isMid1) { fill = '#2563eb'; r = 6; }
+      if (isMid) { fill = '#4f46e5'; r = 7; }
+      if (isFound) { fill = '#d97706'; r = 8; }
+
+      html += `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="#fff" stroke-width="2"/>`;
+
+      // Value label
+      const labelY = Math.max(16, y - 11);
+      html += `<text x="${x}" y="${labelY}" text-anchor="middle" font-size="11.5" font-weight="${isMid || isFound ? '800' : '600'}" fill="${isFound ? '#b45309' : isMid ? '#4338ca' : inRange ? '#1e293b' : '#94a3b8'}" font-family="ui-monospace, monospace">${isFound ? '★' + nums[i] : nums[i]}</text>`;
+
+      // Subtle peak hint when converged
+      if (step.found >= 0 && truePeaks.has(i) && i !== step.found) {
+        html += `<text x="${x}" y="${labelY - 11}" text-anchor="middle" font-size="9.5" fill="#d97706">☆另峰</text>`;
+      }
+
+      // Index below baseline
+      html += `<text x="${x}" y="${baseY + 17}" text-anchor="middle" font-size="11" font-weight="${isMid || isFound ? '800' : '600'}" fill="${isFound ? '#b45309' : isMid ? '#4f46e5' : '#64748b'}" font-family="ui-monospace, monospace">${i}</text>`;
+
+      // Pointer tags
+      const tags = [];
+      if (i === step.left && mode !== 'linear') tags.push('L');
+      if (i === step.right && mode !== 'linear') tags.push('R');
+      if (isMid && step.found < 0) tags.push(mode === 'linear' ? 'i' : 'mid');
+      if (isFound) tags.push('峰值');
+      if (tags.length) {
+        const txt = tags.join('/');
+        const tw = Math.max(24, txt.length * 8 + 10);
+        const bg = isFound ? '#d97706' : isMid ? '#4f46e5' : '#2563eb';
+        html += `<rect x="${x - tw / 2}" y="${baseY + 22}" width="${tw}" height="15" rx="7.5" fill="${bg}"/>`;
+        html += `<text x="${x}" y="${baseY + 33}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">${txt}</text>`;
+      }
+    }
+
+    svg.innerHTML = html;
+  }
+
+  function renderStrip(step) {
+    const strip = document.getElementById('candidateStrip');
+    document.getElementById('stripMeta').textContent = `已比较次数：${step.cmpCount}`;
+    const n = nums.length;
+
+    let html = `<div class="cell is-boundary">
+      <div class="cell-idx">i=-1</div>
+      <div class="cell-val">-∞</div>
+      <div class="cell-role">${mode === 'open' && step.left === -1 ? 'L (红)' : '左悬崖'}</div>
+    </div>`;
+
+    for (let i = 0; i < n; i++) {
+      const inRange = i >= step.activeL && i <= step.activeR;
+      const isMid = i === step.mid;
+      const isFound = i === step.found;
+      const isMid1 = step.mid >= 0 && i === step.mid + 1 && (step.slope === 'up' || step.slope === 'down');
+
+      let cls = inRange ? 'is-active' : 'is-elim';
+      if (isMid1) cls = 'is-mid1';
+      if (isMid) cls = 'is-mid';
+      if (isFound) cls = 'is-peak';
+
+      const roles = [];
+      if (i === step.left && mode !== 'linear') roles.push('L');
+      if (i === step.right && mode !== 'linear') roles.push('R');
+      if (isMid && step.found < 0) roles.push(mode === 'linear' ? 'i' : 'mid');
+      if (isMid1) roles.push(mode === 'linear' ? 'i+1' : 'mid+1');
+      if (isFound) roles.push('★ 峰值');
+
+      html += `<div class="cell ${cls}">
+        <div class="cell-idx">[${i}]</div>
+        <div class="cell-val">${nums[i]}</div>
+        <div class="cell-role">${roles.join(' ')}</div>
+      </div>`;
+    }
+
+    html += `<div class="cell is-boundary">
+      <div class="cell-idx">i=${n}</div>
+      <div class="cell-val">-∞</div>
+      <div class="cell-role">右悬崖</div>
+    </div>`;
+
+    strip.innerHTML = html;
+  }
+
+  function renderCode(step) {
+    const tpl = CODE_TEMPLATES[mode];
+    document.getElementById('codeTitle').textContent = tpl.title;
+    document.getElementById('codeNote').textContent = tpl.note;
+    const activeSet = new Set(step.activeLines || []);
+    document.getElementById('codeBody').innerHTML = tpl.lines.map((line, idx) => {
+      const ln = idx + 1;
+      const escaped = line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return `<div class="code-line ${activeSet.has(ln) ? 'active' : ''}"><span class="line-no">${ln}</span><span>${escaped}</span></div>`;
+    }).join('');
+  }
+
+  function renderComparison() {
+    const cSteps = generateClosedSteps(nums);
+    const oSteps = generateOpenSteps(nums);
+    const lSteps = generateLinearSteps(nums);
+    const cCmp = cSteps[cSteps.length - 1].cmpCount;
+    const oCmp = oSteps[oSteps.length - 1].cmpCount;
+    const lCmp = lSteps[lSteps.length - 1].cmpCount;
+
+    const rows = [
+      { id: 'closed', name: '你的闭区间二分', comp: 'O(log n) / O(1)', cmp: `${cCmp} 次`, note: '简洁经典，满足题目要求' },
+      { id: 'open', name: '开区间红蓝二分', comp: 'O(log n) / O(1)', cmp: `${oCmp} 次`, note: '红蓝不变量，不易写错边界' },
+      { id: 'linear', name: '线性扫描（对照）', comp: 'O(n) / O(1)', cmp: `${lCmp} 次`, note: '最坏需扫完整个数组' }
+    ];
+    document.getElementById('compareTbody').innerHTML = rows.map(r => `
+      <tr class="${r.id === mode ? 'active-row' : ''}">
+        <td>${r.name}</td>
+        <td class="mono">${r.comp}</td>
+        <td class="mono">${r.cmp}</td>
+        <td>${r.note}</td>
+      </tr>
+    `).join('');
+  }
+
+  function renderCurrent() {
+    if (!steps.length) return;
+    const step = steps[currentStep];
+
+    renderMountain(step);
+    renderStrip(step);
+    renderCode(step);
+
+    // Decision boxes
+    const boxA = document.getElementById('boxA');
+    const boxB = document.getElementById('boxB');
+    const cls = step.slope === 'up' ? 'hl-up' : step.slope === 'down' ? 'hl-down' : step.slope === 'peak' ? 'hl-peak' : '';
+    boxA.className = 'decision-box ' + cls;
+    boxB.className = 'decision-box ' + (step.slope === 'peak' ? 'hl-peak' : '');
+    document.getElementById('titleA').textContent = mode === 'linear' ? '相邻元素比较' : '中点坡度检测';
+    document.getElementById('titleB').textContent = mode === 'linear' ? '扫描动作' : '搜索区间收缩';
+    document.getElementById('tagA').textContent = step.slope === 'up' ? '↗ 上坡' : step.slope === 'down' ? '↘ 下坡' : step.slope === 'peak' ? '★ 峰值' : '初始化';
+    document.getElementById('tagB').textContent = step.found >= 0 ? '已完成' : '折半推进';
+    document.getElementById('formulaA').textContent = step.formulaA;
+    document.getElementById('formulaB').textContent = step.formulaB;
+
+    // Summary bar
+    const sumBar = document.getElementById('summaryBar');
+    sumBar.className = 'plan-summary' + (step.found >= 0 ? ' is-found' : '');
+    const rangeStr = mode === 'open'
+      ? `开区间 (${step.left}, ${step.right}) · 候选 [${step.activeL}..${step.activeR}]`
+      : `闭区间 [${step.activeL}..${step.activeR}]（共 ${step.activeR - step.activeL + 1} 个）`;
+    document.getElementById('summaryRange').textContent = rangeStr;
+    document.getElementById('summaryPeak').textContent = step.found >= 0
+      ? `下标 ${step.found}（值 ${nums[step.found]}）`
+      : '搜索收敛中...';
+
+    // Narration
+    const box = document.getElementById('narrationBox');
+    box.className = 'narration-box' + (step.tone === 'up' ? ' is-up' : step.tone === 'down' ? ' is-down' : step.tone === 'peak' ? ' is-peak' : '');
+    document.getElementById('narrationBadge').textContent = step.badge;
+    document.getElementById('narrationText').textContent = step.text;
+
+    // Playback state
+    const slider = document.getElementById('stepSlider');
+    slider.max = Math.max(0, steps.length - 1);
+    slider.value = currentStep;
+    document.getElementById('stepCounter').textContent = `步骤 ${currentStep + 1} / ${steps.length}`;
+    document.getElementById('prevBtn').disabled = currentStep === 0;
+    document.getElementById('nextBtn').disabled = currentStep >= steps.length - 1;
+    document.getElementById('playBtn').textContent = timerId ? '⏸ 暂停' : '▶ 播放';
+  }
+
+  // ===== Playback =====
+  function stopPlay() {
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+    document.getElementById('playBtn').textContent = '▶ 播放';
+  }
+
+  function startPlay() {
+    stopPlay();
+    if (currentStep >= steps.length - 1) currentStep = 0;
+    timerId = setInterval(() => {
+      if (currentStep < steps.length - 1) {
+        currentStep++;
+        renderCurrent();
+      } else {
+        stopPlay();
+      }
+    }, SPEED_MS[speedLevel]);
+    renderCurrent();
+  }
+
+  function rebuildAndReset() {
+    stopPlay();
+    steps = buildSteps();
+    currentStep = 0;
+    renderComparison();
+    renderCurrent();
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+  }
+
+  // ===== Events =====
+  document.getElementById('motivationToggleRow').addEventListener('click', () => {
+    const body = document.getElementById('motivationBody');
+    const btn = document.getElementById('motivationToggleBtn');
+    const hidden = body.classList.toggle('hidden');
+    btn.textContent = hidden ? '展开' : '收起';
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      mode = btn.dataset.mode;
+      rebuildAndReset();
+    });
+  });
+
+  function applyInput(raw) {
+    const err = document.getElementById('inputError');
+    const parts = raw.trim().replace(/[\[\]]/g, '').split(/[\s,，]+/).filter(Boolean);
+    const parsed = parts.map(Number);
+    if (parsed.length < 1 || parsed.length > 14 || parsed.some(x => !Number.isInteger(x) || x < -99 || x > 99)) {
+      err.textContent = '请输入 1 到 14 个 -99~99 之间的整数（用逗号或空格分隔）。';
+      err.classList.add('show');
+      return false;
+    }
+    for (let i = 0; i < parsed.length - 1; i++) {
+      if (parsed[i] === parsed[i + 1]) {
+        err.textContent = `题目约束要求相邻元素严格不等（下标 ${i} 和 ${i + 1} 同为 ${parsed[i]}）。`;
+        err.classList.add('show');
+        return false;
+      }
+    }
+    err.classList.remove('show');
+    nums = parsed;
+    rebuildAndReset();
+    return true;
+  }
+
+  document.getElementById('applyBtn').addEventListener('click', () => {
+    if (applyInput(document.getElementById('arrayInput').value)) {
+      document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+    }
+  });
+
+  document.getElementById('arrayInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('applyBtn').click();
+  });
+
+  document.getElementById('randomBtn').addEventListener('click', () => {
+    const len = Math.floor(Math.random() * 5) + 6; // 6..10
+    const arr = [];
+    for (let i = 0; i < len; i++) {
+      let v;
+      do { v = Math.floor(Math.random() * 15) + 1; } while (i > 0 && v === arr[i - 1]);
+      arr.push(v);
+    }
+    document.getElementById('arrayInput').value = arr.join(', ');
+    document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+    applyInput(arr.join(','));
+  });
+
+  document.querySelectorAll('.preset-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      const preset = chip.dataset.preset;
+      document.getElementById('arrayInput').value = preset.split(',').join(', ');
+      applyInput(preset);
+    });
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    stopPlay();
+    currentStep = 0;
+    renderCurrent();
+  });
+
+  document.getElementById('prevBtn').addEventListener('click', () => {
+    stopPlay();
+    if (currentStep > 0) {
+      currentStep--;
+      renderCurrent();
+    }
+  });
+
+  document.getElementById('nextBtn').addEventListener('click', () => {
+    stopPlay();
+    if (currentStep < steps.length - 1) {
+      currentStep++;
+      renderCurrent();
+    }
+  });
+
+  document.getElementById('endBtn').addEventListener('click', () => {
+    stopPlay();
+    currentStep = Math.max(0, steps.length - 1);
+    renderCurrent();
+  });
+
+  document.getElementById('playBtn').addEventListener('click', () => {
+    if (timerId) stopPlay();
+    else startPlay();
+  });
+
+  document.getElementById('speedRange').addEventListener('input', (e) => {
+    speedLevel = Number(e.target.value);
+    document.getElementById('speedLabel').textContent = SPEED_TEXT[speedLevel];
+    if (timerId) startPlay();
+  });
+
+  document.getElementById('stepSlider').addEventListener('input', (e) => {
+    stopPlay();
+    currentStep = Number(e.target.value);
+    renderCurrent();
+  });
+
+  document.getElementById('copyCodeBtn').addEventListener('click', () => {
+    const code = CODE_TEMPLATES[mode].lines.join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(() => showToast('代码已复制到剪贴板')).catch(() => fallbackCopy(code));
+    } else {
+      fallbackCopy(code);
+    }
+  });
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('代码已复制到剪贴板');
+    } catch (e) {
+      showToast('复制失败，请手动选中复制');
+    }
+    document.body.removeChild(ta);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      document.getElementById('playBtn').click();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      document.getElementById('nextBtn').click();
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      document.getElementById('prevBtn').click();
+    } else if (e.key === 'r' || e.key === 'R') {
+      document.getElementById('resetBtn').click();
+    }
+  });
+
+  rebuildAndReset();
+})();
+</script>
+</body>
+</html>
