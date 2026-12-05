@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeetCode 322 · 零钱兑换 交互式可视化</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-light: #64748b;
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --primary-soft: #eef2ff;
+    --ok-color: #059669;
+    --ok-soft: #d1fae5;
+    --ok-border: #6ee7b7;
+    --err-color: #e11d48;
+    --err-soft: #ffe4e6;
+    --err-border: #fda4af;
+    --warn-color: #d97706;
+    --warn-soft: #fef3c7;
+    --warn-border: #fcd34d;
+    --src-color: #2563eb;
+    --src-soft: #dbeafe;
+    --code-bg: #0f172a;
+    --code-text: #e2e8f0;
+    --code-hl: rgba(56, 189, 248, 0.22);
+    --code-hl-border: #38bdf8;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 16px 16px 32px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .badge-lc {
+    background: var(--primary);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  .header h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .badge-tag {
+    background: var(--surface-2);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  /* Motivation Banner */
+  .motivation-card {
+    background: linear-gradient(135deg, #eef2ff 0%, #fef3c7 100%);
+    border: 1px solid #c7d2fe;
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 14px;
+  }
+
+  .motivation-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .motivation-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #312e81;
+  }
+
+  .motivation-toggle {
+    background: transparent;
+    border: none;
+    color: #4338ca;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+
+  .motivation-toggle:hover {
+    background: rgba(79, 70, 229, 0.08);
+  }
+
+  .motivation-body {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #1e293b;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 10px;
+  }
+
+  .motivation-body.hidden {
+    display: none;
+  }
+
+  .m-item {
+    background: rgba(255, 255, 255, 0.86);
+    border: 1px solid rgba(199, 210, 254, 0.8);
+    border-radius: var(--radius-sm);
+    padding: 8px 11px;
+  }
+
+  .m-item strong {
+    color: #3730a3;
+    display: block;
+    margin-bottom: 2px;
+    font-size: 12.5px;
+  }
+
+  /* Mode Tabs */
+  .tabs-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .tab-btn {
+    flex: 1 1 200px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .tab-btn:hover {
+    border-color: var(--primary);
+    background: #fafaff;
+  }
+
+  .tab-btn.active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.12);
+  }
+
+  .tab-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+    display: block;
+  }
+
+  .tab-desc {
+    font-size: 11.5px;
+    color: var(--text-light);
+    display: block;
+  }
+
+  .tab-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+    background: var(--surface-2);
+    color: var(--text-muted);
+  }
+
+  .tab-btn.active .tab-pill {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  /* Cards & Controls */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .input-bar {
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .input-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .input-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .text-input {
+    padding: 7px 11px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    background: #fff;
+    outline: none;
+  }
+
+  .text-input:focus {
+    border-color: var(--primary);
+  }
+
+  .coins-input {
+    flex: 1 1 160px;
+    min-width: 120px;
+  }
+
+  .amount-input {
+    width: 82px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--surface-2);
+    border-color: #94a3b8;
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+  }
+
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .preset-chip {
+    font-size: 12px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .preset-chip:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  .preset-chip.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  .input-error {
+    font-size: 12px;
+    color: #dc2626;
+    display: none;
+  }
+
+  .input-error.show {
+    display: block;
+  }
+
+  /* Main Grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.05fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  @media (max-width: 960px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .col-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .viz-card {
+    padding: 14px 16px;
+  }
+
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .card-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  /* SVG Stage */
+  .stage-wrap {
+    width: 100%;
+    height: 235px;
+    background: #fcfdff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    padding: 4px;
+  }
+
+  #chartSvg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Decision Cards */
+  .decision-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  @media (max-width: 560px) {
+    .decision-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .decision-box {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    background: var(--surface-2);
+    transition: all 0.16s ease;
+  }
+
+  .decision-box.hl-ok {
+    background: var(--ok-soft);
+    border-color: var(--ok-color);
+  }
+
+  .decision-box.hl-err {
+    background: var(--err-soft);
+    border-color: var(--err-color);
+  }
+
+  .decision-box.hl-warn {
+    background: var(--warn-soft);
+    border-color: var(--warn-color);
+  }
+
+  .decision-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+  }
+
+  .decision-tag {
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.08);
+    color: var(--text);
+  }
+
+  .hl-ok .decision-tag { background: var(--ok-color); color: #fff; }
+  .hl-err .decision-tag { background: var(--err-color); color: #fff; }
+  .hl-warn .decision-tag { background: var(--warn-color); color: #fff; }
+
+  .decision-formula {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  /* Summary Bar */
+  .plan-summary {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--ok-soft);
+    border: 1px solid var(--ok-border);
+    font-size: 12.5px;
+    color: #065f46;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .plan-summary.is-impossible {
+    background: var(--err-soft);
+    border-color: var(--err-border);
+    color: #9f1239;
+  }
+
+  /* Narration */
+  .narration-box {
+    margin-top: 12px;
+    padding: 10px 13px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border-left: 4px solid var(--primary);
+    font-size: 13.5px;
+    color: var(--text);
+    min-height: 54px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .narration-box.is-ok {
+    background: var(--ok-soft);
+    border-left-color: var(--ok-color);
+  }
+
+  .narration-box.is-err {
+    background: var(--err-soft);
+    border-left-color: var(--err-color);
+  }
+
+  .narration-box.is-warn {
+    background: var(--warn-soft);
+    border-left-color: var(--warn-color);
+  }
+
+  .narration-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .narration-box.is-ok .narration-badge { color: #047857; }
+  .narration-box.is-err .narration-badge { color: #be123c; }
+  .narration-box.is-warn .narration-badge { color: #b45309; }
+
+  /* Playback Controls */
+  .playback-bar {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .play-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .speed-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .speed-wrap input[type="range"] {
+    width: 82px;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  .scrubber-row {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .scrubber-row input[type="range"] {
+    flex: 1;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  .kbd-hint {
+    font-size: 11.5px;
+    color: var(--text-light);
+    margin-top: 6px;
+  }
+
+  kbd {
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+  }
+
+  /* State Strip Card */
+  .strip-card {
+    padding: 14px 16px;
+  }
+
+  .strip-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .cell {
+    min-width: 52px;
+    flex: 1 1 52px;
+    max-width: 78px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 5px 4px;
+    text-align: center;
+    background: var(--surface-2);
+    transition: all 0.16s;
+  }
+
+  .cell.is-cur {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.18);
+  }
+
+  .cell.is-src {
+    background: var(--src-soft);
+    border-color: #60a5fa;
+  }
+
+  .cell.is-ok {
+    background: var(--ok-soft);
+    border-color: var(--ok-border);
+  }
+
+  .cell.is-inf {
+    background: #f8fafc;
+    border: 1.5px dashed #cbd5e1;
+    color: #94a3b8;
+  }
+
+  .cell-idx {
+    font-size: 10px;
+    color: var(--text-light);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  .cell-val {
+    font-size: 15px;
+    font-weight: 800;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--text);
+    margin: 2px 0;
+  }
+
+  .cell.is-inf .cell-val { color: #94a3b8; }
+
+  .cell-role {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    min-height: 14px;
+  }
+
+  .cell.is-cur .cell-role { color: var(--primary); }
+  .cell.is-src .cell-role { color: #1d4ed8; }
+  .cell.is-ok .cell-role { color: #047857; }
+
+  /* Code Panel */
+  .code-card {
+    overflow: hidden;
+  }
+
+  .code-header {
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .code-title {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .copy-btn {
+    background: rgba(255, 255, 255, 0.1);
+    color: #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .copy-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .code-body {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 10px 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.8px;
+    line-height: 1.6;
+    overflow-x: auto;
+  }
+
+  .code-line {
+    display: flex;
+    padding: 1px 12px 1px 8px;
+    border-left: 3px solid transparent;
+    white-space: pre-wrap;
+    word-break: break-word;
+    transition: background 0.15s;
+  }
+
+  .code-line.active {
+    background: var(--code-hl);
+    border-left-color: var(--code-hl-border);
+  }
+
+  .line-no {
+    width: 24px;
+    color: #64748b;
+    user-select: none;
+    text-align: right;
+    margin-right: 12px;
+    flex-shrink: 0;
+  }
+
+  .code-note {
+    padding: 10px 14px;
+    background: #fffbeb;
+    border-top: 1px solid #fde68a;
+    font-size: 12.5px;
+    color: #78350f;
+  }
+
+  /* Comparison Table */
+  .compare-card {
+    padding: 14px 16px;
+  }
+
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin-top: 8px;
+  }
+
+  .compare-table th,
+  .compare-table td {
+    padding: 8px 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .compare-table th {
+    color: var(--text-light);
+    font-weight: 600;
+    font-size: 11.5px;
+    background: var(--surface-2);
+  }
+
+  .compare-table tr.active-row {
+    background: var(--primary-soft);
+    font-weight: 600;
+  }
+
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #0f172a;
+    color: #fff;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 100;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Header -->
+  <header class="header">
+    <div class="title-group">
+      <span class="badge-lc">LeetCode 322</span>
+      <h1>零钱兑换 · 交互式动态规划与 BFS 可视化</h1>
+      <span class="badge-tag">完全背包 DP / 外层硬币优化 / BFS 最短路</span>
+    </div>
+    <div class="badge-tag">支持单文件离线本地运行</div>
+  </header>
+
+  <!-- Core Motivation -->
+  <section class="motivation-card">
+    <div class="motivation-top" id="motivationToggleRow">
+      <div class="motivation-title">💡 核心动机：为什么不能「每次优先挑最大面额」？DP 和 BFS 各有什么优势？</div>
+      <button type="button" class="motivation-toggle" id="motivationToggleBtn">收起</button>
+    </div>
+    <div class="motivation-body" id="motivationBody">
+      <div class="m-item">
+        <strong>1. 贪心反例：大面额未必最优</strong>
+        当 <code>coins = [1, 3, 4], amount = 6</code> 时，贪心先拿 4 再拿两个 1 共需 <b>3 枚</b>，而最优解是 <code>3 + 3</code> 只需 <b>2 枚</b>！因此必须考察所有可能的最后一枚硬币。
+      </div>
+      <div class="m-item">
+        <strong>2. 完全背包 DP（你的解法 + 循环顺序优化）</strong>
+        <code>dp[x]</code> 代表凑出金额 <code>x</code> 的最少硬币数，初始化为哨兵 <code>amount + 1</code>（表示 ∞）。把循环改成「外层硬币、内层 <code>range(c, amount+1)</code>」还能省掉 <code>if x - c &gt;= 0</code> 分支并提升缓存命中率！
+      </div>
+      <div class="m-item">
+        <strong>3. BFS 最短路视角（提前终止神器）</strong>
+        把金额看作图节点，加一枚硬币视为权为 1 的边。BFS 按「硬币枚数」逐层扩散，<b>第一次触达 amount 时立刻返回</b>，无需填满整张表！
+      </div>
+    </div>
+  </section>
+
+  <!-- Mode Tabs -->
+  <nav class="tabs-bar" aria-label="算法模式切换">
+    <button type="button" class="tab-btn active" data-mode="dp_amt">
+      <div>
+        <span class="tab-name">解法一：你的完全背包 DP（外层金额）</span>
+        <span class="tab-desc">按金额 1..amount 顺序填表，枚举最后一枚硬币</span>
+      </div>
+      <span class="tab-pill">O(S·n)</span>
+    </button>
+    <button type="button" class="tab-btn" data-mode="dp_coin">
+      <div>
+        <span class="tab-name">解法二：外层硬币 DP（无分支剪枝）</span>
+        <span class="tab-desc">for c in coins: range(c, amount+1)，标准完全背包</span>
+      </div>
+      <span class="tab-pill">更少迭代</span>
+    </button>
+    <button type="button" class="tab-btn" data-mode="bfs">
+      <div>
+        <span class="tab-name">解法三：BFS 最短路（按枚数扩散）</span>
+        <span class="tab-desc">首次触达 amount 立刻提前返回，免填整表</span>
+      </div>
+      <span class="tab-pill">提前终止</span>
+    </button>
+  </nav>
+
+  <!-- Input & Presets -->
+  <section class="card input-bar">
+    <div class="input-row">
+      <label class="input-label" for="coinsInput">硬币 coins =</label>
+      <input type="text" id="coinsInput" class="text-input coins-input" value="1, 2, 5" aria-label="硬币面额数组">
+      <label class="input-label" for="amountInput">金额 amount =</label>
+      <input type="number" id="amountInput" class="text-input amount-input" value="11" min="0" max="20" aria-label="目标金额">
+      <button type="button" class="btn btn-primary" id="applyBtn">应用输入</button>
+      <button type="button" class="btn" id="randomBtn">随机生成</button>
+    </div>
+    <div class="input-error" id="inputError"></div>
+    <div class="preset-row">
+      <span class="input-label">预设用例：</span>
+      <button type="button" class="preset-chip active" data-coins="1,2,5" data-amount="11">经典示例 (3)</button>
+      <button type="button" class="preset-chip" data-coins="1,3,4" data-amount="6">贪心反例 (2)</button>
+      <button type="button" class="preset-chip" data-coins="2" data-amount="3">无法凑出 (-1)</button>
+      <button type="button" class="preset-chip" data-coins="1,5,7" data-amount="12">BFS 秒杀 (2)</button>
+      <button type="button" class="preset-chip" data-coins="2,5,10" data-amount="17">多面额组合 (3)</button>
+      <button type="button" class="preset-chip" data-coins="1,2,5" data-amount="0">零金额边界 (0)</button>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <div class="main-grid">
+    <!-- Left Column: Visual Stage + Decision + State Strip -->
+    <div class="col-stack">
+      <section class="card viz-card">
+        <div class="card-head">
+          <div class="card-title" id="vizTitle">金额数轴状态转移演示（弧线 = 加上 1 枚硬币 c）</div>
+          <div class="legend" id="vizLegend"></div>
+        </div>
+
+        <div class="stage-wrap">
+          <svg id="chartSvg" viewBox="0 0 720 230" preserveAspectRatio="xMidYMid meet" role="img" aria-label="零钱兑换状态转移图"></svg>
+        </div>
+
+        <!-- Decision Comparison -->
+        <div class="decision-grid">
+          <div class="decision-box" id="boxA">
+            <div class="decision-head">
+              <span id="titleA">转移来源检查</span>
+              <span class="decision-tag" id="tagA">来源</span>
+            </div>
+            <div class="decision-formula" id="formulaA">-</div>
+          </div>
+          <div class="decision-box" id="boxB">
+            <div class="decision-head">
+              <span id="titleB">最少枚数更新</span>
+              <span class="decision-tag" id="tagB">决策</span>
+            </div>
+            <div class="decision-formula" id="formulaB">-</div>
+          </div>
+        </div>
+
+        <!-- Optimal Plan Summary -->
+        <div class="plan-summary" id="summaryBar">
+          <span>目标金额 <strong class="mono" id="summaryAmt">11</strong> 最少枚数：<strong class="mono" id="summaryAns">-</strong></span>
+          <span>具体硬币组合：<strong class="mono" id="summaryCombo">-</strong></span>
+        </div>
+
+        <!-- Step Narration -->
+        <div class="narration-box" id="narrationBox">
+          <span class="narration-badge" id="narrationBadge">初始化</span>
+          <span id="narrationText">准备开始执行。</span>
+        </div>
+
+        <!-- Playback Controls -->
+        <div class="playback-bar">
+          <div class="play-btns">
+            <button type="button" class="btn" id="resetBtn">⏮ 重置</button>
+            <button type="button" class="btn" id="prevBtn">◀ 上一步</button>
+            <button type="button" class="btn btn-primary" id="playBtn">▶ 播放</button>
+            <button type="button" class="btn" id="nextBtn">下一步 ▶</button>
+            <button type="button" class="btn" id="endBtn">跳到末尾 ⏭</button>
+          </div>
+          <div class="speed-wrap">
+            <span>速度</span>
+            <input type="range" id="speedRange" min="1" max="5" step="1" value="3" aria-label="播放速度">
+            <span id="speedLabel" class="mono">1.0x</span>
+          </div>
+        </div>
+        <div class="scrubber-row">
+          <span class="mono" id="stepCounter">步骤 1 / 1</span>
+          <input type="range" id="stepSlider" min="0" max="0" value="0" aria-label="步骤进度条">
+        </div>
+        <div class="kbd-hint">快捷键：<kbd>Space</kbd> 播放/暂停 · <kbd>←</kbd> <kbd>→</kbd> 单步切换 · <kbd>R</kbd> 重置</div>
+      </section>
+
+      <!-- State Strip -->
+      <section class="card strip-card">
+        <div class="card-head">
+          <div class="card-title" id="stripTitle">DP 状态表 dp[0..amount]（∞ 表示暂不可达）</div>
+          <div class="badge-tag" id="stripMeta">转移检查：0 次</div>
+        </div>
+        <div class="strip-wrap" id="stateStrip"></div>
+      </section>
+    </div>
+
+    <!-- Right Column: Python Code + Comparison Table -->
+    <div class="col-stack">
+      <section class="card code-card">
+        <div class="code-header">
+          <div class="code-title" id="codeTitle">Python · 你的完全背包 DP 解法</div>
+          <button type="button" class="copy-btn" id="copyCodeBtn">复制代码</button>
+        </div>
+        <div class="code-body" id="codeBody"></div>
+        <div class="code-note" id="codeNote"></div>
+      </section>
+
+      <section class="card compare-card">
+        <div class="card-head">
+          <div class="card-title">各解法在当前输入下的复杂度与实测对比</div>
+        </div>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>解法</th>
+              <th>时间 / 空间</th>
+              <th>内层操作次数</th>
+              <th>当前结果</th>
+            </tr>
+          </thead>
+          <tbody id="compareTbody"></tbody>
+        </table>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">已复制到剪贴板</div>
+
+<script>
+(function() {
+  const CODE_TEMPLATES = {
+    dp_amt: {
+      title: 'Python · 你的完全背包 DP（外层金额 · 内层硬币）',
+      note: '✅ 点评：你的写法非常标准满分！用 amount + 1 当作无穷大哨兵干净利落，amount = 0 也天然返回 0。若想在 Python 中再提一点速，可以看看解法二（去掉内层 if 判断）或解法三（BFS 提前终止）。',
+      lines: [
+        'class Solution:',
+        '    def coinChange(self, coins: list[int], amount: int) -> int:',
+        '        dp = [amount + 1] * (amount + 1)',
+        '        dp[0] = 0',
+        '        for x in range(1, amount + 1):',
+        '            for c in coins:',
+        '                if x - c >= 0:',
+        '                    dp[x] = min(dp[x], dp[x - c] + 1)',
+        '        return -1 if dp[amount] == amount + 1 else dp[amount]'
+      ]
+    },
+    dp_coin: {
+      title: 'Python · 外层硬币完全背包（无分支剪枝版）',
+      note: '⚡ 工程优化：把硬币放外层，内层直接 range(c, amount + 1)，天然满足 x >= c 省去每次 if 判断；而且顺序遍历金额天然代表「同一种硬币可无限重复选」（倒序则是 0-1 背包）！',
+      lines: [
+        'class Solution:',
+        '    def coinChange(self, coins: list[int], amount: int) -> int:',
+        '        INF = amount + 1',
+        '        dp = [INF] * (amount + 1)',
+        '        dp[0] = 0',
+        '        for c in coins:',
+        '            for x in range(c, amount + 1):',
+        '                if dp[x - c] + 1 < dp[x]:',
+        '                    dp[x] = dp[x - c] + 1',
+        '        return -1 if dp[amount] == INF else dp[amount]'
+      ]
+    },
+    bfs: {
+      title: 'Python · BFS 最短路（按硬币枚数逐层扩展）',
+      note: '🚀 最短路直觉：把 0..amount 看作无权图，每步 +c 耗费 1 枚硬币。BFS 第 k 层就是用 k 枚硬币能到达的所有新金额；首次到达 amount 立刻 return，遇到大面额快速凑齐时比填整表快得多！',
+      lines: [
+        'from collections import deque',
+        '',
+        'class Solution:',
+        '    def coinChange(self, coins: list[int], amount: int) -> int:',
+        '        if amount == 0: return 0',
+        '        q = deque([(0, 0)])  # (当前金额, 已用硬币数)',
+        '        visited = {0}',
+        '        while q:',
+        '            u, step = q.popleft()',
+        '            for c in coins:',
+        '                nxt = u + c',
+        '                if nxt == amount: return step + 1',
+        '                if nxt < amount and nxt not in visited:',
+        '                    visited.add(nxt)',
+        '                    q.append((nxt, step + 1))',
+        '        return -1'
+      ]
+    }
+  };
+
+  let coins = [1, 2, 5];
+  let amount = 11;
+  let mode = 'dp_amt'; // 'dp_amt' | 'dp_coin' | 'bfs'
+  let steps = [];
+  let currentStep = 0;
+  let timerId = null;
+  let speedLevel = 3;
+  const SPEED_MS = { 1: 1450, 2: 1000, 3: 720, 4: 400, 5: 190 };
+  const SPEED_TEXT = { 1: '0.5x', 2: '0.75x', 3: '1.0x', 4: '1.7x', 5: '3.0x' };
+
+  function reconstructCombo(prevCoin, target) {
+    if (target === 0) return [];
+    if (prevCoin[target] === -1) return null;
+    const res = [];
+    let cur = target;
+    while (cur > 0 && prevCoin[cur] !== -1) {
+      res.push(prevCoin[cur]);
+      cur -= prevCoin[cur];
+    }
+    return cur === 0 ? res : null;
+  }
+
+  function runNaiveGreedy(cs, amt) {
+    const sorted = [...cs].sort((a, b) => b - a);
+    let rem = amt, cnt = 0;
+    for (const c of sorted) {
+      if (rem >= c) {
+        const take = Math.floor(rem / c);
+        cnt += take;
+        rem -= take * c;
+      }
+    }
+    return rem === 0 ? cnt : -1;
+  }
+
+  // ===== Step Generators =====
+  function generateDpAmtSteps(cs, amt) {
+    const INF = amt + 1;
+    const dp = new Array(amt + 1).fill(INF);
+    const prevCoin = new Array(amt + 1).fill(-1);
+    dp[0] = 0;
+    const out = [];
+    let ops = 0;
+
+    out.push({
+      x: 0, src: -1, coin: -1, dp: [...dp], prevCoin: [...prevCoin],
+      improved: false, finished: amt === 0, ops: 0,
+      formulaA: 'dp[0] = 0，其余初始化为 ∞ (' + INF + ')',
+      formulaB: amt === 0 ? '目标金额为 0 → 直接返回 0' : '开始按金额 x = 1..' + amt + ' 填表',
+      activeLines: amt === 0 ? [3, 4, 9] : [3, 4],
+      badge: amt === 0 ? '🎉 边界：amount = 0 → 0 枚' : '初始化 DP 数组',
+      tone: amt === 0 ? 'ok' : 'normal',
+      text: amt === 0
+        ? '目标金额为 0，不需要任何硬币，直接返回 0。'
+        : `申请长度 ${amt + 1} 的 dp 数组并设为哨兵 ∞=${INF}，设 dp[0] = 0（凑出 0 元需要 0 枚硬币）。`
+    });
+    if (amt === 0) return out;
+
+    for (let x = 1; x <= amt; x++) {
+      for (const c of cs) {
+        ops++;
+        const src = x - c;
+        if (src < 0) continue; // skip negative out-of-bounds steps to keep playback crisp while still counting ops
+        const oldVal = dp[x];
+        const cand = dp[src] + 1;
+        const reachable = dp[src] < INF;
+        const improved = reachable && cand < oldVal;
+        if (improved) {
+          dp[x] = cand;
+          prevCoin[x] = c;
+        }
+        out.push({
+          x, src, coin: c, dp: [...dp], prevCoin: [...prevCoin],
+          improved, finished: false, ops,
+          formulaA: reachable
+            ? `dp[${src}](${dp[src]}) + 1 枚(面额 ${c}) = ${cand}`
+            : `dp[${src}] = ∞（金额 ${src} 暂不可达）`,
+          formulaB: improved
+            ? `更优！dp[${x}]: ${oldVal >= INF ? '∞' : oldVal} → ${dp[x]}`
+            : `保持 dp[${x}] = ${oldVal >= INF ? '∞' : oldVal}`,
+          activeLines: improved ? [5, 6, 7, 8] : [5, 6, 7],
+          badge: improved ? `✨ 凑出 ${x} 元更新为 ${dp[x]} 枚（用 +${c}）` : `尝试硬币 ${c} 凑 ${x} 元（未更优）`,
+          tone: improved ? 'ok' : 'normal',
+          text: improved
+            ? `从金额 ${src}（${dp[src]} 枚）加 1 枚面额 ${c} 得到 ${x} 元，总枚数 ${cand} 优于旧值 ${oldVal >= INF ? '∞' : oldVal}，更新 dp[${x}] = ${dp[x]}！`
+            : reachable
+              ? `从金额 ${src} 加 1 枚 ${c} 需要 ${cand} 枚，不如已有方案 dp[${x}]=${oldVal >= INF ? '∞' : oldVal}。`
+              : `前置金额 ${src} 当前不可达（∞），无法通过加硬币 ${c} 到达 ${x}。`
+        });
+      }
+    }
+
+    const ans = dp[amt] >= INF ? -1 : dp[amt];
+    out.push({
+      x: amt, src: -1, coin: -1, dp: [...dp], prevCoin: [...prevCoin],
+      improved: false, finished: true, ops,
+      formulaA: `填表完毕，总内层检查 ${ops} 次`,
+      formulaB: ans === -1 ? 'dp[amount] 仍为 ∞ → 返回 -1' : `return dp[${amt}] = ${ans}`,
+      activeLines: [9],
+      badge: ans === -1 ? '❌ 无法凑出 · 返回 -1' : `🎉 完成！最少需要 ${ans} 枚硬币`,
+      tone: ans === -1 ? 'err' : 'ok',
+      text: ans === -1
+        ? `dp[${amt}] 仍为哨兵 ∞，说明硬币 [${cs.join(', ')}] 无法凑出 ${amt} 元，返回 -1。`
+        : `填表结束，凑出 ${amt} 元最少需要 ${ans} 枚硬币（组合：${reconstructCombo(prevCoin, amt).join(' + ')} = ${amt}）。`
+    });
+    return out;
+  }
+
+  function generateDpCoinSteps(cs, amt) {
+    const INF = amt + 1;
+    const dp = new Array(amt + 1).fill(INF);
+    const prevCoin = new Array(amt + 1).fill(-1);
+    dp[0] = 0;
+    const out = [];
+    let ops = 0;
+
+    out.push({
+      x: 0, src: -1, coin: -1, dp: [...dp], prevCoin: [...prevCoin],
+      improved: false, finished: amt === 0, ops: 0,
+      formulaA: 'dp[0] = 0，其余初始化为 ∞',
+      formulaB: amt === 0 ? '直接返回 0' : '逐枚引入硬币，内层直接从 c 开始',
+      activeLines: amt === 0 ? [3, 4, 5, 10] : [3, 4, 5],
+      badge: amt === 0 ? '🎉 amount = 0 → 0 枚' : '初始化完全背包 DP',
+      tone: amt === 0 ? 'ok' : 'normal',
+      text: amt === 0
+        ? '目标金额为 0，直接返回 0。'
+        : `外层逐个考虑硬币 [${cs.join(', ')}]，内层从 x = c 顺序扫到 ${amt}，无需 if x - c >= 0 判断！`
+    });
+    if (amt === 0) return out;
+
+    for (const c of cs) {
+      for (let x = c; x <= amt; x++) {
+        ops++;
+        const src = x - c;
+        const oldVal = dp[x];
+        const cand = dp[src] + 1;
+        const reachable = dp[src] < INF;
+        const improved = reachable && cand < oldVal;
+        if (improved) {
+          dp[x] = cand;
+          prevCoin[x] = c;
+        }
+        out.push({
+          x, src, coin: c, dp: [...dp], prevCoin: [...prevCoin],
+          improved, finished: false, ops,
+          formulaA: `当前硬币 c=${c}：dp[${src}](${reachable ? dp[src] : '∞'}) + 1`,
+          formulaB: improved
+            ? `刷新 dp[${x}]: ${oldVal >= INF ? '∞' : oldVal} → ${dp[x]}`
+            : `保持 dp[${x}] = ${oldVal >= INF ? '∞' : oldVal}`,
+          activeLines: improved ? [6, 7, 8, 9] : [6, 7, 8],
+          badge: improved ? `✨ 引入硬币 ${c}：dp[${x}] → ${dp[x]}` : `硬币 ${c} 扫描 x=${x}（未更优）`,
+          tone: improved ? 'ok' : 'normal',
+          text: improved
+            ? `用硬币 ${c} 从 ${src} 顺推到 ${x}，枚数从 ${oldVal >= INF ? '∞' : oldVal} 降至 ${dp[x]}（顺序遍历允许重复使用硬币 ${c}）！`
+            : `考虑用硬币 ${c} 转移到金额 ${x}，未优于当前 dp[${x}]=${oldVal >= INF ? '∞' : oldVal}。`
+        });
+      }
+    }
+
+    const ans = dp[amt] >= INF ? -1 : dp[amt];
+    out.push({
+      x: amt, src: -1, coin: -1, dp: [...dp], prevCoin: [...prevCoin],
+      improved: false, finished: true, ops,
+      formulaA: `无分支循环完毕，仅 ${ops} 次迭代`,
+      formulaB: ans === -1 ? 'dp[amount] == ∞ → 返回 -1' : `return dp[${amt}] = ${ans}`,
+      activeLines: [10],
+      badge: ans === -1 ? '❌ 无法凑出 · 返回 -1' : `🎉 完成！最少需要 ${ans} 枚硬币`,
+      tone: ans === -1 ? 'err' : 'ok',
+      text: ans === -1
+        ? `遍历完所有硬币后 dp[${amt}] 仍为 ∞，返回 -1。`
+        : `完成！外层硬币循环共执行 ${ops} 次无分支转移，最少需要 ${ans} 枚硬币。`
+    });
+    return out;
+  }
+
+  function generateBfsSteps(cs, amt) {
+    const INF = amt + 1;
+    const dist = new Array(amt + 1).fill(INF);
+    const prevCoin = new Array(amt + 1).fill(-1);
+    dist[0] = 0;
+    const out = [];
+    let ops = 0;
+
+    if (amt === 0) {
+      out.push({
+        x: 0, src: -1, coin: -1, dp: [...dist], prevCoin: [...prevCoin],
+        layer: 0, improved: false, finished: true, ops: 0,
+        formulaA: 'amount == 0',
+        formulaB: '起点即终点，返回 0',
+        activeLines: [5],
+        badge: '🎉 amount = 0 → 0 枚',
+        tone: 'ok',
+        text: '目标金额为 0，直接返回 0。'
+      });
+      return out;
+    }
+
+    const q = [[0, 0]];
+    const visited = new Set([0]);
+    out.push({
+      x: 0, src: -1, coin: -1, dp: [...dist], prevCoin: [...prevCoin],
+      layer: 0, improved: false, finished: false, ops: 0,
+      formulaA: '起点入队：(金额 0, 0 枚硬币)',
+      formulaB: '按硬币枚数逐层 BFS 扩散',
+      activeLines: [6, 7],
+      badge: '第 0 层：起点 0 入队',
+      tone: 'normal',
+      text: `BFS 从金额 0 出发，每加一枚硬币深度 +1。第一次碰到金额 ${amt} 的步数一定是最少硬币数！`
+    });
+
+    while (q.length > 0) {
+      const [u, step] = q.shift();
+      for (const c of cs) {
+        ops++;
+        const nxt = u + c;
+        if (nxt === amt) {
+          dist[amt] = step + 1;
+          prevCoin[amt] = c;
+          out.push({
+            x: amt, src: u, coin: c, dp: [...dist], prevCoin: [...prevCoin],
+            layer: step + 1, improved: true, finished: true, ops,
+            formulaA: `从 ${u}（${step} 枚）+ 硬币 ${c} = 命中 ${amt}！`,
+            formulaB: `⚡ 提前终止！直接返回 ${step + 1}（仅 ${ops} 次扩展）`,
+            activeLines: [9, 10, 11, 12],
+            badge: `🚀 BFS 第 ${step + 1} 层首次命中 ${amt}！`,
+            tone: 'ok',
+            text: `在第 ${step + 1} 层从金额 ${u} 加硬币 ${c} 首次到达目标 ${amt}！BFS 保证这就是最少硬币数 ${step + 1}，立刻提前结束！`
+          });
+          return out;
+        }
+        if (nxt < amt && !visited.has(nxt)) {
+          visited.add(nxt);
+          dist[nxt] = step + 1;
+          prevCoin[nxt] = c;
+          q.push([nxt, step + 1]);
+          out.push({
+            x: nxt, src: u, coin: c, dp: [...dist], prevCoin: [...prevCoin],
+            layer: step + 1, improved: true, finished: false, ops,
+            formulaA: `出队 ${u}（第 ${step} 层）+ 硬币 ${c} → 新节点 ${nxt}`,
+            formulaB: `记录 dist[${nxt}] = ${step + 1} 并入队`,
+            activeLines: [9, 10, 11, 13, 14, 15],
+            badge: `🌊 第 ${step + 1} 层扩展：首次到达 ${nxt} 元`,
+            tone: 'warn',
+            text: `从第 ${step} 层节点 ${u} 加上硬币 ${c}，首次到达金额 ${nxt}（需要 ${step + 1} 枚），标记已访问并入队。`
+          });
+        }
+      }
+    }
+
+    out.push({
+      x: amt, src: -1, coin: -1, dp: [...dist], prevCoin: [...prevCoin],
+      layer: -1, improved: false, finished: true, ops,
+      formulaA: `队列已空，未触达 ${amt}`,
+      formulaB: 'return -1',
+      activeLines: [16],
+      badge: '❌ 队列耗尽 · 无法凑出 (-1)',
+      tone: 'err',
+      text: `所有可达金额均已扩展完毕，仍未到达 ${amt}，返回 -1。`
+    });
+    return out;
+  }
+
+  function buildSteps() {
+    if (mode === 'dp_amt') return generateDpAmtSteps(coins, amount);
+    if (mode === 'dp_coin') return generateDpCoinSteps(coins, amount);
+    return generateBfsSteps(coins, amount);
+  }
+
+  // ===== Rendering =====
+  function renderChart(step) {
+    const svg = document.getElementById('chartSvg');
+    const n = amount + 1;
+    const INF = amount + 1;
+    const W = 720, H = 230;
+    const padL = 28, padR = 20, padT = 56, padB = 40;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const baseY = padT + plotH;
+
+    const slotW = plotW / n;
+    const barW = Math.min(34, Math.max(10, slotW * 0.54));
+    const cx = (k) => padL + slotW * (k + 0.5);
+
+    const finiteVals = step.dp.filter(v => v < INF);
+    const maxD = Math.max(2, ...finiteVals);
+    const barH = (v) => v >= INF ? 12 : Math.max(16, (v / maxD) * (plotH - 14) + 14);
+
+    // Optimal path nodes when finished and reachable
+    const pathSet = new Set();
+    if (step.finished && step.dp[amount] < INF) {
+      let cur = amount;
+      pathSet.add(cur);
+      while (cur > 0 && step.prevCoin[cur] !== -1) {
+        cur -= step.prevCoin[cur];
+        pathSet.add(cur);
+      }
+    }
+
+    let html = '';
+
+    // Baseline
+    html += `<line x1="${padL - 8}" y1="${baseY}" x2="${W - padR + 8}" y2="${baseY}" stroke="#cbd5e1" stroke-width="1.5"/>`;
+
+    // Transition arc from src to x
+    if (step.src >= 0 && step.x >= 0) {
+      const x1 = cx(step.src);
+      const y1 = baseY - barH(step.dp[step.src]) - 18;
+      const x2 = cx(step.x);
+      const y2 = baseY - barH(step.dp[step.x]) - 18;
+      const midX = (x1 + x2) / 2;
+      const arcTop = Math.max(18, Math.min(y1, y2) - 32);
+      const arcColor = step.improved ? '#059669' : '#94a3b8';
+      html += `<path d="M ${x1} ${y1} Q ${midX} ${arcTop} ${x2} ${y2}" fill="none" stroke="${arcColor}" stroke-width="${step.improved ? 2.8 : 1.8}" stroke-dasharray="${step.improved ? '' : '4 3'}"/>`;
+      html += `<rect x="${midX - 24}" y="${Math.max(4, arcTop - 13)}" width="48" height="17" rx="8.5" fill="${step.improved ? '#d1fae5' : '#f1f5f9'}" stroke="${arcColor}" stroke-width="1"/>`;
+      html += `<text x="${midX}" y="${Math.max(16, arcTop - 1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${step.improved ? '#047857' : '#475569'}">+${step.coin}</text>`;
+    }
+
+    // Bars for each amount 0..amount
+    for (let k = 0; k < n; k++) {
+      const val = step.dp[k];
+      const isInf = val >= INF;
+      const bh = barH(val);
+      const x = cx(k) - barW / 2;
+      const y = baseY - bh;
+      const isX = k === step.x;
+      const isSrc = k === step.src;
+      const inPath = pathSet.has(k);
+
+      let fill = isInf ? '#e2e8f0' : '#64748b';
+      let opacity = isInf ? 0.65 : 0.78;
+      if (inPath) { fill = '#10b981'; opacity = 0.92; }
+      if (isSrc) { fill = '#2563eb'; opacity = 0.95; }
+      if (isX) { fill = step.improved ? '#059669' : '#4f46e5'; opacity = 1; }
+
+      html += `<rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="3" fill="${fill}" opacity="${opacity}" ${isInf ? 'stroke="#cbd5e1" stroke-dasharray="3 2"' : ''}/>`;
+
+      // Value text
+      html += `<text x="${cx(k)}" y="${Math.max(18, y - 5)}" text-anchor="middle" font-size="${n > 15 ? 10 : 11}" font-weight="${isX || isSrc ? '800' : '600'}" fill="${isInf ? '#94a3b8' : isX ? '#4338ca' : '#1e293b'}" font-family="ui-monospace, monospace">${isInf ? '∞' : val}</text>`;
+
+      // Amount index
+      html += `<text x="${cx(k)}" y="${baseY + 15}" text-anchor="middle" font-size="${n > 15 ? 9.5 : 10.5}" font-weight="${isX ? '800' : '600'}" fill="${isX ? '#4f46e5' : '#64748b'}" font-family="ui-monospace, monospace">${k}</text>`;
+
+      if (isX) {
+        html += `<rect x="${cx(k) - 12}" y="${baseY + 20}" width="24" height="14" rx="7" fill="#4f46e5"/>`;
+        html += `<text x="${cx(k)}" y="${baseY + 30.5}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">${mode === 'bfs' ? '新' : 'x'}</text>`;
+      } else if (isSrc) {
+        html += `<rect x="${cx(k) - 14}" y="${baseY + 20}" width="28" height="14" rx="7" fill="#2563eb"/>`;
+        html += `<text x="${cx(k)}" y="${baseY + 30.5}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">源</text>`;
+      }
+    }
+
+    svg.innerHTML = html;
+  }
+
+  function renderStrip(step) {
+    const strip = document.getElementById('stateStrip');
+    const title = document.getElementById('stripTitle');
+    const meta = document.getElementById('stripMeta');
+    const INF = amount + 1;
+
+    title.textContent = mode === 'bfs'
+      ? 'BFS 最短步数表 dist[0..amount]（∞ 表示尚未扩展到）'
+      : 'DP 状态表 dp[0..amount]（每个金额所需最少硬币数）';
+    meta.textContent = `累计操作：${step.ops} 次`;
+
+    strip.innerHTML = step.dp.map((v, idx) => {
+      const isInf = v >= INF;
+      const isCur = idx === step.x;
+      const isSrc = idx === step.src;
+      let cls = isInf ? 'is-inf' : '';
+      let role = isInf ? '' : (idx === 0 ? '起点' : `用+${step.prevCoin[idx]}`);
+      if (isSrc) { cls = 'is-src'; role = '转移源'; }
+      if (isCur) { cls = step.improved ? 'is-ok' : 'is-cur'; role = step.improved ? '✓ 更新' : '当前'; }
+      return `<div class="cell ${cls}">
+        <div class="cell-idx">金额 ${idx}</div>
+        <div class="cell-val">${isInf ? '∞' : v}</div>
+        <div class="cell-role">${role}</div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderCode(step) {
+    const tpl = CODE_TEMPLATES[mode];
+    document.getElementById('codeTitle').textContent = tpl.title;
+    document.getElementById('codeNote').textContent = tpl.note;
+    const activeSet = new Set(step.activeLines || []);
+    document.getElementById('codeBody').innerHTML = tpl.lines.map((line, idx) => {
+      const ln = idx + 1;
+      const escaped = line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return `<div class="code-line ${activeSet.has(ln) ? 'active' : ''}"><span class="line-no">${ln}</span><span>${escaped}</span></div>`;
+    }).join('');
+  }
+
+  function renderComparison() {
+    const s1 = generateDpAmtSteps(coins, amount);
+    const s2 = generateDpCoinSteps(coins, amount);
+    const s3 = generateBfsSteps(coins, amount);
+    const o1 = s1[s1.length - 1].ops;
+    const o2 = s2[s2.length - 1].ops;
+    const o3 = s3[s3.length - 1].ops;
+    const INF = amount + 1;
+    const dpLast = s1[s1.length - 1].dp[amount];
+    const trueAns = dpLast >= INF ? -1 : dpLast;
+    const greedyAns = runNaiveGreedy(coins, amount);
+
+    const rows = [
+      { id: 'dp_amt', name: '你的 DP（外层金额）', comp: 'O(S·n) / O(S)', ops: `${o1} 次`, res: `✅ ${trueAns}` },
+      { id: 'dp_coin', name: '外层硬币 DP（无分支）', comp: 'O(S·n) / O(S)', ops: `${o2} 次`, res: `✅ ${trueAns}` },
+      { id: 'bfs', name: 'BFS 最短路（提前停）', comp: '≤ O(S·n) / O(S)', ops: `${o3} 次扩展`, res: `✅ ${trueAns}` },
+      { id: 'greedy', name: '朴素贪心（反例对照）', comp: 'O(n log n) / O(1)', ops: `${coins.length} 次`, res: greedyAns === trueAns ? `⚠️ ${greedyAns} (碰巧)` : `❌ ${greedyAns} (非最优)` }
+    ];
+    document.getElementById('compareTbody').innerHTML = rows.map(r => `
+      <tr class="${r.id === mode ? 'active-row' : ''}">
+        <td>${r.name}</td>
+        <td class="mono">${r.comp}</td>
+        <td class="mono">${r.ops}</td>
+        <td class="mono">${r.res}</td>
+      </tr>
+    `).join('');
+  }
+
+  function renderCurrent() {
+    if (!steps.length) return;
+    const step = steps[currentStep];
+    const INF = amount + 1;
+
+    document.getElementById('vizTitle').textContent = mode === 'bfs'
+      ? 'BFS 按硬币枚数逐层扩展图（首次触达目标即停）'
+      : '金额数轴状态转移图（弧线 = 加上 1 枚硬币 c）';
+    document.getElementById('vizLegend').innerHTML = `
+      <span class="legend-item"><span class="dot" style="background:var(--src-color)"></span>转移来源</span>
+      <span class="legend-item"><span class="dot" style="background:var(--primary)"></span>当前目标 x</span>
+      <span class="legend-item"><span class="dot" style="background:var(--ok-color)"></span>成功更优 / 最优路径</span>
+    `;
+
+    renderChart(step);
+    renderStrip(step);
+    renderCode(step);
+
+    // Decision boxes
+    const boxA = document.getElementById('boxA');
+    const boxB = document.getElementById('boxB');
+    const cls = step.tone === 'ok' ? 'hl-ok' : step.tone === 'err' ? 'hl-err' : step.tone === 'warn' ? 'hl-warn' : '';
+    boxA.className = 'decision-box';
+    boxB.className = 'decision-box ' + cls;
+    document.getElementById('titleA').textContent = mode === 'bfs' ? '当前队列节点扩展' : '候选转移来源';
+    document.getElementById('titleB').textContent = mode === 'bfs' ? '访问标记与终止判定' : '最少枚数更新';
+    document.getElementById('tagA').textContent = step.coin > 0 ? `硬币 ${step.coin}` : '状态';
+    document.getElementById('tagB').textContent = step.improved ? '更新 ✓' : (step.finished ? '结束' : '保持');
+    document.getElementById('formulaA').textContent = step.formulaA;
+    document.getElementById('formulaB').textContent = step.formulaB;
+
+    // Summary Bar
+    const ans = step.dp[amount] >= INF ? -1 : step.dp[amount];
+    const combo = reconstructCombo(step.prevCoin, amount);
+    const sumBar = document.getElementById('summaryBar');
+    sumBar.className = 'plan-summary' + (step.finished && ans === -1 ? ' is-impossible' : '');
+    document.getElementById('summaryAmt').textContent = amount;
+    document.getElementById('summaryAns').textContent = ans === -1 ? (step.finished ? '-1（无解）' : '∞（计算中）') : `${ans} 枚`;
+    document.getElementById('summaryCombo').textContent = amount === 0
+      ? '无需硬币'
+      : combo
+        ? `${combo.join(' + ')} = ${amount}`
+        : (step.finished ? '无法凑出' : '暂未到达目标金额');
+
+    // Narration
+    const box = document.getElementById('narrationBox');
+    box.className = 'narration-box' + (step.tone === 'ok' ? ' is-ok' : step.tone === 'err' ? ' is-err' : step.tone === 'warn' ? ' is-warn' : '');
+    document.getElementById('narrationBadge').textContent = step.badge;
+    document.getElementById('narrationText').textContent = step.text;
+
+    // Playback state
+    const slider = document.getElementById('stepSlider');
+    slider.max = Math.max(0, steps.length - 1);
+    slider.value = currentStep;
+    document.getElementById('stepCounter').textContent = `步骤 ${currentStep + 1} / ${steps.length}`;
+    document.getElementById('prevBtn').disabled = currentStep === 0;
+    document.getElementById('nextBtn').disabled = currentStep >= steps.length - 1;
+    document.getElementById('playBtn').textContent = timerId ? '⏸ 暂停' : '▶ 播放';
+  }
+
+  // ===== Playback =====
+  function stopPlay() {
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+    document.getElementById('playBtn').textContent = '▶ 播放';
+  }
+
+  function startPlay() {
+    stopPlay();
+    if (currentStep >= steps.length - 1) currentStep = 0;
+    timerId = setInterval(() => {
+      if (currentStep < steps.length - 1) {
+        currentStep++;
+        renderCurrent();
+      } else {
+        stopPlay();
+      }
+    }, SPEED_MS[speedLevel]);
+    renderCurrent();
+  }
+
+  function rebuildAndReset() {
+    stopPlay();
+    steps = buildSteps();
+    currentStep = 0;
+    renderComparison();
+    renderCurrent();
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+  }
+
+  // ===== Events =====
+  document.getElementById('motivationToggleRow').addEventListener('click', () => {
+    const body = document.getElementById('motivationBody');
+    const btn = document.getElementById('motivationToggleBtn');
+    const hidden = body.classList.toggle('hidden');
+    btn.textContent = hidden ? '展开' : '收起';
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      mode = btn.dataset.mode;
+      rebuildAndReset();
+    });
+  });
+
+  function applyInputs(rawCoins, rawAmt) {
+    const err = document.getElementById('inputError');
+    const parts = rawCoins.trim().replace(/[\[\]]/g, '').split(/[\s,，]+/).filter(Boolean);
+    const parsedCoins = [...new Set(parts.map(Number))];
+    const parsedAmt = Number(rawAmt);
+    if (parsedCoins.length < 1 || parsedCoins.length > 6 || parsedCoins.some(x => !Number.isInteger(x) || x < 1 || x > 20)) {
+      err.textContent = '硬币 coins 请输入 1~6 个 1~20 之间的正整数（用逗号或空格分隔）。';
+      err.classList.add('show');
+      return false;
+    }
+    if (!Number.isInteger(parsedAmt) || parsedAmt < 0 || parsedAmt > 20) {
+      err.textContent = '目标金额 amount 请输入 0~20 之间的整数（保证可视化清晰）。';
+      err.classList.add('show');
+      return false;
+    }
+    err.classList.remove('show');
+    coins = parsedCoins;
+    amount = parsedAmt;
+    document.getElementById('coinsInput').value = coins.join(', ');
+    document.getElementById('amountInput').value = amount;
+    rebuildAndReset();
+    return true;
+  }
+
+  document.getElementById('applyBtn').addEventListener('click', () => {
+    if (applyInputs(document.getElementById('coinsInput').value, document.getElementById('amountInput').value)) {
+      document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+    }
+  });
+
+  [document.getElementById('coinsInput'), document.getElementById('amountInput')].forEach(inp => {
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('applyBtn').click();
+    });
+  });
+
+  document.getElementById('randomBtn').addEventListener('click', () => {
+    const pool = [1, 2, 3, 4, 5, 6, 7];
+    const shuffled = pool.sort(() => Math.random() - 0.5).slice(0, 3).sort((a, b) => a - b);
+    const randAmt = Math.floor(Math.random() * 10) + 6; // 6..15
+    document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+    applyInputs(shuffled.join(','), randAmt);
+  });
+
+  document.querySelectorAll('.preset-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      applyInputs(chip.dataset.coins, chip.dataset.amount);
+    });
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    stopPlay();
+    currentStep = 0;
+    renderCurrent();
+  });
+
+  document.getElementById('prevBtn').addEventListener('click', () => {
+    stopPlay();
+    if (currentStep > 0) {
+      currentStep--;
+      renderCurrent();
+    }
+  });
+
+  document.getElementById('nextBtn').addEventListener('click', () => {
+    stopPlay();
+    if (currentStep < steps.length - 1) {
+      currentStep++;
+      renderCurrent();
+    }
+  });
+
+  document.getElementById('endBtn').addEventListener('click', () => {
+    stopPlay();
+    currentStep = Math.max(0, steps.length - 1);
+    renderCurrent();
+  });
+
+  document.getElementById('playBtn').addEventListener('click', () => {
+    if (timerId) stopPlay();
+    else startPlay();
+  });
+
+  document.getElementById('speedRange').addEventListener('input', (e) => {
+    speedLevel = Number(e.target.value);
+    document.getElementById('speedLabel').textContent = SPEED_TEXT[speedLevel];
+    if (timerId) startPlay();
+  });
+
+  document.getElementById('stepSlider').addEventListener('input', (e) => {
+    stopPlay();
+    currentStep = Number(e.target.value);
+    renderCurrent();
+  });
+
+  document.getElementById('copyCodeBtn').addEventListener('click', () => {
+    const code = CODE_TEMPLATES[mode].lines.join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(() => showToast('代码已复制到剪贴板')).catch(() => fallbackCopy(code));
+    } else {
+      fallbackCopy(code);
+    }
+  });
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('代码已复制到剪贴板');
+    } catch (e) {
+      showToast('复制失败，请手动选中复制');
+    }
+    document.body.removeChild(ta);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      document.getElementById('playBtn').click();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      document.getElementById('nextBtn').click();
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      document.getElementById('prevBtn').click();
+    } else if (e.key === 'r' || e.key === 'R') {
+      document.getElementById('resetBtn').click();
+    }
+  });
+
+  rebuildAndReset();
+})();
+</script>
+</body>
+</html>

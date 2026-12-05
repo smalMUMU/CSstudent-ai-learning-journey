@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeetCode 300 · 最长递增子序列 交互式可视化</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-light: #64748b;
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --primary-soft: #eef2ff;
+    --ok-color: #059669;
+    --ok-soft: #d1fae5;
+    --ok-border: #6ee7b7;
+    --err-color: #e11d48;
+    --err-soft: #ffe4e6;
+    --err-border: #fda4af;
+    --warn-color: #d97706;
+    --warn-soft: #fef3c7;
+    --warn-border: #fcd34d;
+    --j-color: #2563eb;
+    --j-soft: #dbeafe;
+    --code-bg: #0f172a;
+    --code-text: #e2e8f0;
+    --code-hl: rgba(56, 189, 248, 0.22);
+    --code-hl-border: #38bdf8;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 16px 16px 32px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .badge-lc {
+    background: var(--primary);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  .header h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .badge-tag {
+    background: var(--surface-2);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  /* Motivation Banner */
+  .motivation-card {
+    background: linear-gradient(135deg, #fff1f2 0%, #eef2ff 55%, #ecfdf5 100%);
+    border: 1px solid #fecdd3;
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 14px;
+  }
+
+  .motivation-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .motivation-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #9f1239;
+  }
+
+  .motivation-toggle {
+    background: transparent;
+    border: none;
+    color: #4338ca;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+
+  .motivation-toggle:hover {
+    background: rgba(79, 70, 229, 0.08);
+  }
+
+  .motivation-body {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #1e293b;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 10px;
+  }
+
+  .motivation-body.hidden {
+    display: none;
+  }
+
+  .m-item {
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(203, 213, 225, 0.85);
+    border-radius: var(--radius-sm);
+    padding: 8px 11px;
+  }
+
+  .m-item.is-bug-alert {
+    border-color: #fda4af;
+    background: rgba(255, 241, 242, 0.9);
+  }
+
+  .m-item strong {
+    color: #3730a3;
+    display: block;
+    margin-bottom: 2px;
+    font-size: 12.5px;
+  }
+
+  .m-item.is-bug-alert strong {
+    color: #be123c;
+  }
+
+  /* Mode Tabs */
+  .tabs-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .tab-btn {
+    flex: 1 1 200px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .tab-btn:hover {
+    border-color: var(--primary);
+    background: #fafaff;
+  }
+
+  .tab-btn.active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.12);
+  }
+
+  .tab-btn.bug-tab.active {
+    border-color: var(--err-color);
+    background: var(--err-soft);
+    box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.14);
+  }
+
+  .tab-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+    display: block;
+  }
+
+  .tab-desc {
+    font-size: 11.5px;
+    color: var(--text-light);
+    display: block;
+  }
+
+  .tab-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+    background: var(--surface-2);
+    color: var(--text-muted);
+  }
+
+  .tab-btn.active .tab-pill {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .tab-btn.bug-tab.active .tab-pill {
+    background: var(--err-color);
+    color: #fff;
+  }
+
+  /* Cards & Controls */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .input-bar {
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .input-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .input-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .array-input {
+    flex: 1 1 220px;
+    min-width: 0;
+    padding: 7px 11px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    background: #fff;
+    outline: none;
+  }
+
+  .array-input:focus {
+    border-color: var(--primary);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--surface-2);
+    border-color: #94a3b8;
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+  }
+
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .preset-chip {
+    font-size: 12px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .preset-chip:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  .preset-chip.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  .input-error {
+    font-size: 12px;
+    color: #dc2626;
+    display: none;
+  }
+
+  .input-error.show {
+    display: block;
+  }
+
+  /* Main Grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.05fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  @media (max-width: 960px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .col-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .viz-card {
+    padding: 14px 16px;
+  }
+
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .card-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  /* SVG Stage */
+  .stage-wrap {
+    width: 100%;
+    height: 245px;
+    background: #fcfdff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    padding: 4px;
+  }
+
+  #chartSvg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Decision Cards */
+  .decision-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  @media (max-width: 560px) {
+    .decision-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .decision-box {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    background: var(--surface-2);
+    transition: all 0.16s ease;
+  }
+
+  .decision-box.hl-ok {
+    background: var(--ok-soft);
+    border-color: var(--ok-color);
+  }
+
+  .decision-box.hl-err {
+    background: var(--err-soft);
+    border-color: var(--err-color);
+    box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.14);
+  }
+
+  .decision-box.hl-warn {
+    background: var(--warn-soft);
+    border-color: var(--warn-color);
+  }
+
+  .decision-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+  }
+
+  .decision-tag {
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.08);
+    color: var(--text);
+  }
+
+  .hl-ok .decision-tag { background: var(--ok-color); color: #fff; }
+  .hl-err .decision-tag { background: var(--err-color); color: #fff; }
+  .hl-warn .decision-tag { background: var(--warn-color); color: #fff; }
+
+  .decision-formula {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  /* Summary Bar */
+  .plan-summary {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--ok-soft);
+    border: 1px solid var(--ok-border);
+    font-size: 12.5px;
+    color: #065f46;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .plan-summary.is-bug {
+    background: var(--err-soft);
+    border-color: var(--err-border);
+    color: #9f1239;
+  }
+
+  /* Narration */
+  .narration-box {
+    margin-top: 12px;
+    padding: 10px 13px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border-left: 4px solid var(--primary);
+    font-size: 13.5px;
+    color: var(--text);
+    min-height: 54px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .narration-box.is-ok {
+    background: var(--ok-soft);
+    border-left-color: var(--ok-color);
+  }
+
+  .narration-box.is-err {
+    background: var(--err-soft);
+    border-left-color: var(--err-color);
+  }
+
+  .narration-box.is-warn {
+    background: var(--warn-soft);
+    border-left-color: var(--warn-color);
+  }
+
+  .narration-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .narration-box.is-ok .narration-badge { color: #047857; }
+  .narration-box.is-err .narration-badge { color: #be123c; }
+  .narration-box.is-warn .narration-badge { color: #b45309; }
+
+  /* Playback Controls */
+  .playback-bar {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .play-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .speed-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .speed-wrap input[type="range"] {
+    width: 82px;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  .scrubber-row {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .scrubber-row input[type="range"] {
+    flex: 1;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  .kbd-hint {
+    font-size: 11.5px;
+    color: var(--text-light);
+    margin-top: 6px;
+  }
+
+  kbd {
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+  }
+
+  /* State Strip Card */
+  .strip-card {
+    padding: 14px 16px;
+  }
+
+  .strip-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 8px;
+  }
+
+  .cell {
+    min-width: 60px;
+    flex: 1 1 60px;
+    max-width: 96px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px 5px;
+    text-align: center;
+    background: var(--surface-2);
+    transition: all 0.16s;
+  }
+
+  .cell.is-cur {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.18);
+  }
+
+  .cell.is-j {
+    background: var(--j-soft);
+    border-color: #60a5fa;
+  }
+
+  .cell.is-ok {
+    background: var(--ok-soft);
+    border-color: var(--ok-border);
+  }
+
+  .cell.is-err {
+    background: var(--err-soft);
+    border-color: var(--err-color);
+  }
+
+  .cell.is-warn {
+    background: var(--warn-soft);
+    border-color: var(--warn-color);
+  }
+
+  .cell-idx {
+    font-size: 10px;
+    color: var(--text-light);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  .cell-val {
+    font-size: 15.5px;
+    font-weight: 800;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--text);
+    margin: 2px 0;
+  }
+
+  .cell-role {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    min-height: 14px;
+  }
+
+  .cell.is-cur .cell-role { color: var(--primary); }
+  .cell.is-ok .cell-role { color: #047857; }
+  .cell.is-err .cell-role { color: #be123c; }
+  .cell.is-warn .cell-role { color: #b45309; }
+
+  /* Code Panel */
+  .code-card {
+    overflow: hidden;
+  }
+
+  .code-header {
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .code-title {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .copy-btn {
+    background: rgba(255, 255, 255, 0.1);
+    color: #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .copy-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .code-body {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 10px 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.8px;
+    line-height: 1.6;
+    overflow-x: auto;
+  }
+
+  .code-line {
+    display: flex;
+    padding: 1px 12px 1px 8px;
+    border-left: 3px solid transparent;
+    white-space: pre-wrap;
+    word-break: break-word;
+    transition: background 0.15s;
+  }
+
+  .code-line.active {
+    background: var(--code-hl);
+    border-left-color: var(--code-hl-border);
+  }
+
+  .code-line.bug-line {
+    background: rgba(244, 63, 94, 0.22);
+    border-left-color: #fb7185;
+  }
+
+  .line-no {
+    width: 24px;
+    color: #64748b;
+    user-select: none;
+    text-align: right;
+    margin-right: 12px;
+    flex-shrink: 0;
+  }
+
+  .code-note {
+    padding: 10px 14px;
+    background: #fffbeb;
+    border-top: 1px solid #fde68a;
+    font-size: 12.5px;
+    color: #78350f;
+  }
+
+  .code-note.is-bug-note {
+    background: #fff1f2;
+    border-top-color: #fecdd3;
+    color: #9f1239;
+  }
+
+  /* Comparison Table */
+  .compare-card {
+    padding: 14px 16px;
+  }
+
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin-top: 8px;
+  }
+
+  .compare-table th,
+  .compare-table td {
+    padding: 8px 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .compare-table th {
+    color: var(--text-light);
+    font-weight: 600;
+    font-size: 11.5px;
+    background: var(--surface-2);
+  }
+
+  .compare-table tr.active-row {
+    background: var(--primary-soft);
+    font-weight: 600;
+  }
+
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #0f172a;
+    color: #fff;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 100;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Header -->
+  <header class="header">
+    <div class="title-group">
+      <span class="badge-lc">LeetCode 300</span>
+      <h1>最长递增子序列（LIS）· 交互式可视化与排错</h1>
+      <span class="badge-tag">原代码 Bug 诊断 / O(n²) DP / O(n log n) 贪心二分</span>
+    </div>
+    <div class="badge-tag">支持单文件离线本地运行</div>
+  </header>
+
+  <!-- Core Motivation & Bug Alert -->
+  <section class="motivation-card">
+    <div class="motivation-top" id="motivationToggleRow">
+      <div class="motivation-title">⚠️ 先看排错 + 核心动机：你原代码里的 2 个隐藏 Bug &amp; 如何优化到 O(n log n)？</div>
+      <button type="button" class="motivation-toggle" id="motivationToggleBtn">收起</button>
+    </div>
+    <div class="motivation-body" id="motivationBody">
+      <div class="m-item is-bug-alert">
+        <strong>1. 原代码两处 Bug 诊断（可切到模式三复现）</strong>
+        ① 初值写了 <code>dp = [0] * n</code>，但单个元素本身就是长度为 <b>1</b> 的递增子序列（全相等如 <code>[7,7,7]</code> 会错返 0）；<br>
+        ② <code>dp[i] = 1 + max(dp)</code> 会错误借用 <code>nums[k] ≥ nums[i]</code> 的状态，还会在同一轮 <code>i</code> 中把刚写好的 <code>dp[i]</code> 自己再 +1 导致滚雪球膨胀！应改为 <code>dp[i] = max(dp[i], dp[j] + 1)</code>。
+      </div>
+      <div class="m-item">
+        <strong>2. 正确的 O(n²) 动态规划</strong>
+        定义 <code>dp[i]</code> 为「必须以 <code>nums[i]</code> 结尾」的最长递增子序列长度（初始全 1）。枚举前面每个 <code>j &lt; i</code>，只有满足 <code>nums[j] &lt; nums[i]</code> 时，才能把 <code>nums[i]</code> 接在 <code>j</code> 后面，取 <code>max(dp[i], dp[j] + 1)</code>。
+      </div>
+      <div class="m-item">
+        <strong>3. 进阶最优：贪心 + 二分 O(n log n)</strong>
+        维护数组 <code>tails</code>：<code>tails[k]</code> 表示长度为 <code>k+1</code> 的递增子序列的<b>最小结尾值</b>。结尾越小，后面越容易接上新数！因为 <code>tails</code> 严格递增，每次用二分 <code>bisect_left</code> 找首个 <code>≥ x</code> 的位置替换（或追加），最终 <code>len(tails)</code> 即答案！
+      </div>
+    </div>
+  </section>
+
+  <!-- Mode Tabs -->
+  <nav class="tabs-bar" aria-label="算法模式切换">
+    <button type="button" class="tab-btn active" data-mode="dp">
+      <div>
+        <span class="tab-name">解法一：修正后的标准 DP</span>
+        <span class="tab-desc">dp 初始化为 1，转移改为 max(dp[i], dp[j] + 1)</span>
+      </div>
+      <span class="tab-pill">O(n²)</span>
+    </button>
+    <button type="button" class="tab-btn" data-mode="greedy">
+      <div>
+        <span class="tab-name">解法二：贪心 + 二分 tails（最优解）</span>
+        <span class="tab-desc">维护各长度最小结尾值，bisect_left 替换/追加</span>
+      </div>
+      <span class="tab-pill">O(n log n)</span>
+    </button>
+    <button type="button" class="tab-btn bug-tab" data-mode="buggy">
+      <div>
+        <span class="tab-name">模式三：你原代码 Bug 复现</span>
+        <span class="tab-desc">直观看到 dp=[0]*n 与 1+max(dp) 为何算错</span>
+      </div>
+      <span class="tab-pill">排错对比</span>
+    </button>
+  </nav>
+
+  <!-- Input & Presets -->
+  <section class="card input-bar">
+    <div class="input-row">
+      <label class="input-label" for="arrayInput">整数数组 nums =</label>
+      <input type="text" id="arrayInput" class="array-input" value="10, 9, 2, 5, 3, 7, 101, 18" aria-label="整数数组">
+      <button type="button" class="btn btn-primary" id="applyBtn">应用输入</button>
+      <button type="button" class="btn" id="randomBtn">随机生成</button>
+    </div>
+    <div class="input-error" id="inputError"></div>
+    <div class="preset-row">
+      <span class="input-label">预设用例：</span>
+      <button type="button" class="preset-chip active" data-preset="10,9,2,5,3,7,101,18">经典示例 (4)</button>
+      <button type="button" class="preset-chip" data-preset="1,2,10,3">Bug 现形用例 (3)</button>
+      <button type="button" class="preset-chip" data-preset="7,7,7,7">全相等边界 (1)</button>
+      <button type="button" class="preset-chip" data-preset="3,5,6,2,5,4,19,5,6,7">贪心替换特效 (5)</button>
+      <button type="button" class="preset-chip" data-preset="9,7,5,3,1">严格递减 (1)</button>
+      <button type="button" class="preset-chip" data-preset="42">单元素 (1)</button>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <div class="main-grid">
+    <!-- Left Column: Visual Stage + Decision + State Strip -->
+    <div class="col-stack">
+      <section class="card viz-card">
+        <div class="card-head">
+          <div class="card-title" id="vizTitle">柱状图转移演示（绿色弧线 = 合法衔接，红色 = 阻断/报错）</div>
+          <div class="legend" id="vizLegend"></div>
+        </div>
+
+        <div class="stage-wrap">
+          <svg id="chartSvg" viewBox="0 0 720 240" preserveAspectRatio="xMidYMid meet" role="img" aria-label="最长递增子序列可视化图表"></svg>
+        </div>
+
+        <!-- Decision Comparison -->
+        <div class="decision-grid">
+          <div class="decision-box" id="boxA">
+            <div class="decision-head">
+              <span id="titleA">比较条件</span>
+              <span class="decision-tag" id="tagA">判断</span>
+            </div>
+            <div class="decision-formula" id="formulaA">-</div>
+          </div>
+          <div class="decision-box" id="boxB">
+            <div class="decision-head">
+              <span id="titleB">状态更新</span>
+              <span class="decision-tag" id="tagB">动作</span>
+            </div>
+            <div class="decision-formula" id="formulaB">-</div>
+          </div>
+        </div>
+
+        <!-- Result Summary -->
+        <div class="plan-summary" id="summaryBar">
+          <span>当前输出 LIS 长度：<strong class="mono" id="summaryLen">1</strong></span>
+          <span id="summaryRight">一条真实 LIS：<strong class="mono" id="summarySeq">-</strong></span>
+        </div>
+
+        <!-- Step Narration -->
+        <div class="narration-box" id="narrationBox">
+          <span class="narration-badge" id="narrationBadge">初始化</span>
+          <span id="narrationText">准备开始执行。</span>
+        </div>
+
+        <!-- Playback Controls -->
+        <div class="playback-bar">
+          <div class="play-btns">
+            <button type="button" class="btn" id="resetBtn">⏮ 重置</button>
+            <button type="button" class="btn" id="prevBtn">◀ 上一步</button>
+            <button type="button" class="btn btn-primary" id="playBtn">▶ 播放</button>
+            <button type="button" class="btn" id="nextBtn">下一步 ▶</button>
+            <button type="button" class="btn" id="endBtn">跳到末尾 ⏭</button>
+          </div>
+          <div class="speed-wrap">
+            <span>速度</span>
+            <input type="range" id="speedRange" min="1" max="5" step="1" value="3" aria-label="播放速度">
+            <span id="speedLabel" class="mono">1.0x</span>
+          </div>
+        </div>
+        <div class="scrubber-row">
+          <span class="mono" id="stepCounter">步骤 1 / 1</span>
+          <input type="range" id="stepSlider" min="0" max="0" value="0" aria-label="步骤进度条">
+        </div>
+        <div class="kbd-hint">快捷键：<kbd>Space</kbd> 播放/暂停 · <kbd>←</kbd> <kbd>→</kbd> 单步切换 · <kbd>R</kbd> 重置</div>
+      </section>
+
+      <!-- State Strip -->
+      <section class="card strip-card">
+        <div class="card-head">
+          <div class="card-title" id="stripTitle">DP 数组 dp[0..n-1]（以 i 结尾的最长递增子序列长度）</div>
+          <div class="badge-tag" id="stripMeta">比较次数：0</div>
+        </div>
+        <div class="strip-wrap" id="stateStrip"></div>
+      </section>
+    </div>
+
+    <!-- Right Column: Python Code + Comparison Table -->
+    <div class="col-stack">
+      <section class="card code-card">
+        <div class="code-header">
+          <div class="code-title" id="codeTitle">Python · 修正后的标准 DP</div>
+          <button type="button" class="copy-btn" id="copyCodeBtn">复制代码</button>
+        </div>
+        <div class="code-body" id="codeBody"></div>
+        <div class="code-note" id="codeNote"></div>
+      </section>
+
+      <section class="card compare-card">
+        <div class="card-head">
+          <div class="card-title">各解法在当前输入下的复杂度与实测对比</div>
+        </div>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>解法</th>
+              <th>时间 / 空间</th>
+              <th>核心比较次数</th>
+              <th>当前输入结果</th>
+            </tr>
+          </thead>
+          <tbody id="compareTbody"></tbody>
+        </table>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">已复制到剪贴板</div>
+
+<script>
+(function() {
+  const CODE_TEMPLATES = {
+    dp: {
+      title: 'Python · 修正后的标准 DP（O(n²)）',
+      isBug: false,
+      note: '✅ 仅改两行就完全正确：① dp = [1] * len(nums)（单个元素自成长度 1）；② dp[i] = max(dp[i], dp[j] + 1)（只从合法前驱 j 转移，不混用整个 dp 的最大值）。',
+      lines: [
+        'class Solution:',
+        '    def lengthOfLIS(self, nums: list[int]) -> int:',
+        '        dp = [1] * len(nums)  # 修正1：初值必须为 1',
+        '        for i in range(len(nums)):',
+        '            for j in range(i):',
+        '                if nums[j] < nums[i]:',
+        '                    dp[i] = max(dp[i], dp[j] + 1)  # 修正2',
+        '        return max(dp)'
+      ]
+    },
+    greedy: {
+      title: 'Python · 贪心 + 二分查找 tails（最优 O(n log n)）',
+      isBug: false,
+      note: '🚀 最优解精髓：tails 始终严格递增，用 bisect_left 在 O(log n) 内找到第一个 ≥ x 的位置替换它（让同长度序列结尾尽可能小）。注意：len(tails) 一定是 LIS 长度，但 tails 内容本身未必是最终序列！',
+      lines: [
+        'from bisect import bisect_left',
+        '',
+        'class Solution:',
+        '    def lengthOfLIS(self, nums: list[int]) -> int:',
+        '        tails = []  # tails[k] = 长度为 k+1 的最小结尾值',
+        '        for x in nums:',
+        '            idx = bisect_left(tails, x)',
+        '            if idx == len(tails):',
+        '                tails.append(x)  # 比所有结尾都大，延长 LIS',
+        '            else:',
+        '                tails[idx] = x   # 贪心替换：让结尾更小',
+        '        return len(tails)'
+      ]
+    },
+    buggy: {
+      title: 'Python · 你的原始代码（Bug 复现对照）',
+      isBug: true,
+      note: '❌ 为什么错？第 3 行 dp=[0]*n 导致无递增对时返回 0；第 7 行 dp[i] = 1 + max(dp) 既会拿走 nums[k] ≥ nums[i] 的非法 dp[k]，又会在同一轮 i 里多次把刚更新的 dp[i] 自己再 +1！试试「Bug 现形用例 (3)」。',
+      lines: [
+        'class Solution:',
+        '    def lengthOfLIS(self, nums: list[int]) -> int:',
+        '        dp = [0] * len(nums)          # Bug 1：应为 1',
+        '        for i in range(len(nums)):',
+        '            for j in range(i):',
+        '                if nums[j] < nums[i]:',
+        '                    dp[i] = 1 + max(dp)  # Bug 2：误取全局 max',
+        '                else:',
+        '                    continue',
+        '        return max(dp)'
+      ]
+    }
+  };
+
+  let nums = [10, 9, 2, 5, 3, 7, 101, 18];
+  let mode = 'dp'; // 'dp' | 'greedy' | 'buggy'
+  let steps = [];
+  let currentStep = 0;
+  let timerId = null;
+  let speedLevel = 3;
+  const SPEED_MS = { 1: 1500, 2: 1050, 3: 760, 4: 440, 5: 220 };
+  const SPEED_TEXT = { 1: '0.5x', 2: '0.75x', 3: '1.0x', 4: '1.7x', 5: '3.0x' };
+
+  // True LIS helper (returns length and one actual sequence of indices)
+  function computeTrueLIS(arr) {
+    const n = arr.length;
+    const dp = new Array(n).fill(1);
+    const parent = new Array(n).fill(-1);
+    let bestIdx = 0;
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < i; j++) {
+        if (arr[j] < arr[i] && dp[j] + 1 > dp[i]) {
+          dp[i] = dp[j] + 1;
+          parent[i] = j;
+        }
+      }
+      if (dp[i] > dp[bestIdx]) bestIdx = i;
+    }
+    const seqIdx = [];
+    for (let cur = bestIdx; cur !== -1; cur = parent[cur]) seqIdx.push(cur);
+    seqIdx.reverse();
+    return { len: dp[bestIdx], seqIdx };
+  }
+
+  // ===== Step Generators =====
+  function generateDpSteps(arr) {
+    const n = arr.length;
+    const out = [];
+    const dp = new Array(n).fill(1);
+    const parent = new Array(n).fill(-1);
+    let cmpCount = 0;
+
+    out.push({
+      i: 0, j: -1, dp: [...dp], bestLen: 1,
+      lisIdx: [0],
+      validEdge: false, updated: false, cmpCount: 0,
+      formulaA: 'dp 全部初始化为 1',
+      formulaB: '每个元素自身都是长度 1 的递增子序列',
+      activeLines: n === 1 ? [3, 8] : [3],
+      badge: '初始化 dp = [1, 1, ...]',
+      tone: 'normal',
+      text: `初始化 dp 长度为 ${n} 且全为 1。接下来外层遍历 i，内层扫描所有 j < i 尝试把 nums[i] 接在 nums[j] 后面。`
+    });
+
+    for (let i = 1; i < n; i++) {
+      let bestPrev = -1;
+      for (let j = 0; j < i; j++) {
+        cmpCount++;
+        const canExtend = arr[j] < arr[i];
+        const cand = dp[j] + 1;
+        const improved = canExtend && cand > dp[i];
+        if (improved) {
+          dp[i] = cand;
+          parent[i] = j;
+          bestPrev = j;
+        }
+
+        // Reconstruct current best LIS so far
+        let maxPos = 0;
+        for (let k = 0; k <= i; k++) if (dp[k] > dp[maxPos]) maxPos = k;
+        const seqIdx = [];
+        for (let cur = maxPos; cur !== -1; cur = parent[cur]) seqIdx.push(cur);
+        seqIdx.reverse();
+
+        out.push({
+          i, j, dp: [...dp], bestLen: dp[maxPos],
+          lisIdx: seqIdx,
+          validEdge: canExtend, updated: improved, cmpCount,
+          formulaA: `nums[${j}](${arr[j]}) ${canExtend ? '<' : '≥'} nums[${i}](${arr[i]}) → ${canExtend ? '可衔接 ✓' : '不可衔接 ✗'}`,
+          formulaB: improved
+            ? `dp[${i}] = max(${dp[i] - (dp[i] - (dp[j] + 1))}, dp[${j}]+1) → 更新为 ${dp[i]}`
+            : canExtend
+              ? `dp[${j}]+1 = ${cand} ≤ dp[${i}](${dp[i]})，保持不变`
+              : '跳过当前 j',
+          activeLines: improved ? [4, 5, 6, 7] : [4, 5, 6],
+          badge: improved ? `✨ 衔接 j=${j} → i=${i}，dp[${i}] 升至 ${dp[i]}` : (canExtend ? `可衔接但未更长 (j=${j})` : `nums[${j}] ≥ nums[${i}]，跳过`),
+          tone: improved ? 'ok' : 'normal',
+          text: improved
+            ? `nums[${j}]=${arr[j]} < nums[${i}]=${arr[i]}，把 ${arr[i]} 接在下标 ${j} 后长度变为 ${dp[j]}+1=${cand}，刷新 dp[${i}] = ${dp[i]}！`
+            : canExtend
+              ? `虽然 ${arr[j]} < ${arr[i]}，但 dp[${j}]+1=${cand} 不超过已有 dp[${i}]=${dp[i]}，保持不变。`
+              : `nums[${j}]=${arr[j]} ≥ nums[${i}]=${arr[i]}，不满足严格递增，不能衔接。`
+        });
+      }
+    }
+
+    const trueRes = computeTrueLIS(arr);
+    out.push({
+      i: n - 1, j: -1, dp: [...dp], bestLen: trueRes.len,
+      lisIdx: trueRes.seqIdx,
+      validEdge: false, updated: false, cmpCount,
+      formulaA: `遍历结束，共比较 ${cmpCount} 次`,
+      formulaB: `return max(dp) = ${trueRes.len}`,
+      activeLines: [8],
+      badge: `🎉 完成！最长递增子序列长度 = ${trueRes.len}`,
+      tone: 'ok',
+      text: `全部状态计算完成，返回 max(dp) = ${trueRes.len}，其中一条最长递增子序列为 [${trueRes.seqIdx.map(idx => arr[idx]).join(', ')}]。`
+    });
+    return out;
+  }
+
+  function generateGreedySteps(arr) {
+    const n = arr.length;
+    const out = [];
+    const tails = [];
+    let cmpCount = 0;
+    const trueRes = computeTrueLIS(arr);
+
+    for (let i = 0; i < n; i++) {
+      const x = arr[i];
+      // Binary search count
+      let lo = 0, hi = tails.length;
+      let localCmps = 0;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        localCmps++;
+        if (tails[mid] < x) lo = mid + 1;
+        else hi = mid;
+      }
+      cmpCount += localCmps;
+      const idx = lo;
+      const isAppend = idx === tails.length;
+      const oldVal = isAppend ? null : tails[idx];
+      if (isAppend) tails.push(x);
+      else tails[idx] = x;
+
+      out.push({
+        i, x, tails: [...tails], targetIdx: idx, isAppend, oldVal,
+        bestLen: tails.length,
+        lisIdx: i === n - 1 ? trueRes.seqIdx : [],
+        cmpCount,
+        formulaA: `bisect_left(tails, ${x}) = ${idx}（二分比较 ${localCmps} 次）`,
+        formulaB: isAppend
+          ? `${x} 大于全部结尾 → 追加到末尾，len = ${tails.length}`
+          : `用更小的 ${x} 替换 tails[${idx}]（原 ${oldVal}）`,
+        activeLines: isAppend ? [6, 7, 8, 9] : [6, 7, 10, 11],
+        badge: isAppend ? `✨ 追加延长：LIS 长度增至 ${tails.length}` : `🔄 贪心替换 tails[${idx}]: ${oldVal} → ${x}`,
+        tone: isAppend ? 'ok' : 'warn',
+        text: isAppend
+          ? `考察 x = ${x}：比 tails 中所有结尾都大，直接追加！长度为 ${tails.length} 的递增子序列诞生。`
+          : `考察 x = ${x}：二分找到首个 ≥ ${x} 的位置 tails[${idx}]=${oldVal} 并替换它——长度不变，但长为 ${idx + 1} 的序列结尾变小了，未来更容易接上新元素！`
+      });
+    }
+
+    out.push({
+      i: n - 1, x: arr[n - 1], tails: [...tails], targetIdx: -1, isAppend: false, oldVal: null,
+      bestLen: tails.length,
+      lisIdx: trueRes.seqIdx,
+      cmpCount,
+      formulaA: `全部处理完毕，总二分比较仅 ${cmpCount} 次`,
+      formulaB: `return len(tails) = ${tails.length}`,
+      activeLines: [12],
+      badge: `🎉 完成！len(tails) = ${tails.length}`,
+      tone: 'ok',
+      text: `遍历结束！返回 len(tails) = ${tails.length}（总计仅 ${cmpCount} 次比较，远少于 O(n²)）。提醒：tails=[${tails.join(', ')}] 的长度等于 LIS，但内容未必是真实子序列。`
+    });
+    return out;
+  }
+
+  function generateBuggySteps(arr) {
+    const n = arr.length;
+    const out = [];
+    const dp = new Array(n).fill(0);
+    const trueRes = computeTrueLIS(arr);
+    let cmpCount = 0;
+
+    out.push({
+      i: 0, j: -1, dp: [...dp], maxSrcIdx: -1,
+      bestLen: 0, trueLen: trueRes.len,
+      validEdge: false, isBugStep: true, cmpCount: 0,
+      formulaA: 'Bug 1：dp = [0] * n（错误初值 0）',
+      formulaB: `正确答案至少为 1，但此处初始化为 0`,
+      activeLines: [3],
+      badge: '⚠️ Bug 1：初值设为 0',
+      tone: 'err',
+      text: `原代码把 dp 初始化为全 0。若数组没有严格递增对（如 [7,7,7] 或单元素），最终 max(dp) 会错误返回 0（正确答案是 1）！`
+    });
+
+    for (let i = 1; i < n; i++) {
+      for (let j = 0; j < i; j++) {
+        cmpCount++;
+        const canExtend = arr[j] < arr[i];
+        if (!canExtend) continue;
+
+        let maxVal = dp[0], maxSrcIdx = 0;
+        for (let k = 1; k < n; k++) {
+          if (dp[k] > maxVal) {
+            maxVal = dp[k];
+            maxSrcIdx = k;
+          }
+        }
+        const newVal = 1 + maxVal;
+        const illegalSrc = maxSrcIdx === i || arr[maxSrcIdx] >= arr[i];
+        dp[i] = newVal;
+        const curMax = Math.max(...dp);
+
+        out.push({
+          i, j, dp: [...dp], maxSrcIdx,
+          bestLen: curMax, trueLen: trueRes.len,
+          validEdge: true, isBugStep: illegalSrc || dp[i] > trueRes.len, cmpCount,
+          formulaA: `nums[${j}](${arr[j]}) < nums[${i}](${arr[i]}) 触发赋值`,
+          formulaB: `dp[${i}] = 1 + max(dp)[下标${maxSrcIdx}=${maxVal}] = ${newVal}`,
+          activeLines: [6, 7],
+          badge: maxSrcIdx === i
+            ? `💥 Bug 2 爆发：dp[${i}] 拿自己再 +1 → ${newVal}！`
+            : (arr[maxSrcIdx] >= arr[i]
+              ? `💥 Bug 2 爆发：误借非法下标 ${maxSrcIdx} (值 ${arr[maxSrcIdx]} ≥ ${arr[i]})！`
+              : `赋值 dp[${i}] = 1 + dp[${maxSrcIdx}](${maxVal}) = ${newVal}`),
+          tone: (maxSrcIdx === i || arr[maxSrcIdx] >= arr[i]) ? 'err' : 'warn',
+          text: maxSrcIdx === i
+            ? `致命 Bug！当前在同一个 i=${i} 的内层循环中，max(dp) 竟然选中了刚刚更新过的 dp[${i}]=${maxVal} 自己，于是自己 +1 变成 ${newVal}（滚雪球膨胀）！`
+            : arr[maxSrcIdx] >= arr[i]
+              ? `致命 Bug！虽然 nums[${j}] < nums[${i}]，但 max(dp) 选中的是下标 ${maxSrcIdx}（值 ${arr[maxSrcIdx]} ≥ ${arr[i]}），根本不能接在 ${arr[i]} 前面！`
+              : `触发 if 分支，执行 dp[${i}] = 1 + max(dp) = ${newVal}（此时 max(dp) 来自下标 ${maxSrcIdx}）。`
+        });
+      }
+    }
+
+    const finalOut = Math.max(...dp);
+    const wrong = finalOut !== trueRes.len;
+    out.push({
+      i: n - 1, j: -1, dp: [...dp], maxSrcIdx: -1,
+      bestLen: finalOut, trueLen: trueRes.len,
+      validEdge: false, isBugStep: wrong, cmpCount,
+      formulaA: `原代码输出 max(dp) = ${finalOut}`,
+      formulaB: wrong ? `❌ 与正确答案 ${trueRes.len} 不符！` : `⚠️ 碰巧等于 ${trueRes.len}（换个用例就会错）`,
+      activeLines: [10],
+      badge: wrong ? `❌ 运行错误：输出 ${finalOut}，正确答案 ${trueRes.len}` : `⚠️ 碰巧蒙对 (${finalOut})，试试「Bug 现形用例」`,
+      tone: wrong ? 'err' : 'warn',
+      text: wrong
+        ? `原代码最终返回 ${finalOut}，而真实最长递增子序列长度为 ${trueRes.len}（如 [${trueRes.seqIdx.map(idx => arr[idx]).join(', ')}]）。切换到「解法一」查看两行修正！`
+        : `在这个输入下原代码碰巧输出了 ${finalOut}，但你可以点击上方「Bug 现形用例 (3)」或「全相等边界 (1)」立刻看到它出错！`
+    });
+    return out;
+  }
+
+  function buildSteps() {
+    if (mode === 'dp') return generateDpSteps(nums);
+    if (mode === 'greedy') return generateGreedySteps(nums);
+    return generateBuggySteps(nums);
+  }
+
+  // ===== Rendering =====
+  function renderChart(step) {
+    const svg = document.getElementById('chartSvg');
+    const n = nums.length;
+    const W = 720, H = 240;
+    const padL = 36, padR = 20, padT = 46, padB = 40;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const baseY = padT + plotH;
+
+    const minV = Math.min(0, ...nums);
+    const maxV = Math.max(1, ...nums);
+    const span = Math.max(1, maxV - minV);
+    const slotW = plotW / n;
+    const barW = Math.min(38, Math.max(14, slotW * 0.5));
+    const cx = (k) => padL + slotW * (k + 0.5);
+    const barHeight = (v) => Math.max(16, ((v - minV) / span) * (plotH - 12) + 12);
+
+    const lisSet = new Set(step.lisIdx || []);
+    let html = '';
+
+    // Baseline
+    html += `<line x1="${padL - 8}" y1="${baseY}" x2="${W - padR + 8}" y2="${baseY}" stroke="#cbd5e1" stroke-width="1.5"/>`;
+
+    // Connecting arc in DP / Buggy modes
+    if ((mode === 'dp' || mode === 'buggy') && step.j >= 0) {
+      const x1 = cx(step.j), y1 = baseY - barHeight(nums[step.j]) - 18;
+      const x2 = cx(step.i), y2 = baseY - barHeight(nums[step.i]) - 18;
+      const midX = (x1 + x2) / 2;
+      const arcY = Math.max(12, Math.min(y1, y2) - 26);
+      const color = step.validEdge ? '#059669' : '#94a3b8';
+      html += `<path d="M ${x1} ${y1} Q ${midX} ${arcY} ${x2} ${y2}" fill="none" stroke="${color}" stroke-width="${step.updated ? 2.8 : 1.8}" stroke-dasharray="${step.validEdge ? '' : '4 3'}"/>`;
+      if (mode === 'buggy' && step.isBugStep && step.maxSrcIdx >= 0) {
+        const bx = cx(step.maxSrcIdx), by = baseY - barHeight(nums[step.maxSrcIdx]) - 18;
+        const bMid = (bx + x2) / 2;
+        html += `<path d="M ${bx} ${by} Q ${bMid} 8 ${x2} ${y2}" fill="none" stroke="#e11d48" stroke-width="3" stroke-dasharray="5 3"/>`;
+        html += `<rect x="${bMid - 46}" y="4" width="92" height="17" rx="8.5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>`;
+        html += `<text x="${bMid}" y="16" text-anchor="middle" font-size="10" font-weight="800" fill="#be123c">❌ 误借 max(dp)</text>`;
+      }
+    }
+
+    // Bars
+    for (let k = 0; k < n; k++) {
+      const bh = barHeight(nums[k]);
+      const x = cx(k) - barW / 2;
+      const y = baseY - bh;
+      const isI = k === step.i;
+      const isJ = (mode === 'dp' || mode === 'buggy') && k === step.j;
+      const inLIS = lisSet.has(k);
+      const isBugSrc = mode === 'buggy' && step.isBugStep && k === step.maxSrcIdx;
+
+      let fill = '#64748b';
+      let opacity = 0.78;
+      if (inLIS && !isI && !isJ) { fill = '#10b981'; opacity = 0.88; }
+      if (isJ) { fill = '#2563eb'; opacity = 0.95; }
+      if (isI) { fill = '#4f46e5'; opacity = 1; }
+      if (isBugSrc) { fill = '#e11d48'; opacity = 1; }
+
+      html += `<rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="4" fill="${fill}" opacity="${opacity}"/>`;
+      html += `<text x="${cx(k)}" y="${Math.max(18, y - 6)}" text-anchor="middle" font-size="11.5" font-weight="${isI || isJ ? '800' : '600'}" fill="${isBugSrc ? '#be123c' : isI ? '#4338ca' : '#1e293b'}" font-family="ui-monospace, monospace">${nums[k]}</text>`;
+      html += `<text x="${cx(k)}" y="${baseY + 15}" text-anchor="middle" font-size="10.5" fill="#64748b" font-family="ui-monospace, monospace">${k}</text>`;
+
+      // Pointer pill
+      if (isI) {
+        html += `<rect x="${cx(k) - 14}" y="${baseY + 20}" width="28" height="15" rx="7.5" fill="#4f46e5"/>`;
+        html += `<text x="${cx(k)}" y="${baseY + 31}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">i</text>`;
+      } else if (isJ) {
+        html += `<rect x="${cx(k) - 14}" y="${baseY + 20}" width="28" height="15" rx="7.5" fill="#2563eb"/>`;
+        html += `<text x="${cx(k)}" y="${baseY + 31}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">j</text>`;
+      } else if (inLIS) {
+        html += `<text x="${cx(k)}" y="${baseY + 31}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#059669">LIS</text>`;
+      }
+    }
+
+    svg.innerHTML = html;
+  }
+
+  function renderStrip(step) {
+    const strip = document.getElementById('stateStrip');
+    const title = document.getElementById('stripTitle');
+    const meta = document.getElementById('stripMeta');
+
+    if (mode === 'greedy') {
+      title.textContent = '贪心最小结尾数组 tails（严格递增，支持二分查找）';
+      meta.textContent = `len(tails) = ${step.tails.length} · 二分比较 ${step.cmpCount} 次`;
+      strip.innerHTML = step.tails.map((v, idx) => {
+        const isTarget = idx === step.targetIdx;
+        const cls = isTarget ? (step.isAppend ? 'is-ok' : 'is-warn') : 'is-cur';
+        const role = isTarget ? (step.isAppend ? '✨ 新追加' : `原 ${step.oldVal}`) : `长 ${idx + 1} 最小尾`;
+        return `<div class="cell ${cls}">
+          <div class="cell-idx">tails[${idx}]</div>
+          <div class="cell-val">${v}</div>
+          <div class="cell-role">${role}</div>
+        </div>`;
+      }).join('');
+    } else {
+      title.textContent = mode === 'buggy'
+        ? '原代码错误 DP 数组 dp[0..n-1]（红框为异常值）'
+        : 'DP 状态数组 dp[0..n-1]（以 i 结尾的最长递增子序列长度）';
+      meta.textContent = `累计比较：${step.cmpCount} 次`;
+      strip.innerHTML = step.dp.map((v, idx) => {
+        const isI = idx === step.i;
+        const isJ = idx === step.j;
+        const isBug = mode === 'buggy' && step.isBugStep && (isI || idx === step.maxSrcIdx);
+        let cls = '';
+        let role = '';
+        if (isBug) { cls = 'is-err'; role = idx === step.maxSrcIdx && !isI ? '误借源' : '❌ 异常'; }
+        else if (isI) { cls = 'is-cur'; role = '当前 i'; }
+        else if (isJ) { cls = 'is-j'; role = '扫描 j'; }
+        else if (step.lisIdx && step.lisIdx.includes(idx)) { cls = 'is-ok'; role = 'LIS 成员'; }
+        return `<div class="cell ${cls}">
+          <div class="cell-idx">dp[${idx}]</div>
+          <div class="cell-val">${v}</div>
+          <div class="cell-role">${role}</div>
+        </div>`;
+      }).join('');
+    }
+  }
+
+  function renderCode(step) {
+    const tpl = CODE_TEMPLATES[mode];
+    document.getElementById('codeTitle').textContent = tpl.title;
+    const noteEl = document.getElementById('codeNote');
+    noteEl.textContent = tpl.note;
+    noteEl.className = 'code-note' + (tpl.isBug ? ' is-bug-note' : '');
+    const activeSet = new Set(step.activeLines || []);
+    const bugLines = mode === 'buggy' ? new Set([3, 7]) : new Set();
+    document.getElementById('codeBody').innerHTML = tpl.lines.map((line, idx) => {
+      const ln = idx + 1;
+      const escaped = line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const cls = activeSet.has(ln) ? (bugLines.has(ln) ? 'bug-line' : 'active') : '';
+      return `<div class="code-line ${cls}"><span class="line-no">${ln}</span><span>${escaped}</span></div>`;
+    }).join('');
+  }
+
+  function renderComparison() {
+    const dpSteps = generateDpSteps(nums);
+    const gSteps = generateGreedySteps(nums);
+    const bSteps = generateBuggySteps(nums);
+    const dpLast = dpSteps[dpSteps.length - 1];
+    const gLast = gSteps[gSteps.length - 1];
+    const bLast = bSteps[bSteps.length - 1];
+    const trueLen = dpLast.bestLen;
+
+    const rows = [
+      { id: 'dp', name: '修正后的标准 DP', comp: 'O(n²) / O(n)', cmps: `${dpLast.cmpCount} 次`, res: `✅ ${dpLast.bestLen}` },
+      { id: 'greedy', name: '贪心 + 二分 tails', comp: 'O(n log n) / O(n)', cmps: `${gLast.cmpCount} 次`, res: `✅ ${gLast.bestLen}` },
+      { id: 'buggy', name: '你原代码（含 Bug）', comp: 'O(n³) / O(n)', cmps: `${bLast.cmpCount} 次 + 重复 max`, res: bLast.bestLen === trueLen ? `⚠️ ${bLast.bestLen} (碰巧)` : `❌ ${bLast.bestLen} (应为 ${trueLen})` }
+    ];
+    document.getElementById('compareTbody').innerHTML = rows.map(r => `
+      <tr class="${r.id === mode ? 'active-row' : ''}">
+        <td>${r.name}</td>
+        <td class="mono">${r.comp}</td>
+        <td class="mono">${r.cmps}</td>
+        <td class="mono">${r.res}</td>
+      </tr>
+    `).join('');
+  }
+
+  function renderCurrent() {
+    if (!steps.length) return;
+    const step = steps[currentStep];
+
+    if (mode === 'greedy') {
+      document.getElementById('vizTitle').textContent = '数组遍历进度（下方实时维护严格递增 tails）';
+      document.getElementById('vizLegend').innerHTML = `
+        <span class="legend-item"><span class="dot" style="background:var(--primary)"></span>当前元素 x</span>
+        <span class="legend-item"><span class="dot" style="background:var(--ok-color)"></span>LIS 成员</span>
+      `;
+    } else if (mode === 'buggy') {
+      document.getElementById('vizTitle').textContent = '原代码执行复现（红色弧线 = 1 + max(dp) 误借状态）';
+      document.getElementById('vizLegend').innerHTML = `
+        <span class="legend-item"><span class="dot" style="background:var(--primary)"></span>当前 i</span>
+        <span class="legend-item"><span class="dot" style="background:var(--j-color)"></span>扫描 j</span>
+        <span class="legend-item"><span class="dot" style="background:var(--err-color)"></span>Bug 误借源</span>
+      `;
+    } else {
+      document.getElementById('vizTitle').textContent = '标准 DP 转移演示（绿色弧线 = 合法衔接 nums[j] < nums[i]）';
+      document.getElementById('vizLegend').innerHTML = `
+        <span class="legend-item"><span class="dot" style="background:var(--primary)"></span>当前 i</span>
+        <span class="legend-item"><span class="dot" style="background:var(--j-color)"></span>前驱 j</span>
+        <span class="legend-item"><span class="dot" style="background:var(--ok-color)"></span>当前最优 LIS</span>
+      `;
+    }
+
+    renderChart(step);
+    renderStrip(step);
+    renderCode(step);
+
+    // Decision boxes
+    const boxA = document.getElementById('boxA');
+    const boxB = document.getElementById('boxB');
+    const toneCls = step.tone === 'ok' ? 'hl-ok' : step.tone === 'err' ? 'hl-err' : step.tone === 'warn' ? 'hl-warn' : '';
+    boxA.className = 'decision-box ' + (mode === 'greedy' ? '' : toneCls);
+    boxB.className = 'decision-box ' + toneCls;
+    document.getElementById('titleA').textContent = mode === 'greedy' ? '二分定位 bisect_left' : '递增条件判断';
+    document.getElementById('titleB').textContent = mode === 'greedy' ? 'tails 贪心更新' : 'DP 状态转移';
+    document.getElementById('tagA').textContent = mode === 'greedy' ? 'O(log n)' : (step.validEdge ? '满足' : '检查');
+    document.getElementById('tagB').textContent = step.tone === 'err' ? '异常 ✗' : (step.tone === 'ok' ? '更新 ✓' : '状态');
+    document.getElementById('formulaA').textContent = step.formulaA;
+    document.getElementById('formulaB').textContent = step.formulaB;
+
+    // Summary bar
+    const sumBar = document.getElementById('summaryBar');
+    sumBar.className = 'plan-summary' + (mode === 'buggy' ? ' is-bug' : '');
+    document.getElementById('summaryLen').textContent = step.bestLen;
+    if (mode === 'buggy') {
+      document.getElementById('summaryRight').innerHTML = `正确答案应为：<strong class="mono">${step.trueLen}</strong>`;
+    } else if (mode === 'greedy') {
+      document.getElementById('summaryRight').innerHTML = `当前 tails：<strong class="mono">[${step.tails.join(', ')}]</strong>`;
+    } else {
+      const seqStr = (step.lisIdx || []).map(k => nums[k]).join(', ');
+      document.getElementById('summaryRight').innerHTML = `当前最优序列：<strong class="mono">[${seqStr}]</strong>`;
+    }
+
+    // Narration
+    const box = document.getElementById('narrationBox');
+    box.className = 'narration-box' + (step.tone === 'ok' ? ' is-ok' : step.tone === 'err' ? ' is-err' : step.tone === 'warn' ? ' is-warn' : '');
+    document.getElementById('narrationBadge').textContent = step.badge;
+    document.getElementById('narrationText').textContent = step.text;
+
+    // Playback controls
+    const slider = document.getElementById('stepSlider');
+    slider.max = Math.max(0, steps.length - 1);
+    slider.value = currentStep;
+    document.getElementById('stepCounter').textContent = `步骤 ${currentStep + 1} / ${steps.length}`;
+    document.getElementById('prevBtn').disabled = currentStep === 0;
+    document.getElementById('nextBtn').disabled = currentStep >= steps.length - 1;
+    document.getElementById('playBtn').textContent = timerId ? '⏸ 暂停' : '▶ 播放';
+  }
+
+  // ===== Playback =====
+  function stopPlay() {
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+    document.getElementById('playBtn').textContent = '▶ 播放';
+  }
+
+  function startPlay() {
+    stopPlay();
+    if (currentStep >= steps.length - 1) currentStep = 0;
+    timerId = setInterval(() => {
+      if (currentStep < steps.length - 1) {
+        currentStep++;
+        renderCurrent();
+      } else {
+        stopPlay();
+      }
+    }, SPEED_MS[speedLevel]);
+    renderCurrent();
+  }
+
+  function rebuildAndReset() {
+    stopPlay();
+    steps = buildSteps();
+    currentStep = 0;
+    renderComparison();
+    renderCurrent();
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+  }
+
+  // ===== Events =====
+  document.getElementById('motivationToggleRow').addEventListener('click', () => {
+    const body = document.getElementById('motivationBody');
+    const btn = document.getElementById('motivationToggleBtn');
+    const hidden = body.classList.toggle('hidden');
+    btn.textContent = hidden ? '展开' : '收起';
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      mode = btn.dataset.mode;
+      rebuildAndReset();
+    });
+  });
+
+  function applyInput(raw) {
+    const err = document.getElementById('inputError');
+    const parts = raw.trim().replace(/[\[\]]/g, '').split(/[\s,，]+/).filter(Boolean);
+    const parsed = parts.map(Number);
+    if (parsed.length < 1 || parsed.length > 12 || parsed.some(x => !Number.isInteger(x) || x < -99 || x > 200)) {
+      err.textContent = '请输入 1 到 12 个 -99~200 之间的整数（用逗号或空格分隔）。';
+      err.classList.add('show');
+      return false;
+    }
+    err.classList.remove('show');
+    nums = parsed;
+    rebuildAndReset();
+    return true;
+  }
+
+  document.getElementById('applyBtn').addEventListener('click', () => {
+    if (applyInput(document.getElementById('arrayInput').value)) {
+      document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+    }
+  });
+
+  document.getElementById('arrayInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('applyBtn').click();
+  });
+
+  document.getElementById('randomBtn').addEventListener('click', () => {
+    const len = Math.floor(Math.random() * 4) + 6; // 6..9
+    const arr = Array.from({ length: len }, () => Math.floor(Math.random() * 20) + 1);
+    document.getElementById('arrayInput').value = arr.join(', ');
+    document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+    applyInput(arr.join(','));
+  });
+
+  document.querySelectorAll('.preset-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      const preset = chip.dataset.preset;
+      document.getElementById('arrayInput').value = preset.split(',').join(', ');
+      applyInput(preset);
+    });
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    stopPlay();
+    currentStep = 0;
+    renderCurrent();
+  });
+
+  document.getElementById('prevBtn').addEventListener('click', () => {
+    stopPlay();
+    if (currentStep > 0) {
+      currentStep--;
+      renderCurrent();
+    }
+  });
+
+  document.getElementById('nextBtn').addEventListener('click', () => {
+    stopPlay();
+    if (currentStep < steps.length - 1) {
+      currentStep++;
+      renderCurrent();
+    }
+  });
+
+  document.getElementById('endBtn').addEventListener('click', () => {
+    stopPlay();
+    currentStep = Math.max(0, steps.length - 1);
+    renderCurrent();
+  });
+
+  document.getElementById('playBtn').addEventListener('click', () => {
+    if (timerId) stopPlay();
+    else startPlay();
+  });
+
+  document.getElementById('speedRange').addEventListener('input', (e) => {
+    speedLevel = Number(e.target.value);
+    document.getElementById('speedLabel').textContent = SPEED_TEXT[speedLevel];
+    if (timerId) startPlay();
+  });
+
+  document.getElementById('stepSlider').addEventListener('input', (e) => {
+    stopPlay();
+    currentStep = Number(e.target.value);
+    renderCurrent();
+  });
+
+  document.getElementById('copyCodeBtn').addEventListener('click', () => {
+    const code = CODE_TEMPLATES[mode].lines.join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(() => showToast('代码已复制到剪贴板')).catch(() => fallbackCopy(code));
+    } else {
+      fallbackCopy(code);
+    }
+  });
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('代码已复制到剪贴板');
+    } catch (e) {
+      showToast('复制失败，请手动选中复制');
+    }
+    document.body.removeChild(ta);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      document.getElementById('playBtn').click();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      document.getElementById('nextBtn').click();
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      document.getElementById('prevBtn').click();
+    } else if (e.key === 'r' || e.key === 'R') {
+      document.getElementById('resetBtn').click();
+    }
+  });
+
+  rebuildAndReset();
+})();
+</script>
+</body>
+</html>
