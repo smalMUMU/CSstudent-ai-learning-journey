@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeetCode 15 · 三数之和 交互式可视化</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-light: #64748b;
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --primary-soft: #eef2ff;
+    --left-color: #2563eb;
+    --left-soft: #dbeafe;
+    --right-color: #e11d48;
+    --right-soft: #ffe4e6;
+    --ok-color: #059669;
+    --ok-soft: #d1fae5;
+    --ok-border: #6ee7b7;
+    --warn-color: #d97706;
+    --warn-soft: #fef3c7;
+    --warn-border: #fcd34d;
+    --code-bg: #0f172a;
+    --code-text: #e2e8f0;
+    --code-hl: rgba(56, 189, 248, 0.22);
+    --code-hl-border: #38bdf8;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 16px 16px 32px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .badge-lc {
+    background: var(--primary);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  .header h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .badge-tag {
+    background: var(--surface-2);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  /* Motivation Banner */
+  .motivation-card {
+    background: linear-gradient(135deg, #eef2ff 0%, #f0fdf4 100%);
+    border: 1px solid #c7d2fe;
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 14px;
+  }
+
+  .motivation-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .motivation-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #312e81;
+  }
+
+  .motivation-toggle {
+    background: transparent;
+    border: none;
+    color: #4338ca;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+
+  .motivation-toggle:hover {
+    background: rgba(79, 70, 229, 0.08);
+  }
+
+  .motivation-body {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #1e293b;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 10px;
+  }
+
+  .motivation-body.hidden {
+    display: none;
+  }
+
+  .m-item {
+    background: rgba(255, 255, 255, 0.86);
+    border: 1px solid rgba(199, 210, 254, 0.8);
+    border-radius: var(--radius-sm);
+    padding: 8px 11px;
+  }
+
+  .m-item strong {
+    color: #3730a3;
+    display: block;
+    margin-bottom: 2px;
+    font-size: 12.5px;
+  }
+
+  /* Mode Tabs */
+  .tabs-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .tab-btn {
+    flex: 1 1 200px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .tab-btn:hover {
+    border-color: var(--primary);
+    background: #fafaff;
+  }
+
+  .tab-btn.active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.12);
+  }
+
+  .tab-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+    display: block;
+  }
+
+  .tab-desc {
+    font-size: 11.5px;
+    color: var(--text-light);
+    display: block;
+  }
+
+  .tab-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+    background: var(--surface-2);
+    color: var(--text-muted);
+  }
+
+  .tab-btn.active .tab-pill {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  /* Cards & Controls */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .input-bar {
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .input-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .input-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .array-input {
+    flex: 1 1 220px;
+    min-width: 0;
+    padding: 7px 11px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    background: #fff;
+    outline: none;
+  }
+
+  .array-input:focus {
+    border-color: var(--primary);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--surface-2);
+    border-color: #94a3b8;
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+  }
+
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .preset-chip {
+    font-size: 12px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .preset-chip:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  .preset-chip.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  .input-error {
+    font-size: 12px;
+    color: #dc2626;
+    display: none;
+  }
+
+  .input-error.show {
+    display: block;
+  }
+
+  /* Main Grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.05fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  @media (max-width: 960px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .col-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .viz-card {
+    padding: 14px 16px;
+  }
+
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .card-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  /* Stage Box */
+  .stage-box {
+    background: #fcfdff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .sort-note {
+    font-size: 12px;
+    color: var(--text-light);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .tiles-track {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  .tile-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    min-width: 48px;
+    flex: 1 1 48px;
+    max-width: 68px;
+  }
+
+  .num-tile {
+    width: 100%;
+    height: 44px;
+    border-radius: 9px;
+    border: 1.5px solid var(--border-strong);
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text);
+    transition: all 0.16s ease;
+  }
+
+  .num-tile.is-i {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    color: #3730a3;
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.18);
+  }
+
+  .num-tile.is-l {
+    background: var(--left-soft);
+    border-color: var(--left-color);
+    color: #1d4ed8;
+  }
+
+  .num-tile.is-r {
+    background: var(--right-soft);
+    border-color: var(--right-color);
+    color: #be123c;
+  }
+
+  .num-tile.is-hit {
+    background: var(--ok-soft);
+    border-color: var(--ok-color);
+    color: #047857;
+    box-shadow: 0 0 0 2.5px rgba(5, 150, 105, 0.22);
+    transform: translateY(-2px);
+  }
+
+  .num-tile.is-skip {
+    background: var(--warn-soft);
+    border-color: var(--warn-color);
+    border-style: dashed;
+    color: #92400e;
+  }
+
+  .num-tile.is-dim {
+    background: #f8fafc;
+    border-color: #e2e8f0;
+    color: #94a3b8;
+  }
+
+  .num-idx {
+    font-size: 10px;
+    color: var(--text-light);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  .ptr-tag {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    min-height: 17px;
+    line-height: 15px;
+    white-space: nowrap;
+  }
+
+  .tag-i { background: var(--primary); color: #fff; }
+  .tag-l { background: var(--left-color); color: #fff; }
+  .tag-r { background: var(--right-color); color: #fff; }
+  .tag-ok { background: var(--ok-color); color: #fff; }
+  .tag-skip { background: var(--warn-color); color: #fff; }
+
+  /* Equation Banner */
+  .eq-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  .eq-banner.eq-hit {
+    background: var(--ok-soft);
+    border-color: var(--ok-color);
+    color: #065f46;
+  }
+
+  .eq-banner.eq-low {
+    background: var(--left-soft);
+    border-color: #93c5fd;
+    color: #1e40af;
+  }
+
+  .eq-banner.eq-high {
+    background: var(--right-soft);
+    border-color: #fda4af;
+    color: #9f1239;
+  }
+
+  .eq-banner.eq-prune {
+    background: var(--warn-soft);
+    border-color: var(--warn-color);
+    color: #92400e;
+  }
+
+  .eq-pill {
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(15, 23, 42, 0.1);
+  }
+
+  /* Decision Cards */
+  .decision-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  @media (max-width: 560px) {
+    .decision-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .decision-box {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    background: var(--surface-2);
+    transition: all 0.16s ease;
+  }
+
+  .decision-box.hl-ok {
+    background: var(--ok-soft);
+    border-color: var(--ok-color);
+  }
+
+  .decision-box.hl-warn {
+    background: var(--warn-soft);
+    border-color: var(--warn-color);
+  }
+
+  .decision-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+  }
+
+  .decision-tag {
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.08);
+    color: var(--text);
+  }
+
+  .hl-ok .decision-tag { background: var(--ok-color); color: #fff; }
+  .hl-warn .decision-tag { background: var(--warn-color); color: #fff; }
+
+  .decision-formula {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  /* Narration */
+  .narration-box {
+    margin-top: 12px;
+    padding: 10px 13px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border-left: 4px solid var(--primary);
+    font-size: 13.5px;
+    color: var(--text);
+    min-height: 54px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .narration-box.is-ok {
+    background: var(--ok-soft);
+    border-left-color: var(--ok-color);
+  }
+
+  .narration-box.is-warn {
+    background: var(--warn-soft);
+    border-left-color: var(--warn-color);
+  }
+
+  .narration-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .narration-box.is-ok .narration-badge { color: #047857; }
+  .narration-box.is-warn .narration-badge { color: #b45309; }
+
+  /* Playback Controls */
+  .playback-bar {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .play-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .speed-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .speed-wrap input[type="range"] {
+    width: 82px;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  .scrubber-row {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .scrubber-row input[type="range"] {
+    flex: 1;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  .kbd-hint {
+    font-size: 11.5px;
+    color: var(--text-light);
+    margin-top: 6px;
+  }
+
+  kbd {
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+  }
+
+  /* Results Card */
+  .results-card {
+    padding: 14px 16px;
+  }
+
+  .triplets-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+    min-height: 36px;
+    align-items: center;
+  }
+
+  .triplet-chip {
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--ok-soft);
+    border: 1.5px solid var(--ok-border);
+    color: #065f46;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .empty-note {
+    font-size: 12.5px;
+    color: var(--text-light);
+  }
+
+  /* Code Panel */
+  .code-card {
+    overflow: hidden;
+  }
+
+  .code-header {
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .code-title {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .copy-btn {
+    background: rgba(255, 255, 255, 0.1);
+    color: #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .copy-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .code-body {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 10px 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    line-height: 1.56;
+    overflow-x: auto;
+  }
+
+  .code-line {
+    display: flex;
+    padding: 1px 12px 1px 8px;
+    border-left: 3px solid transparent;
+    white-space: pre-wrap;
+    word-break: break-word;
+    transition: background 0.15s;
+  }
+
+  .code-line.active {
+    background: var(--code-hl);
+    border-left-color: var(--code-hl-border);
+  }
+
+  .line-no {
+    width: 24px;
+    color: #64748b;
+    user-select: none;
+    text-align: right;
+    margin-right: 12px;
+    flex-shrink: 0;
+  }
+
+  .code-note {
+    padding: 10px 14px;
+    background: #fffbeb;
+    border-top: 1px solid #fde68a;
+    font-size: 12.5px;
+    color: #78350f;
+  }
+
+  /* Comparison Table */
+  .compare-card {
+    padding: 14px 16px;
+  }
+
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin-top: 8px;
+  }
+
+  .compare-table th,
+  .compare-table td {
+    padding: 8px 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .compare-table th {
+    color: var(--text-light);
+    font-weight: 600;
+    font-size: 11.5px;
+    background: var(--surface-2);
+  }
+
+  .compare-table tr.active-row {
+    background: var(--primary-soft);
+    font-weight: 600;
+  }
+
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #0f172a;
+    color: #fff;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 100;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Header -->
+  <header class="header">
+    <div class="title-group">
+      <span class="badge-lc">LeetCode 15</span>
+      <h1>三数之和 · 交互式排序双指针与剪枝可视化</h1>
+      <span class="badge-tag">排序去重 / 双指针夹逼 / 三重剪枝</span>
+    </div>
+    <div class="badge-tag">支持单文件离线本地运行</div>
+  </header>
+
+  <!-- Core Motivation -->
+  <section class="motivation-card">
+    <div class="motivation-top" id="motivationToggleRow">
+      <div class="motivation-title">💡 核心动机：为什么先排序？去重为何比 i-1 而不是 i+1？如何靠三重剪枝提速？</div>
+      <button type="button" class="motivation-toggle" id="motivationToggleBtn">收起</button>
+    </div>
+    <div class="motivation-body" id="motivationBody">
+      <div class="m-item">
+        <strong>1. 排序带来的两大红利</strong>
+        排序只需 <code>O(n log n)</code>，却能：① 把相同数字聚在一起实现 <b>O(1) 原地去重</b>；② 固定 <code>i</code> 后，内层变成有序两数之和，用左右指针夹逼把 <code>O(n³)</code> 降为 <b>O(n²)</b>！
+      </div>
+      <div class="m-item">
+        <strong>2. 去重关键：必须和 i-1 比，不能和 i+1 比</strong>
+        若写成 <code>nums[i] == nums[i+1]</code>，会错杀像 <code>[-1, -1, 2]</code> 这样在同组内合法复用两个 -1 的解！与 <code>i-1</code> 比较表示「跳过重复的起点」。
+      </div>
+      <div class="m-item">
+        <strong>3. 三重剪枝（解法二极速优化）</strong>
+        外层循环中：① <code>nums[i] + nums[i+1] + nums[i+2] &gt; 0</code> 直接 <code>break</code>（最小三数和都大于 0，后面更没戏）；② <code>nums[i] + nums[-2] + nums[-1] &lt; 0</code> 直接 <code>continue</code>（带上最大两数都还不够 0）！
+      </div>
+    </div>
+  </section>
+
+  <!-- Mode Tabs -->
+  <nav class="tabs-bar" aria-label="算法模式切换">
+    <button type="button" class="tab-btn active" data-mode="standard">
+      <div>
+        <span class="tab-name">解法一：你的排序 + 双指针</span>
+        <span class="tab-desc">固定 i + 左右夹逼 + 标准三处去重</span>
+      </div>
+      <span class="tab-pill">O(n²)</span>
+    </button>
+    <button type="button" class="tab-btn" data-mode="pruned">
+      <div>
+        <span class="tab-name">解法二：三重剪枝优化版（极速）</span>
+        <span class="tab-desc">加入上下界早停与跳过，大幅减少内层检查</span>
+      </div>
+      <span class="tab-pill">常数最优</span>
+    </button>
+    <button type="button" class="tab-btn" data-mode="hash">
+      <div>
+        <span class="tab-name">解法三：排序 + 哈希表两数之和</span>
+        <span class="tab-desc">固定 i 后用 seen 集合找补数，对比双指针</span>
+      </div>
+      <span class="tab-pill">O(n) 空间</span>
+    </button>
+  </nav>
+
+  <!-- Input & Presets -->
+  <section class="card input-bar">
+    <div class="input-row">
+      <label class="input-label" for="arrayInput">整数数组 nums =</label>
+      <input type="text" id="arrayInput" class="array-input" value="-1, 0, 1, 2, -1, -4" aria-label="整数数组">
+      <button type="button" class="btn btn-primary" id="applyBtn">应用输入</button>
+      <button type="button" class="btn" id="randomBtn">随机生成</button>
+    </div>
+    <div class="input-error" id="inputError"></div>
+    <div class="preset-row">
+      <span class="input-label">预设用例：</span>
+      <button type="button" class="preset-chip active" data-preset="-1,0,1,2,-1,-4">经典示例 (2组)</button>
+      <button type="button" class="preset-chip" data-preset="-2,0,0,2,2">重复去重考验 (1组)</button>
+      <button type="button" class="preset-chip" data-preset="-10,-8,-1,0,1,5,6,7">剪枝特效用例 (1组)</button>
+      <button type="button" class="preset-chip" data-preset="0,0,0,0">全零边界 (1组)</button>
+      <button type="button" class="preset-chip" data-preset="1,2,3,4,5">全正数早停 (0组)</button>
+      <button type="button" class="preset-chip" data-preset="-4,-1,-1,0,1,2,3">多组解综合 (3组)</button>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <div class="main-grid">
+    <!-- Left Column: Visual Stage + Decision + Results -->
+    <div class="col-stack">
+      <section class="card viz-card">
+        <div class="card-head">
+          <div class="card-title">排序数组与三指针夹逼演示</div>
+          <div class="legend">
+            <span class="legend-item"><span class="dot" style="background:var(--primary)"></span>固定起点 i</span>
+            <span class="legend-item"><span class="dot" style="background:var(--left-color)"></span>左指针 L</span>
+            <span class="legend-item"><span class="dot" style="background:var(--right-color)"></span>右指针 R</span>
+            <span class="legend-item"><span class="dot" style="background:var(--ok-color)"></span>命中 0</span>
+            <span class="legend-item"><span class="dot" style="background:var(--warn-color)"></span>去重/剪枝跳过</span>
+          </div>
+        </div>
+
+        <div class="stage-box">
+          <div class="sort-note">
+            <span id="origOrderText">原数组：[-1, 0, 1, 2, -1, -4]</span>
+            <span id="opsCountText" class="mono">内层检查：0 次</span>
+          </div>
+          <div class="tiles-track" id="tilesTrack"></div>
+          <div class="eq-banner" id="eqBanner">准备排序并开始遍历</div>
+        </div>
+
+        <!-- Decision Cards -->
+        <div class="decision-grid">
+          <div class="decision-box" id="boxA">
+            <div class="decision-head">
+              <span id="titleA">当前三数之和 / 条件</span>
+              <span class="decision-tag" id="tagA">计算</span>
+            </div>
+            <div class="decision-formula" id="formulaA">-</div>
+          </div>
+          <div class="decision-box" id="boxB">
+            <div class="decision-head">
+              <span id="titleB">指针移动 / 剪枝动作</span>
+              <span class="decision-tag" id="tagB">动作</span>
+            </div>
+            <div class="decision-formula" id="formulaB">-</div>
+          </div>
+        </div>
+
+        <!-- Narration -->
+        <div class="narration-box" id="narrationBox">
+          <span class="narration-badge" id="narrationBadge">初始化</span>
+          <span id="narrationText">准备开始执行。</span>
+        </div>
+
+        <!-- Playback Controls -->
+        <div class="playback-bar">
+          <div class="play-btns">
+            <button type="button" class="btn" id="resetBtn">⏮ 重置</button>
+            <button type="button" class="btn" id="prevBtn">◀ 上一步</button>
+            <button type="button" class="btn btn-primary" id="playBtn">▶ 播放</button>
+            <button type="button" class="btn" id="nextBtn">下一步 ▶</button>
+            <button type="button" class="btn" id="endBtn">跳到末尾 ⏭</button>
+          </div>
+          <div class="speed-wrap">
+            <span>速度</span>
+            <input type="range" id="speedRange" min="1" max="5" step="1" value="3" aria-label="播放速度">
+            <span id="speedLabel" class="mono">1.0x</span>
+          </div>
+        </div>
+        <div class="scrubber-row">
+          <span class="mono" id="stepCounter">步骤 1 / 1</span>
+          <input type="range" id="stepSlider" min="0" max="0" value="0" aria-label="步骤进度条">
+        </div>
+        <div class="kbd-hint">快捷键：<kbd>Space</kbd> 播放/暂停 · <kbd>←</kbd> <kbd>→</kbd> 单步切换 · <kbd>R</kbd> 重置</div>
+      </section>
+
+      <!-- Collected Results Card -->
+      <section class="card results-card">
+        <div class="card-head">
+          <div class="card-title" id="resTitle">已收集的不重复三元组 res</div>
+          <div class="badge-tag" id="resCount">0 组</div>
+        </div>
+        <div class="triplets-wrap" id="tripletsWrap"></div>
+      </section>
+    </div>
+
+    <!-- Right Column: Synchronized Python Code + Comparison Table -->
+    <div class="col-stack">
+      <section class="card code-card">
+        <div class="code-header">
+          <div class="code-title" id="codeTitle">Python · 你的排序 + 双指针解法</div>
+          <button type="button" class="copy-btn" id="copyCodeBtn">复制代码</button>
+        </div>
+        <div class="code-body" id="codeBody"></div>
+        <div class="code-note" id="codeNote"></div>
+      </section>
+
+      <section class="card compare-card">
+        <div class="card-head">
+          <div class="card-title">各解法在当前输入下的复杂度与实测对比</div>
+        </div>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>解法</th>
+              <th>时间 / 空间</th>
+              <th>内层检查次数</th>
+              <th>特点</th>
+            </tr>
+          </thead>
+          <tbody id="compareTbody"></tbody>
+        </table>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">已复制到剪贴板</div>
+
+<script>
+(function() {
+  const CODE_TEMPLATES = {
+    standard: {
+      title: 'Python · 你的排序 + 双指针解法（标准 O(n²)）',
+      note: '✅ 点评：你的三处去重（外层 i、命中后的 left 与 right）全部正确无误！小优化建议：外层循环只需到 range(len(nums) - 2)，再切到「解法二」看看加上三条上下界剪枝后，能少跑多少步！',
+      lines: [
+        'class Solution:',
+        '    def threeSum(self, nums: list[int]) -> list[list[int]]:',
+        '        nums.sort()',
+        '        res = []',
+        '        for i in range(len(nums)):',
+        '            left, right = i + 1, len(nums) - 1',
+        '            if i > 0 and nums[i] == nums[i - 1]: continue',
+        '            while left < right:',
+        '                s = nums[i] + nums[left] + nums[right]',
+        '                if s == 0:',
+        '                    res.append([nums[i], nums[left], nums[right]])',
+        '                    while left < right and nums[left] == nums[left + 1]: left += 1',
+        '                    while left < right and nums[right] == nums[right - 1]: right -= 1',
+        '                    left += 1; right -= 1',
+        '                elif s < 0: left += 1',
+        '                else: right -= 1',
+        '        return res'
+      ]
+    },
+    pruned: {
+      title: 'Python · 排序 + 双指针 + 三重剪枝（极速版）',
+      note: '🚀 三重剪枝威力：① 最小三数和 > 0 直接 break（涵括了 nums[i] > 0）；② 当前 i 配最大两数仍 < 0 直接 continue 跳过整个内层双指针！在「剪枝特效用例」和「全正数早停」中立竿见影。',
+      lines: [
+        'class Solution:',
+        '    def threeSum(self, nums: list[int]) -> list[list[int]]:',
+        '        nums.sort()',
+        '        n, res = len(nums), []',
+        '        for i in range(n - 2):',
+        '            if i > 0 and nums[i] == nums[i - 1]: continue',
+        '            if nums[i] + nums[i + 1] + nums[i + 2] > 0: break     # 剪枝1',
+        '            if nums[i] + nums[n - 2] + nums[n - 1] < 0: continue  # 剪枝2',
+        '            left, right = i + 1, n - 1',
+        '            while left < right:',
+        '                s = nums[i] + nums[left] + nums[right]',
+        '                if s == 0:',
+        '                    res.append([nums[i], nums[left], nums[right]])',
+        '                    while left < right and nums[left] == nums[left + 1]: left += 1',
+        '                    while left < right and nums[right] == nums[right - 1]: right -= 1',
+        '                    left += 1; right -= 1',
+        '                elif s < 0: left += 1',
+        '                else: right -= 1',
+        '        return res'
+      ]
+    },
+    hash: {
+      title: 'Python · 排序 + 哈希表两数之和（O(n) 空间对照）',
+      note: '🧩 对比思考：固定 i 后把剩余部分当作「两数之和」用哈希集合 seen 查找补数 -nums[i]-nums[j]。虽然也是 O(n²)，但多消耗 O(n) 哈希空间且去重更易出错，工程上首选双指针！',
+      lines: [
+        'class Solution:',
+        '    def threeSum(self, nums: list[int]) -> list[list[int]]:',
+        '        nums.sort()',
+        '        n, res = len(nums), []',
+        '        for i in range(n - 2):',
+        '            if nums[i] > 0: break',
+        '            if i > 0 and nums[i] == nums[i - 1]: continue',
+        '            seen = set()',
+        '            j = i + 1',
+        '            while j < n:',
+        '                need = -nums[i] - nums[j]',
+        '                if need in seen:',
+        '                    res.append([nums[i], need, nums[j]])',
+        '                    while j + 1 < n and nums[j] == nums[j + 1]: j += 1',
+        '                seen.add(nums[j])',
+        '                j += 1',
+        '        return res'
+      ]
+    }
+  };
+
+  let rawNums = [-1, 0, 1, 2, -1, -4];
+  let sortedNums = [];
+  let mode = 'standard'; // 'standard' | 'pruned' | 'hash'
+  let steps = [];
+  let currentStep = 0;
+  let timerId = null;
+  let speedLevel = 3;
+  const SPEED_MS = { 1: 1500, 2: 1050, 3: 760, 4: 440, 5: 220 };
+  const SPEED_TEXT = { 1: '0.5x', 2: '0.75x', 3: '1.0x', 4: '1.7x', 5: '3.0x' };
+
+  function cloneRes(r) { return r.map(x => [...x]); }
+
+  // ===== Step Generators =====
+  function generateTwoPtrSteps(arr, usePruning) {
+    const a = [...arr].sort((x, y) => x - y);
+    const n = a.length;
+    const out = [];
+    const res = [];
+    let checks = 0;
+
+    out.push({
+      i: -1, l: -1, r: -1, skipIdx: -1,
+      sum: null, status: 'init', res: [], checks: 0,
+      eqText: `排序完成：[${a.join(', ')}]`,
+      formulaA: `排序耗时 O(n log n)`,
+      formulaB: usePruning ? '准备带三重剪枝的双指针遍历' : '准备固定 i + 双指针遍历',
+      activeLines: [3, 4],
+      badge: '第一步：数组升序排序',
+      tone: 'normal',
+      text: `先将原数组排序为 [${a.join(', ')}]，让相同元素相邻便于去重，同时支持左右指针按大小夹逼。`
+    });
+
+    const limit = usePruning ? n - 2 : n;
+    for (let i = 0; i < limit; i++) {
+      if (i > 0 && a[i] === a[i - 1]) {
+        out.push({
+          i, l: -1, r: -1, skipIdx: i,
+          sum: null, status: 'prune', res: cloneRes(res), checks,
+          eqText: `跳过重复起点 nums[${i}] == nums[${i - 1}] == ${a[i]}`,
+          formulaA: `nums[${i}] == nums[${i - 1}] (${a[i]})`,
+          formulaB: '外层去重：continue 跳过',
+          activeLines: usePruning ? [5, 6] : [5, 7],
+          badge: `⏭ 外层去重：跳过重复起点 i=${i} (${a[i]})`,
+          tone: 'warn',
+          text: `nums[${i}] 与刚枚举过的 nums[${i - 1}] 同为 ${a[i]}，再以它为起点只会产生重复三元组，直接 continue 跳过！`
+        });
+        continue;
+      }
+
+      if (usePruning) {
+        if (a[i] + a[i + 1] + a[i + 2] > 0) {
+          out.push({
+            i, l: i + 1, r: i + 2, skipIdx: i,
+            sum: a[i] + a[i + 1] + a[i + 2], status: 'prune', res: cloneRes(res), checks,
+            eqText: `🚀 剪枝 1：${a[i]} + ${a[i + 1]} + ${a[i + 2]} = ${a[i] + a[i + 1] + a[i + 2]} > 0 → 直接 break！`,
+            formulaA: `当前最小三数和 = ${a[i] + a[i + 1] + a[i + 2]} > 0`,
+            formulaB: '后续所有组合必 > 0，立刻提前终止！',
+            activeLines: [7],
+            badge: '🚀 剪枝 1 触发 · 直接 break 结束！',
+            tone: 'warn',
+            text: `即使取当前 i=${i} 及紧邻的最小两数，和也已经达到 ${a[i] + a[i + 1] + a[i + 2]} > 0！后续任何组合都不可能为 0，直接 break！`
+          });
+          break;
+        }
+        if (a[i] + a[n - 2] + a[n - 1] < 0) {
+          out.push({
+            i, l: n - 2, r: n - 1, skipIdx: i,
+            sum: a[i] + a[n - 2] + a[n - 1], status: 'prune', res: cloneRes(res), checks,
+            eqText: `🚀 剪枝 2：${a[i]} + ${a[n - 2]} + ${a[n - 1]} = ${a[i] + a[n - 2] + a[n - 1]} < 0 → 跳过整个内层！`,
+            formulaA: `当前最大三数和 = ${a[i] + a[n - 2] + a[n - 1]} < 0`,
+            formulaB: `continue：省去 i=${i} 的全部内层双指针`,
+            activeLines: [8],
+            badge: `🚀 剪枝 2 触发 · 跳过 i=${i} (${a[i]})`,
+            tone: 'warn',
+            text: `nums[${i}]=${a[i]} 即使搭配数组最大的两个数 (${a[n - 2]}, ${a[n - 1]})，总和也只有 ${a[i] + a[n - 2] + a[n - 1]} < 0，直接跳过整个内层！`
+          });
+          continue;
+        }
+      }
+
+      let left = i + 1, right = n - 1;
+      while (left < right) {
+        checks++;
+        const s = a[i] + a[left] + a[right];
+        const curL = left, curR = right;
+        if (s === 0) {
+          res.push([a[i], a[left], a[right]]);
+          let skipL = 0, skipR = 0;
+          while (left < right && a[left] === a[left + 1]) { left++; skipL++; }
+          while (left < right && a[right] === a[right - 1]) { right--; skipR++; }
+          left++;
+          right--;
+          const dedupMsg = (skipL || skipR) ? `（跳过重复 L×${skipL}、R×${skipR}）` : '';
+          out.push({
+            i, l: curL, r: curR, skipIdx: -1,
+            sum: 0, status: 'hit', res: cloneRes(res), checks,
+            eqText: `🎯 ${a[i]} + ${a[curL]} + ${a[curR]} = 0`,
+            formulaA: `三数之和 == 0 → 收集 [${a[i]}, ${a[curL]}, ${a[curR]}]`,
+            formulaB: `去重后 L→${left}, R→${right} ${dedupMsg}`,
+            activeLines: usePruning ? [11, 12, 13, 14, 15, 16] : [9, 10, 11, 12, 13, 14],
+            badge: `🎯 命中三元组 [${a[i]}, ${a[curL]}, ${a[curR]}]！`,
+            tone: 'ok',
+            text: `nums[${i}](${a[i]}) + nums[${curL}](${a[curL]}) + nums[${curR}](${a[curR]}) = 0！收入答案并跳过相邻重复值${dedupMsg}，双指针同时向内收缩。`
+          });
+        } else if (s < 0) {
+          left++;
+          out.push({
+            i, l: curL, r: curR, skipIdx: -1,
+            sum: s, status: 'low', res: cloneRes(res), checks,
+            eqText: `${a[i]} + ${a[curL]} + ${a[curR]} = ${s} < 0（偏小）`,
+            formulaA: `sum = ${s} < 0`,
+            formulaB: `左指针右移变大：L ${curL} → ${left}`,
+            activeLines: usePruning ? [11, 17] : [9, 15],
+            badge: `和偏小 (${s}) → 左指针 L 右移`,
+            tone: 'normal',
+            text: `当前三数和为 ${s} < 0，需要更大的数，将左指针 L 从 ${curL} 右移到 ${left}。`
+          });
+        } else {
+          right--;
+          out.push({
+            i, l: curL, r: curR, skipIdx: -1,
+            sum: s, status: 'high', res: cloneRes(res), checks,
+            eqText: `${a[i]} + ${a[curL]} + ${a[curR]} = ${s} > 0（偏大）`,
+            formulaA: `sum = ${s} > 0`,
+            formulaB: `右指针左移变小：R ${curR} → ${right}`,
+            activeLines: usePruning ? [11, 18] : [9, 16],
+            badge: `和偏大 (${s}) → 右指针 R 左移`,
+            tone: 'normal',
+            text: `当前三数和为 ${s} > 0，需要更小的数，将右指针 R 从 ${curR} 左移到 ${right}。`
+          });
+        }
+      }
+    }
+
+    out.push({
+      i: -1, l: -1, r: -1, skipIdx: -1,
+      sum: null, status: 'done', res: cloneRes(res), checks,
+      eqText: `遍历完成！共找到 ${res.length} 组不重复三元组（内层检查 ${checks} 次）`,
+      formulaA: `总内层检查：${checks} 次`,
+      formulaB: `返回 ${res.length} 组答案`,
+      activeLines: usePruning ? [19] : [17],
+      badge: `🎉 搜索完成！共 ${res.length} 组解`,
+      tone: 'ok',
+      text: `全部搜索完成，共执行 ${checks} 次内层检查，找到 ${res.length} 组和为 0 的不重复三元组。`
+    });
+    return out;
+  }
+
+  function generateHashSteps(arr) {
+    const a = [...arr].sort((x, y) => x - y);
+    const n = a.length;
+    const out = [];
+    const res = [];
+    let checks = 0;
+
+    out.push({
+      i: -1, l: -1, r: -1, skipIdx: -1,
+      sum: null, status: 'init', res: [], checks: 0,
+      eqText: `排序完成：[${a.join(', ')}]（固定 i + 哈希集合 seen）`,
+      formulaA: '排序后固定 i，内层用 seen 集合找补数',
+      formulaB: '额外空间 O(n)',
+      activeLines: [3, 4],
+      badge: '第一步：数组升序排序',
+      tone: 'normal',
+      text: `先排序为 [${a.join(', ')}]，固定起点 i 后，用哈希集合 seen 记录遍历过的元素，查找补数 need = -nums[i] - nums[j]。`
+    });
+
+    for (let i = 0; i < n - 2; i++) {
+      if (a[i] > 0) {
+        out.push({
+          i, l: -1, r: -1, skipIdx: i,
+          sum: null, status: 'prune', res: cloneRes(res), checks,
+          eqText: `nums[${i}] = ${a[i]} > 0 → 直接 break！`,
+          formulaA: `nums[${i}] > 0`,
+          formulaB: '后续全为正数，提前结束',
+          activeLines: [6],
+          badge: '🚀 首数 > 0 · 提前 break',
+          tone: 'warn',
+          text: `nums[${i}] = ${a[i]} > 0，后面的数更大，不可能凑出 0，直接结束。`
+        });
+        break;
+      }
+      if (i > 0 && a[i] === a[i - 1]) {
+        out.push({
+          i, l: -1, r: -1, skipIdx: i,
+          sum: null, status: 'prune', res: cloneRes(res), checks,
+          eqText: `跳过重复起点 nums[${i}] == ${a[i]}`,
+          formulaA: `nums[${i}] == nums[${i - 1}]`,
+          formulaB: '外层去重 continue',
+          activeLines: [7],
+          badge: `⏭ 跳过重复起点 i=${i}`,
+          tone: 'warn',
+          text: `nums[${i}] 与前一个起点相同，跳过以避免重复。`
+        });
+        continue;
+      }
+
+      const seen = new Map(); // val -> index
+      let j = i + 1;
+      while (j < n) {
+        checks++;
+        const need = -a[i] - a[j];
+        const curJ = j;
+        if (seen.has(need)) {
+          const seenIdx = seen.get(need);
+          res.push([a[i], need, a[j]]);
+          while (j + 1 < n && a[j] === a[j + 1]) j++;
+          out.push({
+            i, l: seenIdx, r: curJ, skipIdx: -1,
+            sum: 0, status: 'hit', res: cloneRes(res), checks,
+            eqText: `🎯 need = ${need} 在 seen 中！命中 [${a[i]}, ${need}, ${a[curJ]}]`,
+            formulaA: `need = -(${a[i]}) - (${a[curJ]}) = ${need} ∈ seen`,
+            formulaB: `收集并跳过后续重复的 ${a[curJ]}`,
+            activeLines: [11, 12, 13, 14],
+            badge: `🎯 哈希命中 [${a[i]}, ${need}, ${a[curJ]}]`,
+            tone: 'ok',
+            text: `j=${curJ} (值 ${a[curJ]}) 需要补数 ${need}，在 seen 集合中找到（下标 ${seenIdx}），收集答案并跳过连续相同的 ${a[curJ]}。`
+          });
+        } else {
+          out.push({
+            i, l: -1, r: curJ, skipIdx: -1,
+            sum: a[i] + a[curJ], status: 'low', res: cloneRes(res), checks,
+            eqText: `j=${curJ}(${a[curJ]})，need = ${need} 不在 seen → 加入 seen`,
+            formulaA: `need = ${need} ∉ seen`,
+            formulaB: `seen.add(${a[curJ]})，继续右移 j`,
+            activeLines: [11, 12, 15, 16],
+            badge: `未命中补数 ${need} → 写入 seen`,
+            tone: 'normal',
+            text: `j=${curJ} (值 ${a[curJ]}) 需要补数 ${need}，当前 seen 中不存在，把 ${a[curJ]} 加入 seen 后继续。`
+          });
+        }
+        seen.set(a[curJ], curJ);
+        j++;
+      }
+    }
+
+    out.push({
+      i: -1, l: -1, r: -1, skipIdx: -1,
+      sum: null, status: 'done', res: cloneRes(res), checks,
+      eqText: `遍历完成！共找到 ${res.length} 组答案（哈希查询 ${checks} 次）`,
+      formulaA: `总哈希查询：${checks} 次`,
+      formulaB: `返回 ${res.length} 组答案`,
+      activeLines: [17],
+      badge: `🎉 搜索完成！共 ${res.length} 组解`,
+      tone: 'ok',
+      text: `哈希法完成，共查询 ${checks} 次，找到 ${res.length} 组不重复三元组。`
+    });
+    return out;
+  }
+
+  function buildSteps() {
+    sortedNums = [...rawNums].sort((x, y) => x - y);
+    if (mode === 'standard') return generateTwoPtrSteps(rawNums, false);
+    if (mode === 'pruned') return generateTwoPtrSteps(rawNums, true);
+    return generateHashSteps(rawNums);
+  }
+
+  // ===== Rendering =====
+  function renderStage(step) {
+    document.getElementById('origOrderText').textContent = `原数组：[${rawNums.join(', ')}]`;
+    document.getElementById('opsCountText').textContent = `内层检查：${step.checks} 次`;
+
+    const track = document.getElementById('tilesTrack');
+    track.innerHTML = sortedNums.map((v, idx) => {
+      const isI = idx === step.i;
+      const isL = idx === step.l;
+      const isR = idx === step.r;
+      const isSkip = idx === step.skipIdx;
+      const isHit = step.status === 'hit' && (isI || isL || isR);
+
+      let cls = '';
+      if (isHit) cls = 'is-hit';
+      else if (isSkip) cls = 'is-skip';
+      else if (isI) cls = 'is-i';
+      else if (isL) cls = 'is-l';
+      else if (isR) cls = 'is-r';
+      else if (step.i >= 0 && idx < step.i) cls = 'is-dim';
+
+      let tagHtml = '<span class="ptr-tag"></span>';
+      if (isHit) tagHtml = `<span class="ptr-tag tag-ok">${isI ? 'i✓' : isL ? (mode === 'hash' ? 'seen✓' : 'L✓') : (mode === 'hash' ? 'j✓' : 'R✓')}</span>`;
+      else if (isSkip) tagHtml = '<span class="ptr-tag tag-skip">跳过</span>';
+      else if (isI) tagHtml = '<span class="ptr-tag tag-i">i</span>';
+      else if (isL) tagHtml = `<span class="ptr-tag tag-l">${mode === 'hash' ? 'seen' : 'L'}</span>`;
+      else if (isR) tagHtml = `<span class="ptr-tag tag-r">${mode === 'hash' ? 'j' : 'R'}</span>`;
+
+      return `<div class="tile-wrap">
+        <div class="num-tile ${cls}">${v}</div>
+        <span class="num-idx">[${idx}]</span>
+        ${tagHtml}
+      </div>`;
+    }).join('');
+
+    const eq = document.getElementById('eqBanner');
+    eq.className = 'eq-banner' + (step.status === 'hit' ? ' eq-hit' : step.status === 'low' ? ' eq-low' : step.status === 'high' ? ' eq-high' : step.status === 'prune' ? ' eq-prune' : '');
+    eq.textContent = step.eqText;
+  }
+
+  function renderResults(step) {
+    document.getElementById('resCount').textContent = `${step.res.length} 组`;
+    const wrap = document.getElementById('tripletsWrap');
+    if (!step.res.length) {
+      wrap.innerHTML = '<span class="empty-note">暂未收集到满足和为 0 的三元组</span>';
+      return;
+    }
+    wrap.innerHTML = step.res.map(t => `<span class="triplet-chip">[${t.join(', ')}]</span>`).join('');
+  }
+
+  function renderCode(step) {
+    const tpl = CODE_TEMPLATES[mode];
+    document.getElementById('codeTitle').textContent = tpl.title;
+    document.getElementById('codeNote').textContent = tpl.note;
+    const activeSet = new Set(step.activeLines || []);
+    document.getElementById('codeBody').innerHTML = tpl.lines.map((line, idx) => {
+      const ln = idx + 1;
+      const escaped = line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return `<div class="code-line ${activeSet.has(ln) ? 'active' : ''}"><span class="line-no">${ln}</span><span>${escaped}</span></div>`;
+    }).join('');
+  }
+
+  function renderComparison() {
+    const sStd = generateTwoPtrSteps(rawNums, false);
+    const sPrune = generateTwoPtrSteps(rawNums, true);
+    const sHash = generateHashSteps(rawNums);
+    const cStd = sStd[sStd.length - 1].checks;
+    const cPrune = sPrune[sPrune.length - 1].checks;
+    const cHash = sHash[sHash.length - 1].checks;
+    const n = rawNums.length;
+    const bfOps = Math.round((n * (n - 1) * (n - 2)) / 6);
+
+    const rows = [
+      { id: 'standard', name: '你的排序 + 双指针', comp: 'O(n²) / O(1)', ops: `${cStd} 次`, note: '标准经典，去重清晰' },
+      { id: 'pruned', name: '三重剪枝优化版', comp: 'O(n²) / O(1)', ops: `${cPrune} 次`, note: cPrune < cStd ? `比标准版少 ${cStd - cPrune} 次` : '常数最优' },
+      { id: 'hash', name: '排序 + 哈希两数之和', comp: 'O(n²) / O(n)', ops: `${cHash} 次`, note: '额外哈希空间，去重稍绕' },
+      { id: 'bf', name: '三重循环暴力（对照）', comp: 'O(n³) / O(1)', ops: `${bfOps} 组`, note: 'n=3000 时必然超时 (TLE)' }
+    ];
+    document.getElementById('compareTbody').innerHTML = rows.map(r => `
+      <tr class="${r.id === mode ? 'active-row' : ''}">
+        <td>${r.name}</td>
+        <td class="mono">${r.comp}</td>
+        <td class="mono">${r.ops}</td>
+        <td>${r.note}</td>
+      </tr>
+    `).join('');
+  }
+
+  function renderCurrent() {
+    if (!steps.length) return;
+    const step = steps[currentStep];
+
+    renderStage(step);
+    renderResults(step);
+    renderCode(step);
+
+    const boxA = document.getElementById('boxA');
+    const boxB = document.getElementById('boxB');
+    boxA.className = 'decision-box ' + (step.tone === 'ok' ? 'hl-ok' : step.tone === 'warn' ? 'hl-warn' : '');
+    boxB.className = 'decision-box ' + (step.tone === 'ok' ? 'hl-ok' : step.tone === 'warn' ? 'hl-warn' : '');
+    document.getElementById('formulaA').textContent = step.formulaA;
+    document.getElementById('formulaB').textContent = step.formulaB;
+    document.getElementById('tagA').textContent = step.status === 'hit' ? '命中 0 ✓' : step.status === 'prune' ? '剪枝/去重' : '计算';
+    document.getElementById('tagB').textContent = step.status === 'hit' ? '收集 + 收缩' : step.status === 'prune' ? '跳过' : '推进';
+
+    const box = document.getElementById('narrationBox');
+    box.className = 'narration-box' + (step.tone === 'ok' ? ' is-ok' : step.tone === 'warn' ? ' is-warn' : '');
+    document.getElementById('narrationBadge').textContent = step.badge;
+    document.getElementById('narrationText').textContent = step.text;
+
+    const slider = document.getElementById('stepSlider');
+    slider.max = Math.max(0, steps.length - 1);
+    slider.value = currentStep;
+    document.getElementById('stepCounter').textContent = `步骤 ${currentStep + 1} / ${steps.length}`;
+    document.getElementById('prevBtn').disabled = currentStep === 0;
+    document.getElementById('nextBtn').disabled = currentStep >= steps.length - 1;
+    document.getElementById('playBtn').textContent = timerId ? '⏸ 暂停' : '▶ 播放';
+  }
+
+  // ===== Playback =====
+  function stopPlay() {
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+    document.getElementById('playBtn').textContent = '▶ 播放';
+  }
+
+  function startPlay() {
+    stopPlay();
+    if (currentStep >= steps.length - 1) currentStep = 0;
+    timerId = setInterval(() => {
+      if (currentStep < steps.length - 1) {
+        currentStep++;
+        renderCurrent();
+      } else {
+        stopPlay();
+      }
+    }, SPEED_MS[speedLevel]);
+    renderCurrent();
+  }
+
+  function rebuildAndReset() {
+    stopPlay();
+    steps = buildSteps();
+    currentStep = 0;
+    renderComparison();
+    renderCurrent();
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+  }
+
+  // ===== Events =====
+  document.getElementById('motivationToggleRow').addEventListener('click', () => {
+    const body = document.getElementById('motivationBody');
+    const btn = document.getElementById('motivationToggleBtn');
+    const hidden = body.classList.toggle('hidden');
+    btn.textContent = hidden ? '展开' : '收起';
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      mode = btn.dataset.mode;
+      rebuildAndReset();
+    });
+  });
+
+  function applyInput(raw) {
+    const err = document.getElementById('inputError');
+    const parts = raw.trim().replace(/[\[\]]/g, '').split(/[\s,，]+/).filter(Boolean);
+    const parsed = parts.map(Number);
+    if (parsed.length < 3 || parsed.length > 12 || parsed.some(x => !Number.isInteger(x) || x < -30 || x > 30)) {
+      err.textContent = '请输入 3 到 12 个 -30~30 之间的整数（用逗号或空格分隔）。';
+      err.classList.add('show');
+      return false;
+    }
+    err.classList.remove('show');
+    rawNums = parsed;
+    rebuildAndReset();
+    return true;
+  }
+
+  document.getElementById('applyBtn').addEventListener('click', () => {
+    if (applyInput(document.getElementById('arrayInput').value)) {
+      document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+    }
+  });
+
+  document.getElementById('arrayInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('applyBtn').click();
+  });
+
+  document.getElementById('randomBtn').addEventListener('click', () => {
+    const len = Math.floor(Math.random() * 4) + 6; // 6..9
+    const arr = Array.from({ length: len }, () => Math.floor(Math.random() * 11) - 5); // -5..5
+    document.getElementById('arrayInput').value = arr.join(', ');
+    document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+    applyInput(arr.join(','));
+  });
+
+  document.querySelectorAll('.preset-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      const preset = chip.dataset.preset;
+      document.getElementById('arrayInput').value = preset.split(',').join(', ');
+      applyInput(preset);
+    });
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    stopPlay();
+    currentStep = 0;
+    renderCurrent();
+  });
+
+  document.getElementById('prevBtn').addEventListener('click', () => {
+    stopPlay();
+    if (currentStep > 0) {
+      currentStep--;
+      renderCurrent();
+    }
+  });
+
+  document.getElementById('nextBtn').addEventListener('click', () => {
+    stopPlay();
+    if (currentStep < steps.length - 1) {
+      currentStep++;
+      renderCurrent();
+    }
+  });
+
+  document.getElementById('endBtn').addEventListener('click', () => {
+    stopPlay();
+    currentStep = Math.max(0, steps.length - 1);
+    renderCurrent();
+  });
+
+  document.getElementById('playBtn').addEventListener('click', () => {
+    if (timerId) stopPlay();
+    else startPlay();
+  });
+
+  document.getElementById('speedRange').addEventListener('input', (e) => {
+    speedLevel = Number(e.target.value);
+    document.getElementById('speedLabel').textContent = SPEED_TEXT[speedLevel];
+    if (timerId) startPlay();
+  });
+
+  document.getElementById('stepSlider').addEventListener('input', (e) => {
+    stopPlay();
+    currentStep = Number(e.target.value);
+    renderCurrent();
+  });
+
+  document.getElementById('copyCodeBtn').addEventListener('click', () => {
+    const code = CODE_TEMPLATES[mode].lines.join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(() => showToast('代码已复制到剪贴板')).catch(() => fallbackCopy(code));
+    } else {
+      fallbackCopy(code);
+    }
+  });
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('代码已复制到剪贴板');
+    } catch (e) {
+      showToast('复制失败，请手动选中复制');
+    }
+    document.body.removeChild(ta);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      document.getElementById('playBtn').click();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      document.getElementById('nextBtn').click();
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      document.getElementById('prevBtn').click();
+    } else if (e.key === 'r' || e.key === 'R') {
+      document.getElementById('resetBtn').click();
+    }
+  });
+
+  rebuildAndReset();
+})();
+</script>
+</body>
+</html>
