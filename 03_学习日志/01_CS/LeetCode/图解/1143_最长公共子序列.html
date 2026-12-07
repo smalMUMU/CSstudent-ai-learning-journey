@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeetCode 1143 · 最长公共子序列 交互式可视化</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-light: #64748b;
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --primary-soft: #eef2ff;
+    --match-color: #059669;
+    --match-soft: #d1fae5;
+    --match-border: #6ee7b7;
+    --diag-color: #2563eb;
+    --diag-soft: #dbeafe;
+    --warn-color: #d97706;
+    --warn-soft: #fef3c7;
+    --warn-border: #fcd34d;
+    --code-bg: #0f172a;
+    --code-text: #e2e8f0;
+    --code-hl: rgba(56, 189, 248, 0.22);
+    --code-hl-border: #38bdf8;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 16px 16px 32px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .badge-lc {
+    background: var(--primary);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  .header h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .badge-tag {
+    background: var(--surface-2);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  /* Motivation Banner */
+  .motivation-card {
+    background: linear-gradient(135deg, #eef2ff 0%, #ecfdf5 100%);
+    border: 1px solid #c7d2fe;
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 14px;
+  }
+
+  .motivation-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .motivation-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #312e81;
+  }
+
+  .motivation-toggle {
+    background: transparent;
+    border: none;
+    color: #4338ca;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+
+  .motivation-toggle:hover {
+    background: rgba(79, 70, 229, 0.08);
+  }
+
+  .motivation-body {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #1e293b;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 10px;
+  }
+
+  .motivation-body.hidden {
+    display: none;
+  }
+
+  .m-item {
+    background: rgba(255, 255, 255, 0.86);
+    border: 1px solid rgba(199, 210, 254, 0.8);
+    border-radius: var(--radius-sm);
+    padding: 8px 11px;
+  }
+
+  .m-item strong {
+    color: #3730a3;
+    display: block;
+    margin-bottom: 2px;
+    font-size: 12.5px;
+  }
+
+  /* Mode Tabs */
+  .tabs-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .tab-btn {
+    flex: 1 1 200px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .tab-btn:hover {
+    border-color: var(--primary);
+    background: #fafaff;
+  }
+
+  .tab-btn.active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.12);
+  }
+
+  .tab-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+    display: block;
+  }
+
+  .tab-desc {
+    font-size: 11.5px;
+    color: var(--text-light);
+    display: block;
+  }
+
+  .tab-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+    background: var(--surface-2);
+    color: var(--text-muted);
+  }
+
+  .tab-btn.active .tab-pill {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  /* Cards & Controls */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .input-bar {
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .input-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .input-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .str-input {
+    width: 150px;
+    padding: 7px 11px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    background: #fff;
+    outline: none;
+  }
+
+  .str-input:focus {
+    border-color: var(--primary);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--surface-2);
+    border-color: #94a3b8;
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+  }
+
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .preset-chip {
+    font-size: 12px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .preset-chip:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  .preset-chip.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  .input-error {
+    font-size: 12px;
+    color: #dc2626;
+    display: none;
+  }
+
+  .input-error.show {
+    display: block;
+  }
+
+  /* Main Grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.05fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  @media (max-width: 960px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .col-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .viz-card {
+    padding: 14px 16px;
+  }
+
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .card-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  /* Stage Box */
+  .stage-box {
+    background: #fcfdff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-x: auto;
+  }
+
+  /* String Alignment Mini-Bar */
+  .strings-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .str-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .str-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-right: 3px;
+  }
+
+  .mini-char {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    border: 1.5px solid var(--border-strong);
+    background: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .mini-char.is-active {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    color: #3730a3;
+  }
+
+  .mini-char.is-match {
+    background: var(--match-soft);
+    border-color: var(--match-color);
+    color: #047857;
+  }
+
+  /* 2D DP Table */
+  .dp-table-wrap {
+    overflow-x: auto;
+    display: flex;
+    justify-content: center;
+  }
+
+  .dp-table {
+    border-collapse: separate;
+    border-spacing: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  .dp-table th {
+    width: 44px;
+    height: 30px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text-muted);
+  }
+
+  .dp-table th.hdr-active {
+    color: var(--primary);
+    background: var(--primary-soft);
+    border-radius: 6px;
+  }
+
+  .dp-td {
+    width: 46px;
+    height: 44px;
+    border-radius: 7px;
+    border: 1.5px solid var(--border);
+    background: var(--surface-2);
+    text-align: center;
+    vertical-align: middle;
+    position: relative;
+    transition: all 0.14s ease;
+  }
+
+  .dp-td.is-empty {
+    background: #f8fafc;
+    color: #cbd5e1;
+    border-style: dashed;
+  }
+
+  .dp-td.is-zero {
+    background: #f1f5f9;
+    color: #94a3b8;
+  }
+
+  .dp-td.is-cur {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.22);
+  }
+
+  .dp-td.is-cur-match {
+    background: var(--match-soft);
+    border-color: var(--match-color);
+    box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.25);
+  }
+
+  .dp-td.is-diag {
+    background: var(--diag-soft);
+    border-color: var(--diag-color);
+  }
+
+  .dp-td.is-side {
+    background: var(--warn-soft);
+    border-color: var(--warn-color);
+  }
+
+  .dp-td.is-path {
+    background: var(--match-soft);
+    border-color: var(--match-color);
+  }
+
+  .dp-td.is-freed {
+    opacity: 0.35;
+  }
+
+  .td-val {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+    display: block;
+    line-height: 1.1;
+  }
+
+  .dp-td.is-empty .td-val { color: #cbd5e1; }
+  .dp-td.is-zero .td-val { color: #94a3b8; }
+
+  .td-dir {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-light);
+    display: block;
+    line-height: 1;
+    margin-top: 2px;
+  }
+
+  .dp-td.is-cur-match .td-dir,
+  .dp-td.is-path .td-dir { color: #047857; }
+
+  /* 1D Rolling Strip */
+  .rolling-strip-card {
+    padding: 14px 16px;
+  }
+
+  .rolling-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 8px;
+  }
+
+  .r-cell {
+    min-width: 60px;
+    flex: 1 1 60px;
+    max-width: 96px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px 5px;
+    text-align: center;
+    background: var(--surface-2);
+  }
+
+  .r-cell.is-diag { background: var(--diag-soft); border-color: var(--diag-color); }
+  .r-cell.is-cur { background: var(--primary-soft); border-color: var(--primary); }
+  .r-cell.is-match { background: var(--match-soft); border-color: var(--match-color); }
+  .r-cell.is-side { background: var(--warn-soft); border-color: var(--warn-color); }
+
+  .r-idx {
+    font-size: 10px;
+    color: var(--text-light);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  .r-val {
+    font-size: 15.5px;
+    font-weight: 800;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--text);
+    margin: 2px 0;
+  }
+
+  .r-role {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    min-height: 14px;
+  }
+
+  /* Decision Cards */
+  .decision-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  @media (max-width: 560px) {
+    .decision-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .decision-box {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    background: var(--surface-2);
+    transition: all 0.16s ease;
+  }
+
+  .decision-box.hl-match {
+    background: var(--match-soft);
+    border-color: var(--match-color);
+  }
+
+  .decision-box.hl-warn {
+    background: var(--warn-soft);
+    border-color: var(--warn-color);
+  }
+
+  .decision-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+  }
+
+  .decision-tag {
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.08);
+    color: var(--text);
+  }
+
+  .hl-match .decision-tag { background: var(--match-color); color: #fff; }
+  .hl-warn .decision-tag { background: var(--warn-color); color: #fff; }
+
+  .decision-formula {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  /* Summary Bar */
+  .plan-summary {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--match-soft);
+    border: 1px solid var(--match-border);
+    font-size: 12.5px;
+    color: #065f46;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  /* Narration */
+  .narration-box {
+    margin-top: 12px;
+    padding: 10px 13px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border-left: 4px solid var(--primary);
+    font-size: 13.5px;
+    color: var(--text);
+    min-height: 54px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .narration-box.is-match {
+    background: var(--match-soft);
+    border-left-color: var(--match-color);
+  }
+
+  .narration-box.is-warn {
+    background: var(--warn-soft);
+    border-left-color: var(--warn-color);
+  }
+
+  .narration-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .narration-box.is-match .narration-badge { color: #047857; }
+  .narration-box.is-warn .narration-badge { color: #b45309; }
+
+  /* Playback Controls */
+  .playback-bar {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .play-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .speed-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .speed-wrap input[type="range"] {
+    width: 82px;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  .scrubber-row {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .scrubber-row input[type="range"] {
+    flex: 1;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  .kbd-hint {
+    font-size: 11.5px;
+    color: var(--text-light);
+    margin-top: 6px;
+  }
+
+  kbd {
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+  }
+
+  /* Code Panel */
+  .code-card {
+    overflow: hidden;
+  }
+
+  .code-header {
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .code-title {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .copy-btn {
+    background: rgba(255, 255, 255, 0.1);
+    color: #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .copy-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .code-body {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 10px 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.8px;
+    line-height: 1.6;
+    overflow-x: auto;
+  }
+
+  .code-line {
+    display: flex;
+    padding: 1px 12px 1px 8px;
+    border-left: 3px solid transparent;
+    white-space: pre-wrap;
+    word-break: break-word;
+    transition: background 0.15s;
+  }
+
+  .code-line.active {
+    background: var(--code-hl);
+    border-left-color: var(--code-hl-border);
+  }
+
+  .line-no {
+    width: 24px;
+    color: #64748b;
+    user-select: none;
+    text-align: right;
+    margin-right: 12px;
+    flex-shrink: 0;
+  }
+
+  .code-note {
+    padding: 10px 14px;
+    background: #fffbeb;
+    border-top: 1px solid #fde68a;
+    font-size: 12.5px;
+    color: #78350f;
+  }
+
+  /* Comparison Table */
+  .compare-card {
+    padding: 14px 16px;
+  }
+
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin-top: 8px;
+  }
+
+  .compare-table th,
+  .compare-table td {
+    padding: 8px 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .compare-table th {
+    color: var(--text-light);
+    font-weight: 600;
+    font-size: 11.5px;
+    background: var(--surface-2);
+  }
+
+  .compare-table tr.active-row {
+    background: var(--primary-soft);
+    font-weight: 600;
+  }
+
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #0f172a;
+    color: #fff;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 100;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Header -->
+  <header class="header">
+    <div class="title-group">
+      <span class="badge-lc">LeetCode 1143</span>
+      <h1>最长公共子序列（LCS）· 交互式二维 DP 可视化</h1>
+      <span class="badge-tag">二维 DP / 滚动数组压缩 / 记忆化搜索</span>
+    </div>
+    <div class="badge-tag">支持单文件离线本地运行</div>
+  </header>
+
+  <!-- Core Motivation -->
+  <section class="motivation-card">
+    <div class="motivation-top" id="motivationToggleRow">
+      <div class="motivation-title">💡 核心动机：为什么多开一行一列 0？字符相等走 ↖、不等取 max(↑, ←) 如何压缩到一维？</div>
+      <button type="button" class="motivation-toggle" id="motivationToggleBtn">收起</button>
+    </div>
+    <div class="motivation-body" id="motivationBody">
+      <div class="m-item">
+        <strong>1. 哨兵行/列的妙用：(m+1) × (n+1)</strong>
+        <code>dp[i][j]</code> 定义为 <code>text1[:i]</code> 与 <code>text2[:j]</code> 的 LCS 长度。第 0 行和第 0 列代表「空串」，LCS 必为 0，从而免去 <code>i == 0</code> 或 <code>j == 0</code> 的一切越界判断！
+      </div>
+      <div class="m-item">
+        <strong>2. 两条转移规则（↖ 配对 vs ↑/← 舍弃）</strong>
+        末尾字符相等时，两字符直接配对，从<b>左上角 <code>dp[i-1][j-1] + 1</code></b> 转移；不等时至少舍弃一个末尾字符，在<b>上方 <code>dp[i-1][j]</code></b> 与<b>左方 <code>dp[i][j-1]</code></b> 中取最大值。
+      </div>
+      <div class="m-item">
+        <strong>3. 空间压到 O(min(m, n)) 的秘诀</strong>
+        填第 <code>i</code> 行只需上一行数据！压缩成一维数组 <code>dp[0..n]</code> 后，覆盖 <code>dp[j]</code> 前只需先用 <code>prev_diag</code> 存下它旧值（供下一列当左上角用），再让较短串做列即可达到理论最优空间！
+      </div>
+    </div>
+  </section>
+
+  <!-- Mode Tabs -->
+  <nav class="tabs-bar" aria-label="算法模式切换">
+    <button type="button" class="tab-btn active" data-mode="dp2d">
+      <div>
+        <span class="tab-name">解法一：你的二维 DP 表格</span>
+        <span class="tab-desc">逐格填表 + 回溯还原完整公共子序列路径</span>
+      </div>
+      <span class="tab-pill">O(m·n) 空间</span>
+    </button>
+    <button type="button" class="tab-btn" data-mode="dp1d">
+      <div>
+        <span class="tab-name">解法二：一维滚动数组（空间最优）</span>
+        <span class="tab-desc">单行 dp + prev_diag，空间压至 O(min(m, n))</span>
+      </div>
+      <span class="tab-pill">O(min) 空间</span>
+    </button>
+    <button type="button" class="tab-btn" data-mode="memo">
+      <div>
+        <span class="tab-name">解法三：自顶向下记忆化搜索</span>
+        <span class="tab-desc">从末尾倒推 + memo 缓存，跳过无用格子</span>
+      </div>
+      <span class="tab-pill">DFS + 缓存</span>
+    </button>
+  </nav>
+
+  <!-- Input & Presets -->
+  <section class="card input-bar">
+    <div class="input-row">
+      <label class="input-label" for="t1Input">text1 =</label>
+      <input type="text" id="t1Input" class="str-input" value="abcde" aria-label="字符串 text1">
+      <label class="input-label" for="t2Input">text2 =</label>
+      <input type="text" id="t2Input" class="str-input" value="ace" aria-label="字符串 text2">
+      <button type="button" class="btn btn-primary" id="applyBtn">应用输入</button>
+      <button type="button" class="btn" id="randomBtn">随机生成</button>
+    </div>
+    <div class="input-error" id="inputError"></div>
+    <div class="preset-row">
+      <span class="input-label">预设用例：</span>
+      <button type="button" class="preset-chip active" data-t1="abcde" data-t2="ace">经典示例 (3)</button>
+      <button type="button" class="preset-chip" data-t1="abc" data-t2="abc">完全相同 (3)</button>
+      <button type="button" class="preset-chip" data-t1="abc" data-t2="def">无公共子序列 (0)</button>
+      <button type="button" class="preset-chip" data-t1="aggtab" data-t2="gxtxayb">交叉错位 (4)</button>
+      <button type="button" class="preset-chip" data-t1="aabaa" data-t2="baab">重复字符 (3)</button>
+      <button type="button" class="preset-chip" data-t1="a" data-t2="ba">单字符 (1)</button>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <div class="main-grid">
+    <!-- Left Column: 2D DP Grid + Decision + Rolling Strip -->
+    <div class="col-stack">
+      <section class="card viz-card">
+        <div class="card-head">
+          <div class="card-title" id="vizTitle">二维 DP 状态表（↖ 匹配 +1 · ↑/← 不等取 max）</div>
+          <div class="legend">
+            <span class="legend-item"><span class="dot" style="background:var(--primary)"></span>当前 (i,j)</span>
+            <span class="legend-item"><span class="dot" style="background:var(--diag-color)"></span>左上角 ↖</span>
+            <span class="legend-item"><span class="dot" style="background:var(--warn-color)"></span>上/左 ↑←</span>
+            <span class="legend-item"><span class="dot" style="background:var(--match-color)"></span>匹配 / 回溯路径</span>
+          </div>
+        </div>
+
+        <div class="stage-box">
+          <div class="strings-bar" id="stringsBar"></div>
+          <div class="dp-table-wrap" id="dpTableWrap"></div>
+        </div>
+
+        <!-- Decision Comparison -->
+        <div class="decision-grid">
+          <div class="decision-box" id="boxA">
+            <div class="decision-head">
+              <span id="titleA">末尾字符比较</span>
+              <span class="decision-tag" id="tagA">判断</span>
+            </div>
+            <div class="decision-formula" id="formulaA">-</div>
+          </div>
+          <div class="decision-box" id="boxB">
+            <div class="decision-head">
+              <span id="titleB">状态转移公式</span>
+              <span class="decision-tag" id="tagB">更新</span>
+            </div>
+            <div class="decision-formula" id="formulaB">-</div>
+          </div>
+        </div>
+
+        <!-- Summary Bar -->
+        <div class="plan-summary">
+          <span>当前最大 LCS 长度：<strong class="mono" id="summaryLen">0</strong></span>
+          <span>回溯公共子序列：<strong class="mono" id="summarySeq">""</strong></span>
+        </div>
+
+        <!-- Step Narration -->
+        <div class="narration-box" id="narrationBox">
+          <span class="narration-badge" id="narrationBadge">初始化</span>
+          <span id="narrationText">准备开始填表。</span>
+        </div>
+
+        <!-- Playback Controls -->
+        <div class="playback-bar">
+          <div class="play-btns">
+            <button type="button" class="btn" id="resetBtn">⏮ 重置</button>
+            <button type="button" class="btn" id="prevBtn">◀ 上一步</button>
+            <button type="button" class="btn btn-primary" id="playBtn">▶ 播放</button>
+            <button type="button" class="btn" id="nextBtn">下一步 ▶</button>
+            <button type="button" class="btn" id="endBtn">跳到末尾 ⏭</button>
+          </div>
+          <div class="speed-wrap">
+            <span>速度</span>
+            <input type="range" id="speedRange" min="1" max="5" step="1" value="3" aria-label="播放速度">
+            <span id="speedLabel" class="mono">1.0x</span>
+          </div>
+        </div>
+        <div class="scrubber-row">
+          <span class="mono" id="stepCounter">步骤 1 / 1</span>
+          <input type="range" id="stepSlider" min="0" max="0" value="0" aria-label="步骤进度条">
+        </div>
+        <div class="kbd-hint">快捷键：<kbd>Space</kbd> 播放/暂停 · <kbd>←</kbd> <kbd>→</kbd> 单步切换 · <kbd>R</kbd> 重置</div>
+      </section>
+
+      <!-- Rolling 1D Memory Strip (shown prominently for dp1d, summary for others) -->
+      <section class="card rolling-strip-card" id="rollingCard">
+        <div class="card-head">
+          <div class="card-title" id="rollingTitle">内存快照：当前活跃状态槽位</div>
+          <div class="badge-tag" id="rollingMeta">0 格</div>
+        </div>
+        <div class="rolling-wrap" id="rollingWrap"></div>
+      </section>
+    </div>
+
+    <!-- Right Column: Python Code + Comparison Table -->
+    <div class="col-stack">
+      <section class="card code-card">
+        <div class="code-header">
+          <div class="code-title" id="codeTitle">Python · 你的二维 DP 表格解法</div>
+          <button type="button" class="copy-btn" id="copyCodeBtn">复制代码</button>
+        </div>
+        <div class="code-body" id="codeBody"></div>
+        <div class="code-note" id="codeNote"></div>
+      </section>
+
+      <section class="card compare-card">
+        <div class="card-head">
+          <div class="card-title">各解法在当前输入下的复杂度与实测对比</div>
+        </div>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>解法</th>
+              <th>时间 / 空间</th>
+              <th>状态计算格数</th>
+              <th>内存槽位数</th>
+            </tr>
+          </thead>
+          <tbody id="compareTbody"></tbody>
+        </table>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">已复制到剪贴板</div>
+
+<script>
+(function() {
+  const CODE_TEMPLATES = {
+    dp2d: {
+      title: 'Python · 你的二维 DP 表格解法（标准满分）',
+      note: '✅ 点评：你的二维 DP 写法干净标准，哨兵行/列避免了所有边界特判！如果需要顺便输出具体的 LCS 字符串，也必须保留这张二维表从右下角倒推回溯；若只求长度，切到「解法二」看如何压缩到一维！',
+      lines: [
+        'class Solution:',
+        '    def longestCommonSubsequence(self, text1: str, text2: str) -> int:',
+        '        m, n = len(text1), len(text2)',
+        '        dp = [[0] * (n + 1) for _ in range(m + 1)]',
+        '        for i in range(1, m + 1):',
+        '            for j in range(1, n + 1):',
+        '                if text1[i - 1] == text2[j - 1]:',
+        '                    dp[i][j] = dp[i - 1][j - 1] + 1',
+        '                else:',
+        '                    dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])',
+        '        return dp[m][n]'
+      ]
+    },
+    dp1d: {
+      title: 'Python · 一维滚动数组 + prev_diag（空间最优）',
+      note: '🚀 空间压缩精髓：只留一行 dp[0..n]。每次更新 dp[j] 之前，用 tmp = dp[j] 记下它旧值（上方），更新完后把 tmp 赋给 prev_diag，下一列 j+1 就能直接拿它当左上角！先交换让短串当列可做到 O(min(m, n))。',
+      lines: [
+        'class Solution:',
+        '    def longestCommonSubsequence(self, text1: str, text2: str) -> int:',
+        '        if len(text1) < len(text2):',
+        '            text1, text2 = text2, text1  # 让较短串做列',
+        '        dp = [0] * (len(text2) + 1)',
+        '        for c1 in text1:',
+        '            prev_diag = 0  # 保存上一行的 dp[j-1]（左上角）',
+        '            for j, c2 in enumerate(text2, 1):',
+        '                tmp = dp[j]  # 覆盖前先存旧值',
+        '                if c1 == c2:',
+        '                    dp[j] = prev_diag + 1',
+        '                elif dp[j - 1] > dp[j]:',
+        '                    dp[j] = dp[j - 1]',
+        '                prev_diag = tmp',
+        '        return dp[-1]'
+      ]
+    },
+    memo: {
+      title: 'Python · 自顶向下记忆化搜索（DFS + Memo）',
+      note: '🧠 剪枝视角：与自底向上填满 m×n 格不同，记忆化搜索从 (m, n) 出发，碰到字符相等时直接直跳 (i-1, j-1) 而不展开另外两个分支，在高度相似的串上能跳过大量无关格子！',
+      lines: [
+        'class Solution:',
+        '    def longestCommonSubsequence(self, text1: str, text2: str) -> int:',
+        '        memo = {}',
+        '        def dfs(i: int, j: int) -> int:',
+        '            if i == 0 or j == 0: return 0',
+        '            if (i, j) in memo: return memo[(i, j)]',
+        '            if text1[i - 1] == text2[j - 1]:',
+        '                res = dfs(i - 1, j - 1) + 1',
+        '            else:',
+        '                res = max(dfs(i - 1, j), dfs(i, j - 1))',
+        '            memo[(i, j)] = res',
+        '            return res',
+        '        return dfs(len(text1), len(text2))'
+      ]
+    }
+  };
+
+  let text1 = 'abcde';
+  let text2 = 'ace';
+  let mode = 'dp2d'; // 'dp2d' | 'dp1d' | 'memo'
+  let steps = [];
+  let currentStep = 0;
+  let timerId = null;
+  let speedLevel = 3;
+  const SPEED_MS = { 1: 1450, 2: 980, 3: 680, 4: 380, 5: 180 };
+  const SPEED_TEXT = { 1: '0.5x', 2: '0.75x', 3: '1.0x', 4: '1.7x', 5: '3.0x' };
+
+  function clone2D(g) { return g.map(r => [...r]); }
+
+  function reconstructLCS(t1, t2, dp) {
+    let i = t1.length, j = t2.length;
+    const path = new Set();
+    const t1Idx = new Set();
+    const t2Idx = new Set();
+    const chars = [];
+    while (i > 0 && j > 0 && dp[i][j] !== null) {
+      path.add(i + ',' + j);
+      if (t1[i - 1] === t2[j - 1]) {
+        chars.push(t1[i - 1]);
+        t1Idx.add(i - 1);
+        t2Idx.add(j - 1);
+        i--; j--;
+      } else if ((dp[i - 1][j] ?? -1) >= (dp[i][j - 1] ?? -1)) {
+        i--;
+      } else {
+        j--;
+      }
+    }
+    chars.reverse();
+    return { seq: chars.join(''), path, t1Idx, t2Idx };
+  }
+
+  // ===== Step Generators =====
+  function generateDp2dSteps(a, b) {
+    const m = a.length, n = b.length;
+    const dp = Array.from({ length: m + 1 }, (_, r) =>
+      Array.from({ length: n + 1 }, (_, c) => (r === 0 || c === 0) ? 0 : null)
+    );
+    const dir = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(''));
+    const out = [];
+    let calcCount = 0;
+
+    out.push({
+      t1: a, t2: b, i: 0, j: 0, dp: clone2D(dp), dir: clone2D(dir),
+      matched: false, finished: false, calcCount: 0,
+      row1d: null, prevDiag: null,
+      formulaA: `初始化 (${m + 1}) × (${n + 1}) 表格`,
+      formulaB: '第 0 行与第 0 列（空串）全为 0',
+      activeLines: [3, 4],
+      badge: '初始化哨兵边界',
+      tone: 'normal',
+      text: `创建 (${m + 1}) × (${n + 1}) 的二维表，空串对应的第 0 行和第 0 列全部置 0，准备逐行填表。`
+    });
+
+    for (let i = 1; i <= m; i++) {
+      for (let j = 1; j <= n; j++) {
+        calcCount++;
+        const eq = a[i - 1] === b[j - 1];
+        if (eq) {
+          dp[i][j] = dp[i - 1][j - 1] + 1;
+          dir[i][j] = '↖';
+        } else {
+          const top = dp[i - 1][j];
+          const left = dp[i][j - 1];
+          dp[i][j] = Math.max(top, left);
+          dir[i][j] = top >= left ? '↑' : '←';
+        }
+        out.push({
+          t1: a, t2: b, i, j, dp: clone2D(dp), dir: clone2D(dir),
+          matched: eq, finished: false, calcCount,
+          row1d: null, prevDiag: null,
+          formulaA: `text1[${i - 1}]('${a[i - 1]}') ${eq ? '==' : '≠'} text2[${j - 1}]('${b[j - 1]}')`,
+          formulaB: eq
+            ? `dp[${i}][${j}] = dp[${i - 1}][${j - 1}](${dp[i - 1][j - 1]}) + 1 = ${dp[i][j]}`
+            : `dp[${i}][${j}] = max(↑${dp[i - 1][j]}, ←${dp[i][j - 1]}) = ${dp[i][j]}`,
+          activeLines: eq ? [5, 6, 7, 8] : [5, 6, 9, 10],
+          badge: eq ? `✨ 字符 '${a[i - 1]}' 匹配！↖ +1 → ${dp[i][j]}` : `字符不等 → max(↑${dp[i - 1][j]}, ←${dp[i][j - 1]}) = ${dp[i][j]}`,
+          tone: eq ? 'match' : 'normal',
+          text: eq
+            ? `text1[${i - 1}] 与 text2[${j - 1}] 同为 '${a[i - 1]}'，配对成功！从左上角 dp[${i - 1}][${j - 1}]=${dp[i - 1][j - 1]} 加 1 得 ${dp[i][j]}。`
+            : `'${a[i - 1]}' ≠ '${b[j - 1]}'，取上方 dp[${i - 1}][${j}]=${dp[i - 1][j]} 与左方 dp[${i}][${j - 1}]=${dp[i][j - 1]} 的较大值 ${dp[i][j]}。`
+        });
+      }
+    }
+
+    const back = reconstructLCS(a, b, dp);
+    out.push({
+      t1: a, t2: b, i: m, j: n, dp: clone2D(dp), dir: clone2D(dir),
+      matched: true, finished: true, calcCount,
+      row1d: null, prevDiag: null,
+      lcsPath: back.path, lcsSeq: back.seq, t1Idx: back.t1Idx, t2Idx: back.t2Idx,
+      formulaA: `填表完毕，共计算 ${calcCount} 格`,
+      formulaB: `return dp[${m}][${n}] = ${dp[m][n]}`,
+      activeLines: [11],
+      badge: `🎉 完成！LCS 长度 = ${dp[m][n]}（"${back.seq}"）`,
+      tone: 'match',
+      text: `二维表填充完成，右下角 dp[${m}][${n}] = ${dp[m][n]}！绿色高亮格子展示了倒推回溯出的最长公共子序列 "${back.seq}"。`
+    });
+    return out;
+  }
+
+  function generateDp1dSteps(rawA, rawB) {
+    // Ensure shorter string is column (text2) for O(min(m, n)) space
+    let a = rawA, b = rawB;
+    const swapped = a.length < b.length;
+    if (swapped) { const t = a; a = b; b = t; }
+    const m = a.length, n = b.length;
+    const dp = new Array(n + 1).fill(0);
+    const visualGrid = Array.from({ length: m + 1 }, (_, r) =>
+      Array.from({ length: n + 1 }, (_, c) => (r === 0 || c === 0) ? 0 : null)
+    );
+    const dir = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(''));
+    const out = [];
+    let calcCount = 0;
+
+    out.push({
+      t1: a, t2: b, i: 0, j: 0, dp: clone2D(visualGrid), dir: clone2D(dir),
+      matched: false, finished: false, calcCount: 0,
+      row1d: [...dp], prevDiag: 0,
+      formulaA: swapped ? `交换使短串 "${b}" 做列（长 ${n}）` : `短串 "${b}" 直接做列（长 ${n}）`,
+      formulaB: `仅分配 1D 数组 dp[0..${n}]（省掉 ${m * (n + 1)} 格！）`,
+      activeLines: swapped ? [3, 4, 5] : [5],
+      badge: '初始化一维滚动数组',
+      tone: 'normal',
+      text: `只需申请长度为 ${n + 1} 的一维数组 dp（以及 1 个标量 prev_diag），空间从 O(m·n) 压缩到 O(min(m, n))！`
+    });
+
+    for (let i = 1; i <= m; i++) {
+      let prevDiag = 0;
+      for (let j = 1; j <= n; j++) {
+        calcCount++;
+        const tmp = dp[j]; // old top value before overwrite
+        const left = dp[j - 1];
+        const eq = a[i - 1] === b[j - 1];
+        const usedDiag = prevDiag;
+        if (eq) {
+          dp[j] = prevDiag + 1;
+          dir[i][j] = '↖';
+        } else {
+          if (left > dp[j]) {
+            dp[j] = left;
+            dir[i][j] = '←';
+          } else {
+            dir[i][j] = '↑';
+          }
+        }
+        visualGrid[i][j] = dp[j];
+        prevDiag = tmp;
+
+        out.push({
+          t1: a, t2: b, i, j, dp: clone2D(visualGrid), dir: clone2D(dir),
+          matched: eq, finished: false, calcCount,
+          row1d: [...dp], prevDiag: usedDiag, nextPrevDiag: tmp,
+          formulaA: `'${a[i - 1]}' ${eq ? '==' : '≠'} '${b[j - 1]}' · prev_diag=${usedDiag}`,
+          formulaB: eq
+            ? `dp[${j}] = prev_diag(${usedDiag}) + 1 = ${dp[j]}（存旧值 ${tmp}）`
+            : `dp[${j}] = max(旧dp[${j}]=${tmp}, dp[${j - 1}]=${left}) = ${dp[j]}`,
+          activeLines: eq ? [8, 9, 10, 11, 14] : [8, 9, 12, 13, 14],
+          badge: eq ? `✨ 匹配 '${a[i - 1]}'：dp[${j}] = ${usedDiag}+1 = ${dp[j]}` : `滚动更新 dp[${j}] = ${dp[j]}`,
+          tone: eq ? 'match' : 'normal',
+          text: `先暂存旧 dp[${j}]=${tmp}；${eq ? `字符相等，用 prev_diag(${usedDiag})+1 覆写 dp[${j}]=${dp[j]}` : `字符不等，取 max(上方 ${tmp}, 左方 ${left}) = ${dp[j]}`}；最后令 prev_diag ← ${tmp} 供下一列使用！`
+        });
+      }
+    }
+
+    const back = reconstructLCS(a, b, visualGrid);
+    out.push({
+      t1: a, t2: b, i: m, j: n, dp: clone2D(visualGrid), dir: clone2D(dir),
+      matched: true, finished: true, calcCount,
+      row1d: [...dp], prevDiag: null,
+      lcsPath: back.path, lcsSeq: back.seq, t1Idx: back.t1Idx, t2Idx: back.t2Idx,
+      formulaA: `一维滚动完毕，仅用 ${n + 1} 个槽位`,
+      formulaB: `return dp[-1] = ${dp[n]}`,
+      activeLines: [15],
+      badge: `🎉 完成！dp[-1] = ${dp[n]}（"${back.seq}"）`,
+      tone: 'match',
+      text: `一维数组滚动完成，最终返回 dp[-1] = ${dp[n]}，空间复杂度仅 O(min(m, n))！`
+    });
+    return out;
+  }
+
+  function generateMemoSteps(a, b) {
+    const m = a.length, n = b.length;
+    const grid = Array.from({ length: m + 1 }, (_, r) =>
+      Array.from({ length: n + 1 }, (_, c) => (r === 0 || c === 0) ? 0 : null)
+    );
+    const dir = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(''));
+    const memo = new Map();
+    const out = [];
+    let calcCount = 0;
+    let cacheHits = 0;
+
+    function dfs(i, j) {
+      if (i === 0 || j === 0) return 0;
+      const k = i + ',' + j;
+      if (memo.has(k)) {
+        cacheHits++;
+        return memo.get(k);
+      }
+      const eq = a[i - 1] === b[j - 1];
+      let res;
+      if (eq) {
+        res = dfs(i - 1, j - 1) + 1;
+        dir[i][j] = '↖';
+      } else {
+        const top = dfs(i - 1, j);
+        const left = dfs(i, j - 1);
+        res = Math.max(top, left);
+        dir[i][j] = top >= left ? '↑' : '←';
+      }
+      memo.set(k, res);
+      grid[i][j] = res;
+      calcCount++;
+
+      out.push({
+        t1: a, t2: b, i, j, dp: clone2D(grid), dir: clone2D(dir),
+        matched: eq, finished: false, calcCount, cacheHits,
+        row1d: null, prevDiag: null,
+        formulaA: `dfs(${i}, ${j})：'${a[i - 1]}' ${eq ? '==' : '≠'} '${b[j - 1]}'`,
+        formulaB: eq
+          ? `直跳左上！memo[(${i},${j})] = ${res}`
+          : `取 max(dfs(${i - 1},${j}), dfs(${i},${j - 1})) = ${res}`,
+        activeLines: eq ? [7, 8, 11, 12] : [9, 10, 11, 12],
+        badge: eq ? `⚡ 匹配直跳：写入 memo[(${i},${j})] = ${res}` : `回溯写入 memo[(${i},${j})] = ${res}`,
+        tone: eq ? 'match' : 'normal',
+        text: eq
+          ? `dfs(${i},${j}) 发现 '${a[i - 1]}' == '${b[j - 1]}'，直接沿对角线递归而不展开另外两格！写入 memo[(${i},${j})] = ${res}。`
+          : `dfs(${i},${j}) 两字符不等，汇总子问题最大值写入 memo[(${i},${j})] = ${res}（已命中缓存 ${cacheHits} 次）。`
+      });
+      return res;
+    }
+
+    const ans = dfs(m, n);
+    const back = reconstructLCS(a, b, grid);
+    const skipped = m * n - calcCount;
+    out.push({
+      t1: a, t2: b, i: m, j: n, dp: clone2D(grid), dir: clone2D(dir),
+      matched: true, finished: true, calcCount, cacheHits,
+      row1d: null, prevDiag: null,
+      lcsPath: back.path, lcsSeq: back.seq, t1Idx: back.t1Idx, t2Idx: back.t2Idx,
+      formulaA: `仅计算 ${calcCount}/${m * n} 格（跳过 ${skipped} 格！）`,
+      formulaB: `return dfs(${m}, ${n}) = ${ans}`,
+      activeLines: [13],
+      badge: `🎉 完成！答案 ${ans}（跳过 ${skipped} 个无用格）`,
+      tone: 'match',
+      text: `自顶向下记忆化完成！总共只计算了 ${calcCount} 个子问题（跳过 ${skipped} 个无用格，缓存命中 ${cacheHits} 次），返回 ${ans}。`
+    });
+    return out;
+  }
+
+  function buildSteps() {
+    if (mode === 'dp2d') return generateDp2dSteps(text1, text2);
+    if (mode === 'dp1d') return generateDp1dSteps(text1, text2);
+    return generateMemoSteps(text1, text2);
+  }
+
+  // ===== Rendering =====
+  function renderStringsBar(step) {
+    const bar = document.getElementById('stringsBar');
+    const a = step.t1, b = step.t2;
+    const t1Html = [...a].map((c, idx) => {
+      const isCur = !step.finished && idx === step.i - 1;
+      const inLcs = step.finished && step.t1Idx && step.t1Idx.has(idx);
+      const cls = inLcs || (isCur && step.matched) ? 'is-match' : isCur ? 'is-active' : '';
+      return `<span class="mini-char ${cls}">${c}</span>`;
+    }).join('');
+    const t2Html = [...b].map((c, idx) => {
+      const isCur = !step.finished && idx === step.j - 1;
+      const inLcs = step.finished && step.t2Idx && step.t2Idx.has(idx);
+      const cls = inLcs || (isCur && step.matched) ? 'is-match' : isCur ? 'is-active' : '';
+      return `<span class="mini-char ${cls}">${c}</span>`;
+    }).join('');
+    bar.innerHTML = `
+      <div class="str-group"><span class="str-label">行 text1:</span>${t1Html}</div>
+      <div class="str-group"><span class="str-label">列 text2:</span>${t2Html}</div>
+    `;
+  }
+
+  function renderDpTable(step) {
+    const wrap = document.getElementById('dpTableWrap');
+    const a = step.t1, b = step.t2;
+    const m = a.length, n = b.length;
+
+    let html = '<table class="dp-table"><thead><tr><th></th><th>∅</th>';
+    for (let j = 1; j <= n; j++) {
+      html += `<th class="${!step.finished && j === step.j ? 'hdr-active' : ''}">${b[j - 1]}</th>`;
+    }
+    html += '</tr></thead><tbody>';
+
+    for (let i = 0; i <= m; i++) {
+      const rowHdr = i === 0 ? '∅' : a[i - 1];
+      html += `<tr><th class="${!step.finished && i === step.i ? 'hdr-active' : ''}">${rowHdr}</th>`;
+      for (let j = 0; j <= n; j++) {
+        const v = step.dp[i][j];
+        const d = step.dir[i][j];
+        const k = i + ',' + j;
+        const isCur = !step.finished && i === step.i && j === step.j && step.i > 0;
+        const isDiag = !step.finished && step.i > 0 && step.matched && i === step.i - 1 && j === step.j - 1;
+        const isSide = !step.finished && step.i > 0 && !step.matched && ((i === step.i - 1 && j === step.j) || (i === step.i && j === step.j - 1));
+        const isPath = step.finished && step.lcsPath && step.lcsPath.has(k);
+        const isFreed = mode === 'dp1d' && !step.finished && step.i > 1 && i < step.i - 1;
+
+        let cls = v === null ? 'is-empty' : (i === 0 || j === 0 ? 'is-zero' : '');
+        if (isPath) cls = 'is-path';
+        else if (isCur) cls = step.matched ? 'is-cur-match' : 'is-cur';
+        else if (isDiag) cls = 'is-diag';
+        else if (isSide) cls = 'is-side';
+        if (isFreed) cls += ' is-freed';
+
+        html += `<td class="dp-td ${cls}">
+          <span class="td-val">${v === null ? '·' : v}</span>
+          <span class="td-dir">${d}</span>
+        </td>`;
+      }
+      html += '</tr>';
+    }
+    html += '</tbody></table>';
+    wrap.innerHTML = html;
+  }
+
+  function renderRollingCard(step) {
+    const card = document.getElementById('rollingCard');
+    const title = document.getElementById('rollingTitle');
+    const meta = document.getElementById('rollingMeta');
+    const wrap = document.getElementById('rollingWrap');
+
+    if (mode === 'dp1d') {
+      card.style.display = 'block';
+      title.textContent = '一维滚动数组实时内存（dp[0..n] + 标量 prev_diag）';
+      meta.textContent = `总计仅 ${step.row1d.length + 1} 个变量`;
+      let html = `<div class="r-cell is-diag" style="max-width:115px;">
+        <div class="r-idx">prev_diag</div>
+        <div class="r-val">${step.prevDiag === null ? '—' : step.prevDiag}</div>
+        <div class="r-role">保存的左上角</div>
+      </div>`;
+      html += step.row1d.map((v, idx) => {
+        const isCur = !step.finished && idx === step.j && step.i > 0;
+        const isLeft = !step.finished && idx === step.j - 1 && step.i > 0;
+        const cls = isCur ? (step.matched ? 'is-match' : 'is-cur') : isLeft ? 'is-side' : '';
+        const role = isCur ? '刚更新' : isLeft ? '左侧' : (idx === 0 ? '哨兵0' : step.t2[idx - 1]);
+        return `<div class="r-cell ${cls}">
+          <div class="r-idx">dp[${idx}]</div>
+          <div class="r-val">${v}</div>
+          <div class="r-role">${role}</div>
+        </div>`;
+      }).join('');
+      wrap.innerHTML = html;
+    } else {
+      card.style.display = 'none';
+    }
+  }
+
+  function renderCode(step) {
+    const tpl = CODE_TEMPLATES[mode];
+    document.getElementById('codeTitle').textContent = tpl.title;
+    document.getElementById('codeNote').textContent = tpl.note;
+    const activeSet = new Set(step.activeLines || []);
+    document.getElementById('codeBody').innerHTML = tpl.lines.map((line, idx) => {
+      const ln = idx + 1;
+      const escaped = line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return `<div class="code-line ${activeSet.has(ln) ? 'active' : ''}"><span class="line-no">${ln}</span><span>${escaped}</span></div>`;
+    }).join('');
+  }
+
+  function renderComparison() {
+    const m = text1.length, n = text2.length;
+    const s2d = generateDp2dSteps(text1, text2);
+    const s1d = generateDp1dSteps(text1, text2);
+    const sMemo = generateMemoSteps(text1, text2);
+    const c2d = s2d[s2d.length - 1].calcCount;
+    const c1d = s1d[s1d.length - 1].calcCount;
+    const cMemo = sMemo[sMemo.length - 1].calcCount;
+
+    const rows = [
+      { id: 'dp2d', name: '你的二维 DP', comp: 'O(m·n) / O(m·n)', cells: `${c2d} 格`, mem: `${(m + 1) * (n + 1)} 格` },
+      { id: 'dp1d', name: '一维滚动数组', comp: 'O(m·n) / O(min)', cells: `${c1d} 格`, mem: `${Math.min(m, n) + 2} 变量` },
+      { id: 'memo', name: '记忆化搜索 DFS', comp: '≤O(m·n) / O(m·n)', cells: `${cMemo} 格（跳 ${m * n - cMemo}）`, mem: `字典 ${cMemo} 项` }
+    ];
+    document.getElementById('compareTbody').innerHTML = rows.map(r => `
+      <tr class="${r.id === mode ? 'active-row' : ''}">
+        <td>${r.name}</td>
+        <td class="mono">${r.comp}</td>
+        <td class="mono">${r.cells}</td>
+        <td class="mono">${r.mem}</td>
+      </tr>
+    `).join('');
+  }
+
+  function renderCurrent() {
+    if (!steps.length) return;
+    const step = steps[currentStep];
+
+    document.getElementById('vizTitle').textContent = mode === 'dp1d'
+      ? '二维逻辑视图（淡出区域已释放，下方为真实 1D 内存）'
+      : mode === 'memo'
+        ? '记忆化搜索稀疏填充表（虚线空格 = 被剪枝跳过）'
+        : '二维 DP 状态表（↖ 匹配 +1 · ↑/← 不等取 max）';
+
+    renderStringsBar(step);
+    renderDpTable(step);
+    renderRollingCard(step);
+    renderCode(step);
+
+    const boxA = document.getElementById('boxA');
+    const boxB = document.getElementById('boxB');
+    boxA.className = 'decision-box ' + (step.matched ? 'hl-match' : '');
+    boxB.className = 'decision-box ' + (step.matched ? 'hl-match' : 'hl-warn');
+    document.getElementById('tagA').textContent = step.matched ? '相等 ✓' : '比较';
+    document.getElementById('tagB').textContent = step.matched ? '↖ +1' : 'max(↑, ←)';
+    document.getElementById('formulaA').textContent = step.formulaA;
+    document.getElementById('formulaB').textContent = step.formulaB;
+
+    const curMax = step.finished
+      ? step.dp[step.t1.length][step.t2.length]
+      : Math.max(0, ...step.dp.flat().filter(x => x !== null));
+    document.getElementById('summaryLen').textContent = curMax;
+    document.getElementById('summarySeq').textContent = step.finished
+      ? `"${step.lcsSeq}"`
+      : '填表完成后自动回溯';
+
+    const box = document.getElementById('narrationBox');
+    box.className = 'narration-box' + (step.tone === 'match' ? ' is-match' : step.tone === 'warn' ? ' is-warn' : '');
+    document.getElementById('narrationBadge').textContent = step.badge;
+    document.getElementById('narrationText').textContent = step.text;
+
+    const slider = document.getElementById('stepSlider');
+    slider.max = Math.max(0, steps.length - 1);
+    slider.value = currentStep;
+    document.getElementById('stepCounter').textContent = `步骤 ${currentStep + 1} / ${steps.length}`;
+    document.getElementById('prevBtn').disabled = currentStep === 0;
+    document.getElementById('nextBtn').disabled = currentStep >= steps.length - 1;
+    document.getElementById('playBtn').textContent = timerId ? '⏸ 暂停' : '▶ 播放';
+  }
+
+  // ===== Playback =====
+  function stopPlay() {
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+    document.getElementById('playBtn').textContent = '▶ 播放';
+  }
+
+  function startPlay() {
+    stopPlay();
+    if (currentStep >= steps.length - 1) currentStep = 0;
+    timerId = setInterval(() => {
+      if (currentStep < steps.length - 1) {
+        currentStep++;
+        renderCurrent();
+      } else {
+        stopPlay();
+      }
+    }, SPEED_MS[speedLevel]);
+    renderCurrent();
+  }
+
+  function rebuildAndReset() {
+    stopPlay();
+    steps = buildSteps();
+    currentStep = 0;
+    renderComparison();
+    renderCurrent();
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+  }
+
+  // ===== Events =====
+  document.getElementById('motivationToggleRow').addEventListener('click', () => {
+    const body = document.getElementById('motivationBody');
+    const btn = document.getElementById('motivationToggleBtn');
+    const hidden = body.classList.toggle('hidden');
+    btn.textContent = hidden ? '展开' : '收起';
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      mode = btn.dataset.mode;
+      rebuildAndReset();
+    });
+  });
+
+  function applyInputs(raw1, raw2) {
+    const err = document.getElementById('inputError');
+    const a = raw1.trim().toLowerCase();
+    const b = raw2.trim().toLowerCase();
+    const valid = /^[a-z]+$/;
+    if (!a || !b || !valid.test(a) || !valid.test(b) || a.length > 9 || b.length > 9) {
+      err.textContent = '请仅输入小写英文字母 a-z（长度均为 1~9，保证二维表格清晰完整）。';
+      err.classList.add('show');
+      return false;
+    }
+    err.classList.remove('show');
+    text1 = a;
+    text2 = b;
+    document.getElementById('t1Input').value = text1;
+    document.getElementById('t2Input').value = text2;
+    rebuildAndReset();
+    return true;
+  }
+
+  document.getElementById('applyBtn').addEventListener('click', () => {
+    if (applyInputs(document.getElementById('t1Input').value, document.getElementById('t2Input').value)) {
+      document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+    }
+  });
+
+  [document.getElementById('t1Input'), document.getElementById('t2Input')].forEach(inp => {
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('applyBtn').click();
+    });
+  });
+
+  document.getElementById('randomBtn').addEventListener('click', () => {
+    const alpha = 'abcde';
+    const l1 = Math.floor(Math.random() * 3) + 4; // 4..6
+    const l2 = Math.floor(Math.random() * 3) + 4; // 4..6
+    let a = '', b = '';
+    for (let i = 0; i < l1; i++) a += alpha[Math.floor(Math.random() * alpha.length)];
+    for (let i = 0; i < l2; i++) b += alpha[Math.floor(Math.random() * alpha.length)];
+    document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+    applyInputs(a, b);
+  });
+
+  document.querySelectorAll('.preset-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      applyInputs(chip.dataset.t1, chip.dataset.t2);
+    });
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    stopPlay();
+    currentStep = 0;
+    renderCurrent();
+  });
+
+  document.getElementById('prevBtn').addEventListener('click', () => {
+    stopPlay();
+    if (currentStep > 0) {
+      currentStep--;
+      renderCurrent();
+    }
+  });
+
+  document.getElementById('nextBtn').addEventListener('click', () => {
+    stopPlay();
+    if (currentStep < steps.length - 1) {
+      currentStep++;
+      renderCurrent();
+    }
+  });
+
+  document.getElementById('endBtn').addEventListener('click', () => {
+    stopPlay();
+    currentStep = Math.max(0, steps.length - 1);
+    renderCurrent();
+  });
+
+  document.getElementById('playBtn').addEventListener('click', () => {
+    if (timerId) stopPlay();
+    else startPlay();
+  });
+
+  document.getElementById('speedRange').addEventListener('input', (e) => {
+    speedLevel = Number(e.target.value);
+    document.getElementById('speedLabel').textContent = SPEED_TEXT[speedLevel];
+    if (timerId) startPlay();
+  });
+
+  document.getElementById('stepSlider').addEventListener('input', (e) => {
+    stopPlay();
+    currentStep = Number(e.target.value);
+    renderCurrent();
+  });
+
+  document.getElementById('copyCodeBtn').addEventListener('click', () => {
+    const code = CODE_TEMPLATES[mode].lines.join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(() => showToast('代码已复制到剪贴板')).catch(() => fallbackCopy(code));
+    } else {
+      fallbackCopy(code);
+    }
+  });
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('代码已复制到剪贴板');
+    } catch (e) {
+      showToast('复制失败，请手动选中复制');
+    }
+    document.body.removeChild(ta);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      document.getElementById('playBtn').click();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      document.getElementById('nextBtn').click();
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      document.getElementById('prevBtn').click();
+    } else if (e.key === 'r' || e.key === 'R') {
+      document.getElementById('resetBtn').click();
+    }
+  });
+
+  rebuildAndReset();
+})();
+</script>
+</body>
+</html>
